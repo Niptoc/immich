@@ -1,3 +1,4 @@
+import { straightenGeometry } from '@immich/sdk';
 import { Injectable } from '@nestjs/common';
 import { ExifDateTime, WriteTags, exiftool } from 'exiftool-vendored';
 import ffmpeg, { FfprobeData, FfprobeStream } from 'fluent-ffmpeg';
@@ -97,15 +98,25 @@ export class MediaRepository {
 
   async writeExif(tags: Partial<Exif>, output: string): Promise<boolean> {
     try {
+      const originalDateTime =
+        tags.dateTimeOriginal &&
+        ExifDateTime.fromMillis(tags.dateTimeOriginal.getTime(), { zone: tags.timeZone ?? 'UTC' });
+      const modifiedDateTime =
+        tags.modifyDate && ExifDateTime.fromMillis(tags.modifyDate.getTime(), { zone: tags.timeZone ?? 'UTC' });
       const tagsToWrite: WriteTags = {
         ExifImageWidth: tags.exifImageWidth,
         ExifImageHeight: tags.exifImageHeight,
-        DateTimeOriginal: tags.dateTimeOriginal && ExifDateTime.fromMillis(tags.dateTimeOriginal.getTime()),
-        ModifyDate: tags.modifyDate && ExifDateTime.fromMillis(tags.modifyDate.getTime()),
+        DateTimeOriginal: originalDateTime,
+        OffsetTimeOriginal: originalDateTime?.toDateTime().toFormat('ZZ'),
+        ModifyDate: modifiedDateTime,
+        OffsetTime: modifiedDateTime?.toDateTime().toFormat('ZZ'),
         TimeZone: tags.timeZone,
         GPSLatitude: tags.latitude,
         GPSLongitude: tags.longitude,
         ProjectionType: tags.projectionType,
+        ImageDescription: tags.description,
+        Description: tags.description,
+        Subject: tags.tags,
         City: tags.city,
         Country: tags.country,
         Make: tags.make,
@@ -122,7 +133,8 @@ export class MediaRepository {
         'Orientation#': tags.orientation ? Number(tags.orientation) : undefined,
       };
 
-      await exiftool.write(output, tagsToWrite, {
+      const definedTags = Object.fromEntries(Object.entries(tagsToWrite).filter(([, value]) => value !== undefined));
+      await exiftool.write(output, definedTags, {
         ignoreMinorErrors: true,
         writeArgs: ['-overwrite_original'],
       });
@@ -166,7 +178,7 @@ export class MediaRepository {
       });
     }
 
-    const affineEditOperations = edits.filter((edit) => edit.action !== 'crop');
+    const affineEditOperations = edits.filter((edit) => edit.action === 'rotate' || edit.action === 'mirror');
     if (affineEditOperations.length > 0) {
       const { a, b, c, d } = createAffineMatrix(affineEditOperations);
       pipeline = pipeline.affine([
@@ -215,15 +227,88 @@ export class MediaRepository {
 
   /* Resamples in linear light; averaging gamma-encoded values darkens the result and loses detail. `colorspace`
    * always has a sRGB transfer function and scRGB applies no primaries matrix, so linearising as sRGB is exact. */
-  private transform(image: Bitmap, { size, fit = 'outside', edits = [] }: TransformOptions): Promise<Bitmap> {
+  private async transform(image: Bitmap, { size, fit = 'outside', edits = [] }: TransformOptions): Promise<Bitmap> {
     if (!size && edits.length === 0) {
-      return Promise.resolve(image);
+      return image;
+    }
+
+    const straighten = edits.find((edit) => edit.action === 'straighten');
+    if (straighten && straighten.parameters.angle !== 0) {
+      const { width, height } = image.info;
+      const { cropWidth, cropHeight } = straightenGeometry(width, height, straighten.parameters.angle);
+      const rotated = await this.raw(image)
+        .rotate(straighten.parameters.angle)
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      // Crop inside the rotated source, then resample once to retain the original coordinate space.
+      // Two pixels of margin keep the interpolation boundary out of the saved photograph.
+      image = await this.raw(rotated)
+        .extract({
+          left: Math.floor((rotated.info.width - cropWidth) / 2),
+          top: Math.floor((rotated.info.height - cropHeight) / 2),
+          width: cropWidth,
+          height: cropHeight,
+        })
+        .resize(width, height, { fit: 'fill' })
+        .raw()
+        .toBuffer({ resolveWithObject: true });
     }
 
     return this.edit(this.raw(image).pipelineColorspace('scrgb'), edits)
       .resize(size, size, { fit, withoutEnlargement: true })
       .raw()
       .toBuffer({ resolveWithObject: true });
+  }
+
+  async renderEditedCopy(input: string, edits: AssetEditActionItem[], output: string): Promise<ImageDimensions> {
+    const image = await sharp(input).autoOrient().toColourspace('srgb').raw().toBuffer({ resolveWithObject: true });
+    const result = await this.transform(image, { edits });
+    const encoder = this.raw(result).withIccProfile('srgb');
+    if (/\.jpe?g$/i.test(output)) encoder.jpeg({ quality: 95, chromaSubsampling: '4:4:4' });
+    if (/\.webp$/i.test(output)) encoder.webp({ quality: 95 });
+    await encoder.toFile(output);
+    return { width: result.info.width, height: result.info.height };
+  }
+
+  async identifyEditedCopy(output: string, uuid: string, description: string): Promise<void> {
+    await exiftool.write(
+      output,
+      { DocumentID: `uuid:${uuid}`, ImageDescription: description, Description: description },
+      {
+        ignoreMinorErrors: true,
+        writeArgs: ['-overwrite_original'],
+      },
+    );
+  }
+
+  async copyPhotoMetadata(source: string, output: string, sidecar?: string): Promise<void> {
+    for (const input of [source, sidecar]) {
+      if (!input) continue;
+      await exiftool.write(
+        output,
+        {},
+        {
+          ignoreMinorErrors: true,
+          writeArgs: ['-TagsFromFile', input, '-all:all', '--ICC_Profile:all', '-overwrite_original'],
+        },
+      );
+    }
+    // Embedded previews and face regions describe the source pixels, not the new image.
+    await exiftool.write(
+      output,
+      { 'Orientation#': 1 },
+      {
+        ignoreMinorErrors: true,
+        writeArgs: [
+          '-ThumbnailImage=',
+          '-PreviewImage=',
+          '-JpgFromRaw=',
+          '-XMP-mwg-rs:RegionInfo=',
+          '-XMP-MP:Regions=',
+          '-overwrite_original',
+        ],
+      },
+    );
   }
 
   private raw({ data, info: raw }: Bitmap) {

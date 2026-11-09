@@ -1,3 +1,23 @@
+# Immich — Photo Collage & Editor Fork
+
+Public fork of [immich-app/immich](https://github.com/immich-app/immich), based on
+**v3.3.6**. The `photo-collage-editor` branch contains the photo features developed
+for this fork and the crop/rotation fix of 9 November 2026.
+
+- Photo collages with editable layouts, reusable themes, backgrounds, text and stickers.
+- Free-angle photo straightening, crop guides, original comparison and edit history.
+- Save edits to the existing photo or **save a copy**, named `original-edited`,
+  with the source photo metadata copied to the new image.
+- Correct crop sizing and keyboard movement after 90°, 180° and 270° rotations.
+- Automatic photo orientation workflows and compatibility with official mobile edit sync.
+
+**[Feature guide and build instructions / Guide des fonctions et compilation](PHOTO-FEATURES.md)**
+
+This is an independent fork, distributed under the existing AGPL-3.0 license.
+The upstream project information follows below.
+
+---
+
 <p align="center"> 
   <br/>
   <a href="https://opensource.org/license/agpl-v3"><img src="https://img.shields.io/badge/License-AGPL_v3-blue.svg?color=3F51B5&style=for-the-badge&label=License&logoColor=000000&labelColor=ececec" alt="License: AGPLv3"></a>

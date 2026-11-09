@@ -30,6 +30,7 @@ import {
 import { AlbumService } from 'src/services/album.service.js';
 import { AssetService } from 'src/services/asset.service.js';
 import { BaseService } from 'src/services/base.service.js';
+import { PhotoOrientationService } from 'src/services/photo-orientation.service.js';
 import { TagService } from 'src/services/tag.service.js';
 
 const dummy = () => {
@@ -73,6 +74,10 @@ export class WorkflowExecutionService extends BaseService {
 
     const albumService = BaseService.create(AlbumService, this);
     const tagService = BaseService.create(TagService, this);
+    const orientationService = BaseService.create(PhotoOrientationService, this);
+    const autoOrientAsset = this.wrap<[string, import('@immich/plugin-sdk').AutoOrientOptions]>(
+      (auth, _context, [assetId, options]) => orientationService.autoOrient(auth, assetId, options),
+    );
 
     const searchAlbums = this.wrap<[dto: GetAlbumsDto]>((authDto, ctx, args) => albumService.getAll(authDto, ...args));
     const createAlbum = this.wrap<[dto: CreateAlbumDto]>((authDto, ctx, args) => albumService.create(authDto, ...args));
@@ -115,6 +120,7 @@ export class WorkflowExecutionService extends BaseService {
     );
 
     const functions = {
+      autoOrientAsset,
       searchAlbums,
       createAlbum,
       addAssetsToAlbum,
@@ -124,6 +130,7 @@ export class WorkflowExecutionService extends BaseService {
     };
 
     const stubs: typeof functions = {
+      autoOrientAsset: dummy,
       searchAlbums: dummy,
       createAlbum: dummy,
       addAssetsToAlbum: dummy,

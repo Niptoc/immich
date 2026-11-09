@@ -3,7 +3,7 @@
   import { getAssetMediaUrl } from '$lib/utils';
   import { getAltText } from '$lib/utils/thumbnail-util';
   import { toTimelineAsset } from '$lib/utils/timeline-util';
-  import { AssetMediaSize, type AssetResponseDto } from '@immich/sdk';
+  import { AssetMediaSize, straightenGeometry, type AssetResponseDto } from '@immich/sdk';
   import { Icon } from '@immich/ui';
   import { onMount } from 'svelte';
   import { t } from 'svelte-i18n';
@@ -33,6 +33,12 @@
       transforms.push('scaleY(-1)');
     }
 
+    const geometry = straightenGeometry(
+      transformManager.originalImageSize.width,
+      transformManager.originalImageSize.height,
+      transformManager.straightenAngle,
+    );
+    transforms.push(`scale(${geometry.scaleX}, ${geometry.scaleY}) rotate(${transformManager.straightenAngle}deg)`);
     return transforms.join(' ');
   });
 
@@ -48,6 +54,7 @@
   }
 
   onMount(() => {
+    transformManager.viewportEl = canvasContainer;
     const resizeObserver = new ResizeObserver(() => {
       transformManager.resizeCanvas();
     });
@@ -56,25 +63,31 @@
 
     return () => {
       resizeObserver.disconnect();
+      transformManager.viewportEl = null;
     };
   });
 </script>
 
-<div class="flex size-full flex-col items-center justify-center p-8" bind:this={canvasContainer}>
+<div class="relative flex size-full flex-col items-center justify-center p-8" bind:this={canvasContainer}>
   <div
-    class="crop-area max-h-full max-w-full transition-transform motion-reduce:transition-none"
+    class="crop-area shrink-0 transition-transform motion-reduce:transition-none"
+    class:invisible={transformManager.comparing}
     class:rotated={transformManager.normalizedRotation % 180 > 0}
     style:rotate={transformManager.imageRotation + 'deg'}
+    style:width={transformManager.previewImageSize.width + 'px'}
+    style:height={transformManager.previewImageSize.height + 'px'}
     bind:this={transformManager.cropAreaEl}
     aria-label="Crop area"
   >
-    <img
-      draggable="false"
-      src={imageSrc}
-      alt={$getAltText(toTimelineAsset(asset))}
-      class="h-full transition-transform select-none motion-reduce:transition-none"
-      style:transform={imageTransform}
-    />
+    <div class="size-full overflow-hidden">
+      <img
+        draggable="false"
+        src={imageSrc}
+        alt={$getAltText(toTimelineAsset(asset))}
+        class="h-full select-none"
+        style:transform={imageTransform}
+      />
+    </div>
     <div
       class={[
         'overlay pointer-events-none absolute top-0 size-full transition-colors motion-reduce:transition-none',
@@ -83,31 +96,36 @@
       bind:this={transformManager.overlayEl}
     ></div>
     <div class="crop-frame absolute border-2 border-white" bind:this={transformManager.cropFrame}>
-      <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <div
+      <button
+        type="button"
+        aria-label={$t('editor_move_crop')}
+        onkeydown={(event) => transformManager.handleCropKey(event, ResizeBoundary.None)}
         class={[
-          'grid size-full cursor-move transition-opacity motion-reduce:transition-none',
-          transformManager.isInteracting ? 'opacity-100' : 'opacity-0',
+          'grid size-full cursor-move',
+          transformManager.grid === 'none' ? 'grid-hidden' : '',
+          transformManager.grid === 'fine' ? 'grid-fine' : '',
         ]}
-        onmousedown={(e) => transformManager.handleMouseDownOn(e, ResizeBoundary.None)}
-      ></div>
+        onpointerdown={(e) => transformManager.handlePointerDownOn(e, ResizeBoundary.None)}
+      ></button>
 
       {#each edges as edge (edge)}
-        {@const rotatedEdge = rotateBoundary(edges, edge, transformManager.normalizedRotation / 90)}
+        {const rotatedEdge = $derived(rotateBoundary(edges, edge, transformManager.normalizedRotation / 90))}
         <button
           class={['absolute', edge]}
           style={`${edge}: -10px`}
-          onmousedown={(e) => transformManager.handleMouseDownOn(e, edge)}
+          onpointerdown={(e) => transformManager.handlePointerDownOn(e, edge)}
+          onkeydown={(event) => transformManager.handleCropKey(event, edge)}
           type="button"
           aria-label={$t('editor_handle_edge', { values: { edge: rotatedEdge } })}
         ></button>
       {/each}
 
       {#each corners as corner (corner)}
-        {@const rotatedCorner = rotateBoundary(corners, corner, transformManager.normalizedRotation / 90)}
+        {const rotatedCorner = $derived(rotateBoundary(corners, corner, transformManager.normalizedRotation / 90))}
         <button
           class={['corner', corner]}
-          onmousedown={(e) => transformManager.handleMouseDownOn(e, corner)}
+          onpointerdown={(e) => transformManager.handlePointerDownOn(e, corner)}
+          onkeydown={(event) => transformManager.handleCropKey(event, corner)}
           type="button"
           aria-label={$t('editor_handle_corner', { values: { corner: rotatedCorner.replace('-', '_') } })}
         >
@@ -116,11 +134,21 @@
       {/each}
     </div>
   </div>
+  {#if transformManager.comparing}
+    <div class="pointer-events-none absolute inset-8 flex items-center justify-center">
+      <img src={imageSrc} alt={$t('editor_original_preview')} class="size-full object-contain" />
+    </div>
+  {/if}
 </div>
 
 <style>
   .crop-frame.transition {
     transition: all 0.15s ease;
+  }
+
+  .crop-area {
+    position: relative;
+    touch-action: none;
   }
 
   .grid {
@@ -130,6 +158,13 @@
       linear-gradient(var(--color) 1px, transparent 0), linear-gradient(90deg, var(--color) 1px, transparent 0),
       linear-gradient(var(--shadow) 3px, transparent 0), linear-gradient(90deg, var(--shadow) 3px, transparent 0);
     background-size: calc(100% / 3) calc(100% / 3);
+  }
+
+  .grid.grid-fine {
+    background-size: calc(100% / 9) calc(100% / 9);
+  }
+  .grid.grid-hidden {
+    background-image: none;
   }
 
   .left,
@@ -180,9 +215,6 @@
   }
 
   .crop-area.rotated {
-    max-width: calc(100vh - 16 * var(--spacing));
-    max-height: calc(100vw - 400px - 16 * var(--spacing));
-
     .left,
     .right {
       cursor: ns-resize;

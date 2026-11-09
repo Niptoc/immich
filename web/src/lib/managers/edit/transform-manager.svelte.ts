@@ -1,11 +1,19 @@
-import { AssetEditAction, AssetMediaSize, MirrorAxis, type AssetResponseDto, type CropParameters } from '@immich/sdk';
-import { clamp } from 'lodash-es';
-import { tick } from 'svelte';
 import { type EditActions, type EditToolManager } from '$lib/managers/edit/edit-manager.svelte';
 import { getAssetMediaUrl } from '$lib/utils';
 import { getDimensions } from '$lib/utils/asset-utils';
 import { normalizeTransformEdits } from '$lib/utils/editor';
 import { handleError } from '$lib/utils/handle-error';
+import {
+  AssetEditAction,
+  AssetMediaSize,
+  MirrorAxis,
+  PhotoEditHistory,
+  type AssetResponseDto,
+  type CropParameters,
+  type RotateParameters,
+} from '@immich/sdk';
+import { clamp } from 'lodash-es';
+import { tick } from 'svelte';
 
 type Region = {
   x: number;
@@ -37,9 +45,125 @@ export enum ResizeBoundary {
   Bottom = 'bottom',
 }
 
-class TransformManager implements EditToolManager {
+type TransformSnapshot = {
+  rotation: number;
+  straighten: number;
+  horizontal: boolean;
+  vertical: boolean;
+  aspectRatio: string;
+  region: Region;
+};
+
+export class TransformManager implements EditToolManager {
   canReset: boolean = $derived.by(() => this.checkEdits());
-  hasChanges: boolean = $state(false);
+  private baseline = $state('');
+  hasChanges = $derived(this.baseline !== '' && JSON.stringify(this.getEdits()) !== this.baseline);
+  straightenAngle = $state(0);
+  grid = $state<'none' | 'thirds' | 'fine'>('thirds');
+  comparing = $state(false);
+  private history = new PhotoEditHistory<TransformSnapshot>();
+  canUndo = $state(false);
+  canRedo = $state(false);
+
+  private syncHistory() {
+    this.canUndo = this.history.canUndo;
+    this.canRedo = this.history.canRedo;
+  }
+  private initializing = false;
+  isReady = $state(false);
+  isSaving = $state(false);
+  private readonly pointerMove = (event: PointerEvent) => this.handleMouseMove(event);
+  private readonly pointerUp = () => this.handleMouseUp();
+
+  private snapshot(): TransformSnapshot {
+    const normalize = (value: number, size: number) => Math.round((value / Math.max(size, 1)) * 1e8) / 1e8;
+    return {
+      rotation: this.imageRotation,
+      straighten: this.straightenAngle,
+      horizontal: this.mirrorHorizontal,
+      vertical: this.mirrorVertical,
+      aspectRatio: this.cropAspectRatio,
+      region: {
+        x: normalize(this.region.x, this.previewImageSize.width),
+        y: normalize(this.region.y, this.previewImageSize.height),
+        width: normalize(this.region.width, this.previewImageSize.width),
+        height: normalize(this.region.height, this.previewImageSize.height),
+      },
+    };
+  }
+
+  commitGesture() {
+    if (this.initializing) return;
+    this.history.push(this.snapshot());
+    this.syncHistory();
+  }
+
+  private async restore(snapshot: TransformSnapshot | undefined) {
+    if (!snapshot) return;
+    this.imageRotation = snapshot.rotation;
+    this.straightenAngle = snapshot.straighten;
+    this.mirrorHorizontal = snapshot.horizontal;
+    this.mirrorVertical = snapshot.vertical;
+    this.cropAspectRatio = snapshot.aspectRatio;
+    await tick();
+    this.resizeCanvas();
+    this.region = {
+      x: snapshot.region.x * this.previewImageSize.width,
+      y: snapshot.region.y * this.previewImageSize.height,
+      width: snapshot.region.width * this.previewImageSize.width,
+      height: snapshot.region.height * this.previewImageSize.height,
+    };
+    this.draw();
+    this.syncHistory();
+  }
+
+  async undo() {
+    if (this.isSaving) return;
+    this.commitGesture();
+    await this.restore(this.history.undo());
+  }
+  async redo() {
+    if (this.isSaving) return;
+    await this.restore(this.history.redo());
+  }
+
+  setStraighten(value: number) {
+    if (this.isSaving) return;
+    if (!Number.isFinite(value)) return;
+    this.straightenAngle = Math.round(clamp(value, -45, 45) * 10) / 10;
+  }
+
+  async resetSetting(setting: 'straighten' | 'orientation' | 'mirrors' | 'crop') {
+    if (this.isSaving) return;
+    this.commitGesture();
+    switch (setting) {
+      case 'straighten': {
+        this.straightenAngle = 0;
+        break;
+      }
+      case 'orientation': {
+        this.imageRotation = 0;
+        await tick();
+        this.resizeCanvas();
+
+        break;
+      }
+      case 'mirrors': {
+        this.mirrorHorizontal = false;
+        this.mirrorVertical = false;
+
+        break;
+      }
+      case 'crop': {
+        {
+          this.resetCrop();
+          // No default
+        }
+        break;
+      }
+    }
+    this.commitGesture();
+  }
 
   isInteracting = $state(false);
   isDragging = $state(false);
@@ -48,6 +172,7 @@ class TransformManager implements EditToolManager {
   resizeSide = $state(ResizeBoundary.None);
   imgElement = $state<HTMLImageElement | null>(null);
   cropAreaEl = $state<HTMLElement | null>(null);
+  viewportEl = $state<HTMLElement | null>(null);
   overlayEl = $state<HTMLElement | null>(null);
   cropFrame = $state<HTMLElement | null>(null);
   cropImageSize = $state<ImageDimensions>({ width: 1000, height: 1000 });
@@ -71,7 +196,7 @@ class TransformManager implements EditToolManager {
   edits = $derived.by(() => this.getEdits());
 
   setAspectRatio(aspectRatio: string) {
-    this.hasChanges = true;
+    if (this.isSaving) return;
     this.cropAspectRatio = aspectRatio;
 
     if (!this.imgElement || !this.cropAreaEl) {
@@ -80,8 +205,9 @@ class TransformManager implements EditToolManager {
 
     const newCrop = this.recalculateCrop(aspectRatio);
     if (newCrop) {
-      this.animateCropChange(newCrop);
       this.region = newCrop;
+      this.draw();
+      this.commitGesture();
     }
   }
 
@@ -91,6 +217,7 @@ class TransformManager implements EditToolManager {
       Math.abs(this.previewImageSize.height - this.region.height) > 2 ||
       this.mirrorHorizontal ||
       this.mirrorVertical ||
+      this.straightenAngle !== 0 ||
       this.normalizedRotation !== 0
     );
   }
@@ -159,19 +286,28 @@ class TransformManager implements EditToolManager {
       });
     }
 
+    if (this.straightenAngle !== 0) {
+      edits.push({ action: AssetEditAction.Straighten, parameters: { angle: this.straightenAngle } });
+    }
     return edits;
   }
 
   async resetAllChanges() {
+    if (this.isSaving) return;
+    this.commitGesture();
     this.imageRotation = 0;
+    this.straightenAngle = 0;
     this.mirrorHorizontal = false;
     this.mirrorVertical = false;
     await tick();
-
-    this.onImageLoad([]);
+    this.resizeCanvas();
+    this.resetCrop();
+    this.commitGesture();
   }
 
   async onActivate(asset: AssetResponseDto, edits: EditActions): Promise<void> {
+    this.initializing = true;
+    this.isReady = false;
     const originalSize = getDimensions(asset.exifInfo!);
     this.originalImageSize = { width: originalSize.width ?? 0, height: originalSize.height ?? 0 };
 
@@ -184,43 +320,57 @@ class TransformManager implements EditToolManager {
       size: AssetMediaSize.Preview,
     });
 
-    this.imgElement.src = imageURL;
-    this.imgElement.addEventListener('load', () => transformManager.onImageLoad(edits), { passive: true });
+    this.imgElement.addEventListener('load', () => this.onImageLoad(edits), { once: true });
     this.imgElement.addEventListener('error', (error) => handleError(error, 'ErrorLoadingImage'), {
       passive: true,
     });
 
-    // eslint-disable-next-line unicorn/no-unnecessary-global-this
-    globalThis.addEventListener('mousemove', (e: MouseEvent) => transformManager.handleMouseMove(e), { passive: true });
+    addEventListener('pointermove', this.pointerMove, { passive: true });
+    addEventListener('pointerup', this.pointerUp);
+    addEventListener('pointercancel', this.pointerUp);
 
     const transformEdits = edits.filter((e) => e.action === 'rotate' || e.action === 'mirror');
 
     // Normalize rotation and mirror edits to single rotation and mirror state
     // This allows edits to be imported in any order and still produce correct state
     const normalizedTransformation = normalizeTransformEdits(transformEdits);
+    this.straightenAngle =
+      (edits.find((edit) => edit.action === 'straighten')?.parameters as RotateParameters | undefined)?.angle ?? 0;
     this.imageRotation = normalizedTransformation.rotation;
     this.mirrorHorizontal = normalizedTransformation.mirrorHorizontal;
     this.mirrorVertical = normalizedTransformation.mirrorVertical;
 
+    this.imgElement.src = imageURL;
     await tick();
-
     this.resizeCanvas();
   }
 
   onDeactivate() {
-    // eslint-disable-next-line unicorn/no-unnecessary-global-this
-    globalThis.removeEventListener('mousemove', transformManager.handleMouseMove);
+    removeEventListener('pointermove', this.pointerMove);
+    removeEventListener('pointerup', this.pointerUp);
+    removeEventListener('pointercancel', this.pointerUp);
+    this.imgElement?.removeAttribute('src');
+    document.body.style.userSelect = '';
 
     this.reset();
   }
 
   reset() {
+    this.baseline = '';
+    this.isReady = false;
+    this.isSaving = false;
+    this.initializing = false;
+    this.straightenAngle = 0;
+    this.comparing = false;
+    this.history.reset(this.snapshot());
+    this.syncHistory();
     this.isInteracting = false;
     this.animationFrame = null;
     this.dragAnchor = { x: 0, y: 0 };
     this.resizeSide = ResizeBoundary.None;
     this.imgElement = null;
     this.cropAreaEl = null;
+    this.viewportEl = null;
     this.isDragging = false;
     this.overlayEl = null;
     this.imageRotation = 0;
@@ -231,11 +381,11 @@ class TransformManager implements EditToolManager {
     this.originalImageSize = { width: 1000, height: 1000 };
     this.cropImageScale = 1;
     this.cropAspectRatio = 'free';
-    this.hasChanges = false;
   }
 
   mirror(axis: 'horizontal' | 'vertical') {
-    this.hasChanges = true;
+    if (this.isSaving) return;
+    this.commitGesture();
 
     if (this.imageRotation % 180 !== 0) {
       axis = axis === 'horizontal' ? 'vertical' : 'horizontal';
@@ -246,14 +396,17 @@ class TransformManager implements EditToolManager {
     } else {
       this.mirrorVertical = !this.mirrorVertical;
     }
+    this.commitGesture();
   }
 
   async rotate(angle: number) {
-    this.hasChanges = true;
+    if (this.isSaving) return;
+    this.commitGesture();
 
     this.imageRotation += angle;
     await tick();
     this.onImageLoad();
+    this.commitGesture();
   }
 
   recalculateCrop(aspectRatio: string = this.cropAspectRatio): Region {
@@ -421,7 +574,7 @@ class TransformManager implements EditToolManager {
       return;
     }
 
-    this.cropImageSize = { width: img.width, height: img.height };
+    this.cropImageSize = { width: img.naturalWidth || img.width, height: img.naturalHeight || img.height };
     const scale = this.calculateScale();
 
     if (edits === null) {
@@ -473,10 +626,14 @@ class TransformManager implements EditToolManager {
     }
     this.cropImageScale = scale;
 
-    img.style.width = `${img.width * scale}px`;
-    img.style.height = `${img.height * scale}px`;
-
     this.draw();
+    if (this.initializing && edits !== null) {
+      this.initializing = false;
+      this.isReady = true;
+      this.baseline = JSON.stringify(this.getEdits());
+      this.history.reset(this.snapshot());
+      this.syncHistory();
+    }
   }
 
   calculateScale(): number {
@@ -487,8 +644,15 @@ class TransformManager implements EditToolManager {
       return 1;
     }
 
-    const containerWidth = cropArea.clientWidth;
-    const containerHeight = cropArea.clientHeight;
+    let containerWidth = cropArea.clientWidth;
+    let containerHeight = cropArea.clientHeight;
+    if (this.viewportEl) {
+      const style = getComputedStyle(this.viewportEl);
+      const pixels = (value: string) => Number(value.replace('px', ''));
+      containerWidth = this.viewportEl.clientWidth - pixels(style.paddingLeft) - pixels(style.paddingRight);
+      containerHeight = this.viewportEl.clientHeight - pixels(style.paddingTop) - pixels(style.paddingBottom);
+      if (this.normalizedRotation % 180 !== 0) [containerWidth, containerHeight] = [containerHeight, containerWidth];
+    }
 
     // Fit image to container while maintaining aspect ratio
     let scale = containerWidth / img.width;
@@ -532,17 +696,50 @@ class TransformManager implements EditToolManager {
     this.region = this.normalizeCropArea(scale);
     this.cropImageScale = scale;
 
-    img.style.width = `${img.width * scale}px`;
-    img.style.height = `${img.height * scale}px`;
-
     this.draw();
   }
 
-  handleMouseDownOn(e: MouseEvent, resizeBoundary: ResizeBoundary) {
+  handleCropKey(event: KeyboardEvent, boundary: ResizeBoundary) {
+    const delta = event.shiftKey ? 10 : 1;
+    const directions: Record<string, [number, number]> = {
+      ArrowLeft: [-delta, 0],
+      ArrowRight: [delta, 0],
+      ArrowUp: [0, -delta],
+      ArrowDown: [0, delta],
+    };
+    const direction = directions[event.key];
+    if (!direction || this.isSaving || this.comparing) return;
+    event.preventDefault();
+    this.commitGesture();
+    // The crop is stored in image coordinates, while arrow keys refer to the screen.
+    const angle = (-this.normalizedRotation * Math.PI) / 180;
+    const [screenX, screenY] = direction;
+    const dx = Math.round(screenX * Math.cos(angle) - screenY * Math.sin(angle));
+    const dy = Math.round(screenX * Math.sin(angle) + screenY * Math.cos(angle));
+    if (boundary === ResizeBoundary.None) {
+      this.dragAnchor = { x: 0, y: 0 };
+      this.moveCrop(this.region.x + dx, this.region.y + dy);
+    } else {
+      this.resizeSide = boundary;
+      const left = [ResizeBoundary.Left, ResizeBoundary.TopLeft, ResizeBoundary.BottomLeft].includes(boundary);
+      const top = [ResizeBoundary.Top, ResizeBoundary.TopLeft, ResizeBoundary.TopRight].includes(boundary);
+      this.resizeCrop(
+        this.region.x + (left ? 0 : this.region.width) + dx,
+        this.region.y + (top ? 0 : this.region.height) + dy,
+      );
+      this.resizeSide = ResizeBoundary.None;
+      this.isInteracting = false;
+    }
+    this.commitGesture();
+  }
+
+  handlePointerDownOn(e: PointerEvent, resizeBoundary: ResizeBoundary) {
     if (e.button !== 0) {
       return;
     }
 
+    if (this.comparing || this.isSaving || !this.isReady) return;
+    this.commitGesture();
     this.isInteracting = true;
     this.resizeSide = resizeBoundary;
     if (resizeBoundary === ResizeBoundary.None) {
@@ -552,11 +749,10 @@ class TransformManager implements EditToolManager {
     }
 
     document.body.style.userSelect = 'none';
-    // eslint-disable-next-line unicorn/no-unnecessary-global-this
-    globalThis.addEventListener('mouseup', () => this.handleMouseUp(), { passive: true });
   }
 
   handleMouseMove(e: MouseEvent) {
+    if (this.isSaving || !this.isInteracting) return;
     if (!this.cropAreaEl) {
       return;
     }
@@ -571,8 +767,8 @@ class TransformManager implements EditToolManager {
   }
 
   handleMouseUp() {
-    // eslint-disable-next-line unicorn/no-unnecessary-global-this
-    globalThis.removeEventListener('mouseup', this.handleMouseUp);
+    if (!this.isInteracting) return;
+    this.commitGesture();
     document.body.style.userSelect = '';
 
     this.isInteracting = false;
@@ -621,7 +817,6 @@ class TransformManager implements EditToolManager {
       return;
     }
 
-    this.hasChanges = true;
     this.region.x = clamp(mouseX - this.dragAnchor.x, 0, cropArea.clientWidth - this.region.width);
     this.region.y = clamp(mouseY - this.dragAnchor.y, 0, cropArea.clientHeight - this.region.height);
 
@@ -636,7 +831,6 @@ class TransformManager implements EditToolManager {
     }
     this.isInteracting = true;
 
-    this.hasChanges = true;
     const { x, y, width, height } = currentCrop;
     const minSize = 50;
     let newRegion = { ...currentCrop };
@@ -820,9 +1014,10 @@ class TransformManager implements EditToolManager {
     this.region = {
       x: 0,
       y: 0,
-      width: this.cropImageSize.width * this.cropImageScale - 1,
-      height: this.cropImageSize.height * this.cropImageScale - 1,
+      width: this.previewImageSize.width,
+      height: this.previewImageSize.height,
     };
+    this.draw();
   }
 
   rotateAspectRatio() {

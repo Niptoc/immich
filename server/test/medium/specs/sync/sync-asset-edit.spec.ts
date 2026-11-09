@@ -20,6 +20,49 @@ beforeAll(async () => {
 });
 
 describe(SyncRequestType.AssetEditsV1, () => {
+  it.each([true, false])('skips fine edits without losing the checkpoint (trailing=%s)', async (trailing) => {
+    const { auth, ctx } = await setup();
+    const { asset } = await ctx.newAsset({ ownerId: auth.user.id });
+    const repo = ctx.get(AssetEditRepository);
+    const fine = { action: AssetEditAction.Straighten, parameters: { angle: 1.5 } } as const;
+    const rotate = { action: AssetEditAction.Rotate, parameters: { angle: 90 } } as const;
+    const [first, last] = trailing ? [rotate, fine] : [fine, rotate];
+    await repo.replaceAll(asset.id, [first]);
+    // UUIDv7 ordering within one INSERT is not sequence ordering. Insert in
+    // separate milliseconds to exercise both checkpoint positions deterministically.
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    await defaultDatabase
+      .insertInto('asset_edit')
+      .values({ assetId: asset.id, sequence: 1, ...last })
+      .execute();
+    const stored = await repo.getAll(asset.id);
+    const response = await ctx.syncStream(auth, [SyncRequestType.AssetEditsV1]);
+    const edits = response.filter((row) => row.type === SyncEntityType.AssetEditV1);
+    expect(edits).toHaveLength(1);
+    expect(edits[0]).toMatchObject({ data: { action: 'rotate', parameters: { angle: 90 } } });
+    expect(response.filter((row) => row.type === SyncEntityType.SyncAckV1)).toHaveLength(trailing ? 1 : 0);
+    await ctx.syncAckAll(auth, response);
+    await ctx.assertSyncIsComplete(auth, [SyncRequestType.AssetEditsV1]);
+    expect(await repo.getAll(asset.id)).toEqual(stored);
+  });
+
+  it('acknowledges an asset with only fine straightening and preserves it for the web', async () => {
+    const { auth, ctx } = await setup();
+    const { asset } = await ctx.newAsset({ ownerId: auth.user.id });
+    const repo = ctx.get(AssetEditRepository);
+    await repo.replaceAll(asset.id, [{ action: AssetEditAction.Straighten, parameters: { angle: -2.4 } }]);
+    const stored = await repo.getAll(asset.id);
+    const response = await ctx.syncStream(auth, [SyncRequestType.AssetEditsV1]);
+    expect(response.some((row) => row.type === SyncEntityType.AssetEditV1)).toBe(false);
+    expect(response).toEqual([
+      expect.objectContaining({ type: SyncEntityType.SyncAckV1, ack: expect.stringMatching(/^AssetEditV1\|/) }),
+      expect.objectContaining({ type: SyncEntityType.SyncCompleteV1 }),
+    ]);
+    await ctx.syncAckAll(auth, response);
+    await ctx.assertSyncIsComplete(auth, [SyncRequestType.AssetEditsV1]);
+    expect(await repo.getAll(asset.id)).toEqual(stored);
+  });
+
   it('should detect and sync the first asset edit', async () => {
     const { auth, ctx } = await setup();
     const { asset } = await ctx.newAsset({ ownerId: auth.user.id });

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CollageAction from '$lib/features/photo-collage/CollageAction.svelte';
   import { goto, invalidate, onNavigate } from '$app/navigation';
   import { navigating } from '$app/state';
   import { scrollMemoryClearer } from '$lib/actions/scroll-memory';
@@ -457,6 +458,7 @@
         <ActionButton action={Actions.CreateSharedLink} />
         <SelectAllAssets {timelineManager} assetInteraction={assetMultiSelectManager} />
         <ActionButton action={Actions.AddToAlbum} />
+        <CollageAction assets={assetMultiSelectManager.assets} />
         {#if assetMultiSelectManager.isAllUserOwned}
           <FavoriteAction
             removeFavorite={assetMultiSelectManager.isAllFavorite}

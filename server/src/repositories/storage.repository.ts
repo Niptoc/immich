@@ -67,6 +67,29 @@ export class StorageRepository {
     return fs.readdir(folder, { withFileTypes: true });
   }
 
+  /** Walk every regular file, including JSON/temporary files, without following symlinks. */
+  async *walkAllFiles(folder: string): AsyncGenerator<string> {
+    const folders = [folder];
+    let directories = 0;
+    while (folders.length > 0) {
+      const current = folders.pop()!;
+      let entries: Dirent[];
+      try {
+        entries = await fs.readdir(current, { withFileTypes: true });
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') continue;
+        throw error;
+      }
+      for (const entry of entries) {
+        const entryPath = path.join(current, entry.name);
+        if (entry.isDirectory()) {
+          if (++directories > 8192) throw new Error('Too many storage directories');
+          folders.push(entryPath);
+        } else if (entry.isFile()) yield entryPath;
+      }
+    }
+  }
+
   copyFile(source: string, target: string) {
     return fs.copyFile(source, target);
   }

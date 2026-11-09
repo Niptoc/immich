@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CollageAction from '$lib/features/photo-collage/CollageAction.svelte';
   import { goto } from '$app/navigation';
   import ControlAppBar from '$lib/components/shared-components/ControlAppBar.svelte';
   import DownloadAction from '$lib/components/timeline/actions/DownloadAction.svelte';
@@ -46,6 +47,7 @@
 
     <ActionButton action={Actions.CreateSharedLink} />
     <ActionButton action={Actions.AddToAlbum} />
+    <CollageAction assets={assetMultiSelectManager.assets} />
     <DownloadAction />
   </AssetSelectControlBar>
 {:else}

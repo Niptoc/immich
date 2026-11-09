@@ -1,0 +1,98 @@
+export const collageBuiltInBackgrounds = [
+  {
+    id: '01-papier-ivoire',
+    category: 'neutral',
+    name: 'Papier ivoire',
+    key: 'ivory_paper',
+  },
+  {
+    id: '02-lin-vegetal',
+    category: 'love',
+    name: 'Lin végétal',
+    key: 'botanical_linen',
+  },
+  {
+    id: '03-bleu-mineral',
+    category: 'travel',
+    name: 'Bleu minéral',
+    key: 'mineral_blue',
+  },
+  {
+    id: '04-nuit-cuivree',
+    category: 'autumn',
+    name: 'Nuit cuivrée',
+    key: 'copper_night',
+  },
+  {
+    id: '05-confettis-pastel',
+    category: 'birthday',
+    name: 'Confettis pastel',
+    key: 'pastel_confetti',
+  },
+  {
+    id: '06-noir-champagne',
+    category: 'party',
+    name: 'Noir champagne',
+    key: 'champagne_black',
+  },
+  {
+    id: '07-pivoines-aquarelle',
+    category: 'flower',
+    name: 'Pivoines aquarelle',
+    key: 'watercolor_peonies',
+  },
+  {
+    id: '08-fleurs-des-champs',
+    category: 'flower',
+    name: 'Fleurs des champs',
+    key: 'wildflowers',
+  },
+  {
+    id: '09-coeurs-de-soie',
+    category: 'love',
+    name: 'Cœurs de soie',
+    key: 'silk_hearts',
+  },
+  {
+    id: '10-velours-grenat',
+    category: 'love',
+    name: 'Velours grenat',
+    key: 'garnet_velvet',
+  },
+  {
+    id: '11-nuit-de-fete',
+    category: 'party',
+    name: 'Nuit de fête',
+    key: 'party_night',
+  },
+  {
+    id: '12-rubans-festifs',
+    category: 'party',
+    name: 'Rubans festifs',
+    key: 'festive_ribbons',
+  },
+  {
+    id: '13-ballons-pastel',
+    category: 'birthday',
+    name: 'Ballons pastel',
+    key: 'pastel_balloons',
+  },
+  {
+    id: '14-bougies-et-etoiles',
+    category: 'birthday',
+    name: 'Bougies et étoiles',
+    key: 'candles_stars',
+  },
+  {
+    id: '15-foret-de-fougeres',
+    category: 'nature',
+    name: 'Forêt de fougères',
+    key: 'fern_forest',
+  },
+  {
+    id: '16-dunes-et-graminees',
+    category: 'nature',
+    name: 'Dunes et graminées',
+    key: 'dunes_grasses',
+  },
+] as const;

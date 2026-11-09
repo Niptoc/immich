@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CollageAction from '$lib/features/photo-collage/CollageAction.svelte';
   import { afterNavigate, beforeNavigate, goto, invalidateAll } from '$app/navigation';
   import { isAssetViewerRoute } from '$lib/utils/navigation';
   import ActionMenuItem from '$lib/components/ActionMenuItem.svelte';
@@ -141,6 +142,7 @@
         onclick={handleSelectAllAssets}
       />
       <ActionButton action={Actions.AddToAlbum} />
+      <CollageAction assets={assetMultiSelectManager.assets} />
       <FavoriteAction
         removeFavorite={assetMultiSelectManager.isAllFavorite}
         onFavorite={function handleFavoriteUpdate(ids, isFavorite) {

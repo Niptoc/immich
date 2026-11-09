@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CollageAction from '$lib/features/photo-collage/CollageAction.svelte';
   import { afterNavigate, goto, invalidateAll } from '$app/navigation';
   import { page } from '$app/stores';
   import { clickOutside } from '$lib/actions/click-outside';
@@ -481,6 +482,7 @@
       <ActionButton action={Actions.CreateSharedLink} />
       <SelectAllAssets {timelineManager} assetInteraction={assetMultiSelectManager} />
       <ActionButton action={Actions.AddToAlbum} />
+      <CollageAction assets={assetMultiSelectManager.assets} />
       <FavoriteAction
         removeFavorite={assetMultiSelectManager.isAllFavorite}
         onFavorite={(ids, isFavorite) => timelineManager.update(ids, (asset) => (asset.isFavorite = isFavorite))}

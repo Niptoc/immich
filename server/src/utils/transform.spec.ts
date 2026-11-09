@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { AssetEditAction, AssetEditActionItem, MirrorAxis } from 'src/dtos/editing.dto.js';
 import { AssetOcrResponseDto } from 'src/dtos/ocr.dto.js';
-import { transformFaceBoundingBox, transformOcrBoundingBox } from 'src/utils/transform.js';
+import { transformFaceBoundingBox, transformOcrBoundingBox, transformPoints } from 'src/utils/transform.js';
 
 describe('transformFaceBoundingBox', () => {
   const baseFace = {
@@ -316,5 +316,32 @@ describe('transformOcrBoundingBox', () => {
       expect(result.textScore).toBe(baseOcr.textScore);
       expect(result.text).toBe(baseOcr.text);
     });
+  });
+});
+
+describe('fine rotation geometry', () => {
+  it('inverts straightening combined with crop, mirror and quarter turns', () => {
+    const dimensions = { width: 4000, height: 3000 };
+    const source = [
+      { x: 1700, y: 1100 },
+      { x: 2100, y: 1700 },
+    ];
+    const edits: AssetEditActionItem[] = [
+      { action: AssetEditAction.Crop, parameters: { x: 500, y: 200, width: 3000, height: 2400 } },
+      { action: AssetEditAction.Mirror, parameters: { axis: MirrorAxis.Horizontal } },
+      { action: AssetEditAction.Rotate, parameters: { angle: 90 } },
+      { action: AssetEditAction.Straighten, parameters: { angle: -12.3 } },
+    ];
+    const forward = transformPoints(source, edits, dimensions);
+    const inverse = transformPoints(
+      forward.points,
+      edits,
+      { width: forward.currentWidth, height: forward.currentHeight },
+      { inverse: true, originalDimensions: dimensions },
+    );
+    for (const [index, point] of source.entries()) {
+      expect(inverse.points[index].x).toBeCloseTo(point.x, 8);
+      expect(inverse.points[index].y).toBeCloseTo(point.y, 8);
+    }
   });
 });

@@ -1,4 +1,7 @@
+import { PhotoOrientationService } from 'src/services/photo-orientation.service.js';
+import { PhotoEditorService } from 'src/services/photo-editor.service.js';
 import { ActivityService } from 'src/services/activity.service.js';
+import { CollageService } from 'src/services/collage.service.js';
 import { AlbumService } from 'src/services/album.service.js';
 import { ApiKeyService } from 'src/services/api-key.service.js';
 import { ApiService } from 'src/services/api.service.js';
@@ -53,6 +56,9 @@ import { WorkflowExecutionService } from 'src/services/workflow-execution.servic
 import { WorkflowService } from 'src/services/workflow.service.js';
 
 export const services = [
+  PhotoOrientationService,
+  PhotoEditorService,
+  CollageService,
   ApiKeyService,
   ActivityService,
   AlbumService,

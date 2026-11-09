@@ -781,21 +781,21 @@ export class PersonService extends BaseService {
       const scaleFactor = asset.width / dto.imageWidth;
       topLeft = { x: topLeft.x * scaleFactor, y: topLeft.y * scaleFactor };
       bottomRight = { x: bottomRight.x * scaleFactor, y: bottomRight.y * scaleFactor };
-      const [invertedTopLeft, invertedBottomRight] = transformPoints(
-        [topLeft, bottomRight],
+      const invertedPoints = transformPoints(
+        [topLeft, { x: bottomRight.x, y: topLeft.y }, bottomRight, { x: topLeft.x, y: bottomRight.y }],
         edits,
         { width: asset.width, height: asset.height },
-        { inverse: true },
+        { inverse: true, originalDimensions: getDimensions(asset.exifInfo) },
       ).points;
 
       // make sure topLeft is top-left and bottomRight is bottom-right
       topLeft = {
-        x: Math.min(invertedTopLeft.x, invertedBottomRight.x),
-        y: Math.min(invertedTopLeft.y, invertedBottomRight.y),
+        x: Math.min(...invertedPoints.map((point) => point.x)),
+        y: Math.min(...invertedPoints.map((point) => point.y)),
       };
       bottomRight = {
-        x: Math.max(invertedTopLeft.x, invertedBottomRight.x),
-        y: Math.max(invertedTopLeft.y, invertedBottomRight.y),
+        x: Math.max(...invertedPoints.map((point) => point.x)),
+        y: Math.max(...invertedPoints.map((point) => point.y)),
       };
 
       // now coordinates are in original image space

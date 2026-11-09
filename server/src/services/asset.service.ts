@@ -552,6 +552,23 @@ export class AssetService extends BaseService {
   }
 
   async editAsset(auth: AuthDto, id: string, dto: AssetEditsCreateDto): Promise<AssetEditsResponseDto> {
+    await this.validateEdits(auth, id, dto);
+    const edits = dto.edits as AssetEditActionItem[];
+    if (!dto.supportsStraighten && !edits.some((edit) => edit.action === AssetEditAction.Straighten)) {
+      const previous = await this.assetEditRepository.getAll(id);
+      if (previous.some((edit) => edit.action === AssetEditAction.Straighten)) {
+        throw new BadRequestException('This photo contains fine straightening. Use the web editor to preserve it.');
+      }
+    }
+    const newEdits =
+      !dto.supportsStraighten && !edits.some((edit) => edit.action === AssetEditAction.Straighten)
+        ? await this.assetEditRepository.replaceAll(id, edits, { preserveFineEdits: true })
+        : await this.assetEditRepository.replaceAll(id, edits);
+    await this.jobRepository.queue({ name: JobName.AssetEditThumbnailGeneration, data: { id } });
+    return { assetId: id, edits: newEdits };
+  }
+
+  async validateEdits(auth: AuthDto, id: string, dto: { edits: AssetEditsCreateDto['edits'] }) {
     await this.requireAccess({ auth, permission: Permission.AssetEditCreate, ids: [id] });
 
     const asset = await this.assetRepository.getForEdit(id);
@@ -606,14 +623,7 @@ export class AssetService extends BaseService {
       }
     }
 
-    const newEdits = await this.assetEditRepository.replaceAll(id, edits);
-    await this.jobRepository.queue({ name: JobName.AssetEditThumbnailGeneration, data: { id } });
-
-    // Return the asset and its applied edits
-    return {
-      assetId: id,
-      edits: newEdits,
-    };
+    return asset;
   }
 
   async removeAssetEdits(auth: AuthDto, id: string): Promise<void> {

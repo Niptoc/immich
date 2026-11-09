@@ -1,11 +1,23 @@
 {
   "name": "immich-plugin-core",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "title": "Immich Core Plugin",
   "description": "Core workflow capabilities for Immich",
   "author": "Immich Team",
   "wasmPath": "dist/plugin.wasm",
   "templates": [
+    {
+      "name": "auto-orient-photos",
+      "title": "Redresser automatiquement les photos",
+      "description": "Corriger les photos sur le côté ou à l’envers après extraction des métadonnées, sans modifier les originaux",
+      "trigger": "AssetMetadataExtraction",
+      "steps": [
+        {
+          "method": "immich-plugin-core#assetAutoOrient",
+          "config": { "minConfidence": 0.9, "minMargin": 0.5, "dryRun": false }
+        }
+      ]
+    },
     {
       "name": "screenshots-smart-album",
       "title": "Archive screenshots",
@@ -78,6 +90,42 @@
     }
   ],
   "methods": [
+    {
+      "name": "assetAutoOrient",
+      "title": "Redresser automatiquement la photo",
+      "description": "Détecter les rotations de 90°, 180° ou 270° et appliquer une retouche réversible. Les photos déjà retouchées sont ignorées.",
+      "types": ["AssetV1"],
+      "hostFunctions": true,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "minConfidence": {
+            "type": "number",
+            "title": "Confiance minimale",
+            "description": "Score minimal du modèle ; un score élevé ne garantit pas une orientation correcte.",
+            "minimum": 0.5,
+            "maximum": 1,
+            "precision": 0.01,
+            "default": 0.9
+          },
+          "minMargin": {
+            "type": "number",
+            "title": "Marge minimale",
+            "description": "Écart minimal entre les deux orientations les plus probables ; les cas ambigus restent inchangés.",
+            "minimum": 0,
+            "maximum": 1,
+            "precision": 0.01,
+            "default": 0.5
+          },
+          "dryRun": {
+            "type": "boolean",
+            "title": "Simulation",
+            "description": "Journaliser la rotation proposée sans enregistrer de retouche.",
+            "default": false
+          }
+        }
+      }
+    },
     {
       "name": "assetFileFilter",
       "title": "Filter by filename",

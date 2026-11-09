@@ -1,5 +1,6 @@
 import type { JobItem } from 'src/types.js';
 import { AssetType, ImmichWorker, JobName, JobStatus, QueueName } from 'src/enum.js';
+import { AssetEditAction } from 'src/dtos/editing.dto.js';
 import { JobService } from 'src/services/job.service.js';
 import { AssetFactory } from 'test/factories/asset.factory.js';
 import { newUuid } from 'test/small.factory.js';
@@ -20,6 +21,36 @@ describe(JobService.name, () => {
   });
 
   describe('onJobRun', () => {
+    it('sends only V1-compatible edits in the live edit-ready notification', async () => {
+      const asset = AssetFactory.create();
+      const fine = {
+        id: newUuid(),
+        assetId: asset.id,
+        sequence: 0,
+        action: AssetEditAction.Straighten,
+        parameters: { angle: 1.5 },
+      };
+      const rotate = {
+        id: newUuid(),
+        assetId: asset.id,
+        sequence: 1,
+        action: AssetEditAction.Rotate,
+        parameters: { angle: 90 },
+      };
+      mocks.job.run.mockResolvedValue(JobStatus.Success);
+      mocks.asset.getById.mockResolvedValue(asset);
+      mocks.assetEdit.getWithSyncInfo.mockResolvedValue([fine, rotate]);
+      await sut.onJobRun(QueueName.ThumbnailGeneration, {
+        name: JobName.AssetEditThumbnailGeneration,
+        data: { id: asset.id },
+      });
+      expect(mocks.websocket.clientSend).toHaveBeenCalledWith('AssetEditReadyV2', asset.ownerId, {
+        asset: expect.objectContaining({ id: asset.id }),
+        edit: [rotate],
+      });
+      expect(fine.action).toBe('straighten');
+    });
+
     it('should queue metadata extraction when sidecar discovery is skipped', async () => {
       const job: JobItem = { name: JobName.SidecarCheck, data: { id: 'asset-1', source: 'upload' } };
       mocks.job.run.mockResolvedValue(JobStatus.Skipped);

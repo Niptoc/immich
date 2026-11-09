@@ -23,7 +23,64 @@ beforeAll(async () => {
 });
 
 describe(AssetEditRepository.name, () => {
+  describe('createIfUnedited', () => {
+    it('inserts only once for concurrent orientation workflows', async () => {
+      const { ctx, sut } = setup();
+      const { user } = await ctx.newUser();
+      const { asset } = await ctx.newAsset({ ownerId: user.id });
+      const edit = { action: AssetEditAction.Rotate, parameters: { angle: 90 } } as const;
+      const results = await Promise.all(Array.from({ length: 4 }, () => sut.createIfUnedited(asset.id, user.id, edit)));
+      expect(results.filter(Boolean)).toHaveLength(1);
+      expect(await sut.getAll(asset.id)).toHaveLength(1);
+    });
+
+    it('preserves manual edits submitted concurrently with orientation', async () => {
+      const { ctx, sut } = setup();
+      const { user } = await ctx.newUser();
+      const { asset } = await ctx.newAsset({ ownerId: user.id });
+      const manual = { action: AssetEditAction.Rotate, parameters: { angle: 180 } } as const;
+      await Promise.all([
+        sut.createIfUnedited(asset.id, user.id, { action: AssetEditAction.Rotate, parameters: { angle: 90 } }),
+        sut.replaceAll(asset.id, [manual]),
+      ]);
+      const edits = await sut.getAll(asset.id);
+      expect(edits.map(({ action, parameters }) => ({ action, parameters }))).toEqual([manual]);
+    });
+
+    it('does not edit a photo belonging to another account', async () => {
+      const { ctx, sut } = setup();
+      const { user } = await ctx.newUser();
+      const { user: other } = await ctx.newUser();
+      const { asset } = await ctx.newAsset({ ownerId: user.id });
+      expect(
+        await sut.createIfUnedited(asset.id, other.id, { action: AssetEditAction.Rotate, parameters: { angle: 90 } }),
+      ).toBe(false);
+      expect(await sut.getAll(asset.id)).toEqual([]);
+    });
+  });
+
   describe('replaceAll', () => {
+    it('protects fine straightening committed while an old client waits for the asset lock', async () => {
+      const { ctx, sut } = setup();
+      const { user } = await ctx.newUser();
+      const { asset } = await ctx.newAsset({ ownerId: user.id });
+      let pending: ReturnType<AssetEditRepository['replaceAll']>;
+      await ctx.database.transaction().execute(async (trx) => {
+        await trx.selectFrom('asset').select('id').where('id', '=', asset.id).forUpdate().executeTakeFirst();
+        pending = sut.replaceAll(asset.id, [{ action: AssetEditAction.Rotate, parameters: { angle: 90 } }], {
+          preserveFineEdits: true,
+        });
+        await trx
+          .insertInto('asset_edit')
+          .values({ assetId: asset.id, sequence: 0, action: AssetEditAction.Straighten, parameters: { angle: 1.5 } })
+          .execute();
+      });
+      await expect(pending!).rejects.toThrow('Use the web editor');
+      expect((await sut.getAll(asset.id)).map(({ action, parameters }) => ({ action, parameters }))).toEqual([
+        { action: 'straighten', parameters: { angle: 1.5 } },
+      ]);
+    });
+
     it('should set isEdited on insert', async () => {
       const { ctx, sut } = setup();
       const { user } = await ctx.newUser();

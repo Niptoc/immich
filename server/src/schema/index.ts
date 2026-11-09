@@ -88,6 +88,14 @@ import { UserAuditTable } from 'src/schema/tables/user-audit.table.js';
 import { UserMetadataAuditTable } from 'src/schema/tables/user-metadata-audit.table.js';
 import { UserMetadataTable } from 'src/schema/tables/user-metadata.table.js';
 import { UserTable } from 'src/schema/tables/user.table.js';
+import {
+  CollageThemeTable,
+  CollageRevisionTable,
+  CollageResourceTable,
+  CollageRatingTable,
+  CollageOperationTable,
+  CollageUsageTable,
+} from 'src/schema/tables/collage.table.js';
 import { VersionHistoryTable } from 'src/schema/tables/version-history.table.js';
 import {
   VideoStreamSegmentTable,
@@ -102,6 +110,12 @@ import { WorkflowTable } from 'src/schema/tables/workflow.table.js';
 @Database({ name: 'immich' })
 export class ImmichDatabase {
   tables = [
+    CollageThemeTable,
+    CollageRevisionTable,
+    CollageResourceTable,
+    CollageRatingTable,
+    CollageOperationTable,
+    CollageUsageTable,
     ActivityTable,
     AlbumAssetTable,
     AlbumAssetAuditTable,
@@ -208,6 +222,12 @@ export interface Migrations {
 }
 
 export interface DB {
+  collage_theme: CollageThemeTable;
+  collage_revision: CollageRevisionTable;
+  collage_resource: CollageResourceTable;
+  collage_rating: CollageRatingTable;
+  collage_operation: CollageOperationTable;
+  collage_usage: CollageUsageTable;
   kysely_migrations: { timestamp: string; name: string };
 
   activity: ActivityTable;

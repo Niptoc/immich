@@ -166,6 +166,8 @@ WEBLATE_TO_FLORES200 = {
 
 def get_model_source(model_name: str) -> ModelSource | None:
     cleaned_name = clean_name(model_name)
+    if cleaned_name == "EfficientNetV2-Orientation-v2":
+        return ModelSource.ORIENTATION
 
     if cleaned_name in _INSIGHTFACE_MODELS:
         return ModelSource.INSIGHTFACE

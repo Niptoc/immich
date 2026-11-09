@@ -1,3 +1,4 @@
+import { join as collageBackgroundPath } from 'node:path';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Updateable } from 'kysely';
 import { DateTime } from 'luxon';
@@ -281,6 +282,8 @@ export class UserService extends BaseService {
       StorageCore.getFolderLocation(StorageFolder.Profile, user.id),
       StorageCore.getFolderLocation(StorageFolder.Thumbnails, user.id),
       StorageCore.getFolderLocation(StorageFolder.EncodedVideo, user.id),
+      StorageCore.getFolderLocation(StorageFolder.CollageThemes, user.id),
+        collageBackgroundPath(StorageCore.getMediaLocation(), 'collage-backgrounds', 'users', user.id),
     ];
 
     for (const folder of folders) {

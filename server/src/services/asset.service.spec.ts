@@ -786,6 +786,34 @@ describe(AssetService.name, () => {
   });
 
   describe('editAsset', () => {
+    const fine = { id: 'fine-edit', action: AssetEditAction.Straighten, parameters: { angle: 1.5 } } as const;
+    const rotation = { action: AssetEditAction.Rotate, parameters: { angle: 90 } } as const;
+
+    it('prevents an old editor from silently replacing an existing fine straightening', async () => {
+      vi.spyOn(sut, 'validateEdits').mockResolvedValue({} as never);
+      mocks.assetEdit.getAll.mockResolvedValue([fine]);
+      await expect(sut.editAsset(authStub.admin, 'asset-1', { edits: [rotation] })).rejects.toThrow(
+        'Use the web editor',
+      );
+      expect(mocks.assetEdit.replaceAll).not.toHaveBeenCalled();
+      expect(mocks.job.queue).not.toHaveBeenCalled();
+    });
+
+    it('lets a capable web editor deliberately remove fine straightening', async () => {
+      vi.spyOn(sut, 'validateEdits').mockResolvedValue({} as never);
+      mocks.assetEdit.replaceAll.mockResolvedValue([{ id: 'rotation', ...rotation }]);
+      await sut.editAsset(authStub.admin, 'asset-1', { edits: [rotation], supportsStraighten: true });
+      expect(mocks.assetEdit.replaceAll).toHaveBeenCalledWith('asset-1', [rotation]);
+    });
+
+    it('continues to accept ordinary edits from old clients', async () => {
+      vi.spyOn(sut, 'validateEdits').mockResolvedValue({} as never);
+      mocks.assetEdit.getAll.mockResolvedValue([]);
+      mocks.assetEdit.replaceAll.mockResolvedValue([{ id: 'rotation', ...rotation }]);
+      await sut.editAsset(authStub.admin, 'asset-1', { edits: [rotation] });
+      expect(mocks.assetEdit.replaceAll).toHaveBeenCalledWith('asset-1', [rotation], { preserveFineEdits: true });
+    });
+
     it('should enforce crop first', async () => {
       await expect(
         sut.editAsset(authStub.admin, 'asset-1', {

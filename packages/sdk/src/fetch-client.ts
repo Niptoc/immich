@@ -1376,6 +1376,10 @@ export type RotateParameters = {
     /** Rotation angle in degrees */
     angle: number;
 };
+export type StraightenParameters = {
+    /** Fine rotation in degrees, applied before crop */
+    angle: number;
+};
 export type MirrorParameters = {
     axis: MirrorAxis;
 };
@@ -1384,7 +1388,7 @@ export type AssetEditActionItemResponseDto = {
     /** Asset edit ID */
     id: string;
     /** List of edit actions to apply (crop, rotate, or mirror) */
-    parameters: CropParameters | RotateParameters | MirrorParameters;
+    parameters: CropParameters | RotateParameters | MirrorParameters | StraightenParameters;
 };
 export type AssetEditsResponseDto = {
     /** Asset ID these edits belong to */
@@ -1395,9 +1399,11 @@ export type AssetEditsResponseDto = {
 export type AssetEditActionItemDto = {
     action: AssetEditAction;
     /** List of edit actions to apply (crop, rotate, or mirror) */
-    parameters: CropParameters | RotateParameters | MirrorParameters;
+    parameters: CropParameters | RotateParameters | MirrorParameters | StraightenParameters;
 };
 export type AssetEditsCreateDto = {
+    /** Client can preserve and edit fine straightening */
+    supportsStraighten?: boolean;
     /** List of edit actions to apply (crop, rotate, or mirror) */
     edits: AssetEditActionItemDto[];
 };
@@ -3162,7 +3168,7 @@ export type TimeBucketAssetResponseDto = {
     longitude?: (number | null)[];
     /** Array of owner IDs for each asset */
     ownerId: string[];
-    /** Array of projection types for 360° content (e.g., "EQUIRECTANGULAR", "CUBEFACE", "CYLINDRICAL") */
+    /** Array of projection types for 360Ãƒâ€šÃ‚Â° content (e.g., "EQUIRECTANGULAR", "CUBEFACE", "CYLINDRICAL") */
     projectionType: (string | null)[];
     /** Array of aspect ratios (width/height) for each asset */
     ratio: number[];
@@ -3310,6 +3316,139 @@ export type WorkflowShareResponseDto = {
     /** Workflow trigger type */
     trigger: WorkflowTrigger;
 };
+export type CollagePublishDto = {
+    published: boolean;
+};
+export type CollageOpenDto = {
+    assetIds: string[];
+};
+export type CollageThemeDefinition = {
+    adaptation?: { enabled: boolean; layout: 'grid' | 'hero' | 'columns' | 'strip' | 'constellation' | 'corona' | 'cascade' | 'wave' | 'gallery' | 'fan' | 'islands' | 'corner' | 'horizons' | 'spiral' };
+    photoBorder?: { color: string; width: number };
+    background: {
+        color: string;
+        fit: Fit;
+        resourceId?: string;
+    };
+    format: Format;
+    frames: {
+        border?: { color: string; width: number };
+        height: number;
+        id: string;
+        rotation: number;
+        width: number;
+        x: number;
+        y: number;
+        z: number;
+    }[];
+    gapMm: number;
+    height: number;
+    layers: {
+        align: Align;
+        bold: boolean;
+        color: string;
+        font: Font;
+        height: number;
+        id: string;
+        italic: boolean;
+        rotation: number;
+        size: number;
+        stickerId?: string;
+        text: string;
+        "type": Type;
+        underline: boolean;
+        width: number;
+        x: number;
+        y: number;
+        z: number;
+    }[];
+    layout: Layout;
+    marginMm: number;
+    name: string;
+    version: Version;
+    width: number;
+};
+export type CollageCatalogResponseDto = {
+    generatedAt: string;
+    periodStart: string;
+    sources: {
+        focus?: { x: number; y: number; width: number; height: number };
+        height: number;
+        id: string;
+        name: string;
+        width: number;
+    }[];
+    themes: {
+        definition: CollageThemeDefinition;
+        group: Group;
+        id: string;
+        ownerId: string;
+        published: boolean;
+        rating: number;
+        revisionId: string;
+        uses: number;
+        weeklyUses: number;
+    }[];
+};
+export type CollageStartDto = {
+    acceptedWarnings: boolean;
+    checkedCrops?: boolean;
+    document: {
+        photos: {
+            assetId: string;
+            fit?: Fit2;
+            frameId: string;
+            positionX: number;
+            positionY: number;
+            rotation: number;
+            zoom: number;
+        }[];
+        revisionId: string;
+        theme: CollageThemeDefinition;
+        themeId: string;
+    };
+    id: string;
+};
+export type CollageOperationResponseDto = {
+    assetId: string | null;
+    error: string | null;
+    id: string;
+    progress: number;
+    status: Status;
+};
+export type CollageResourceDto = {
+    name?: string;
+    data: string;
+};
+export type CollageResourceResponseDto = {
+    id: string;
+};
+export type CollageThemeSaveDto = {
+    definition: CollageThemeDefinition;
+    expectedRevision?: string;
+};
+export type CollageThemeResponseDto = {
+    definition: CollageThemeDefinition;
+    group: Group;
+    id: string;
+    ownerId: string;
+    published: boolean;
+    rating: number;
+    revisionId: string;
+    uses: number;
+    weeklyUses: number;
+};
+export type CollageImportDto = {
+    definition: CollageThemeDefinition;
+    resources: {
+        data: string;
+        id: string;
+    }[];
+    version: Version;
+};
+export type CollageRatingDto = {
+    rating: number;
+};
 export type LicenseResponseDto = UserLicense;
 export type ReleaseEventV1 = {
     /** When the server last checked for a latest version. As an ISO timestamp */
@@ -3396,7 +3535,7 @@ export type SyncAssetEditDeleteV1 = {
     editId: string;
 };
 export type SyncAssetEditV1 = {
-    action: AssetEditAction;
+    action: AssetEditAction.Crop | AssetEditAction.Rotate | AssetEditAction.Mirror;
     /** Asset ID */
     assetId: string;
     /** Edit ID */
@@ -3549,21 +3688,21 @@ export type SyncAssetOcrV1 = {
     text: string;
     /** Confidence score of the recognized text */
     textScore: number;
-    /** Top-left X coordinate (normalized 0–1) */
+    /** Top-left X coordinate (normalized 0ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“1) */
     x1: number;
-    /** Top-right X coordinate (normalized 0–1) */
+    /** Top-right X coordinate (normalized 0ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“1) */
     x2: number;
-    /** Bottom-right X coordinate (normalized 0–1) */
+    /** Bottom-right X coordinate (normalized 0ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“1) */
     x3: number;
-    /** Bottom-left X coordinate (normalized 0–1) */
+    /** Bottom-left X coordinate (normalized 0ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“1) */
     x4: number;
-    /** Top-left Y coordinate (normalized 0–1) */
+    /** Top-left Y coordinate (normalized 0ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“1) */
     y1: number;
-    /** Top-right Y coordinate (normalized 0–1) */
+    /** Top-right Y coordinate (normalized 0ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“1) */
     y2: number;
-    /** Bottom-right Y coordinate (normalized 0–1) */
+    /** Bottom-right Y coordinate (normalized 0ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“1) */
     y3: number;
-    /** Bottom-left Y coordinate (normalized 0–1) */
+    /** Bottom-left Y coordinate (normalized 0ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“1) */
     y4: number;
 };
 export type SyncAssetV1 = {
@@ -7952,6 +8091,167 @@ export function getWorkflowForShare({ id }: {
         ...opts
     }));
 }
+export function publishCollageTheme({ id, collagePublishDto }: {
+    id: string;
+    collagePublishDto: CollagePublishDto;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchText(`/admin/collages/themes/${encodeURIComponent(id)}/publication`, oazapfts.json({
+        ...opts,
+        method: "PUT",
+        body: collagePublishDto
+    })));
+}
+export function openCollage({ collageOpenDto }: {
+    collageOpenDto: CollageOpenDto;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 201;
+        data: CollageCatalogResponseDto;
+    }>("/collages/open", oazapfts.json({
+        ...opts,
+        method: "POST",
+        body: collageOpenDto
+    })));
+}
+export function createCollageOperation({ collageStartDto }: {
+    collageStartDto: CollageStartDto;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 201;
+        data: CollageOperationResponseDto;
+    }>("/collages/operations", oazapfts.json({
+        ...opts,
+        method: "POST",
+        body: collageStartDto
+    })));
+}
+export function getCollageOperation({ id }: {
+    id: string;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 200;
+        data: CollageOperationResponseDto;
+    }>(`/collages/operations/${encodeURIComponent(id)}`, {
+        ...opts
+    }));
+}
+export function cancelCollageOperation({ id }: {
+    id: string;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 201;
+        data: CollageOperationResponseDto;
+    }>(`/collages/operations/${encodeURIComponent(id)}/cancel`, {
+        ...opts,
+        method: "POST"
+    }));
+}
+export function runCollageOperation({ id }: {
+    id: string;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 201;
+        data: CollageOperationResponseDto;
+    }>(`/collages/operations/${encodeURIComponent(id)}/run`, {
+        ...opts,
+        method: "POST"
+    }));
+}
+export function getCollageOriginal({ id }: {
+    id: string;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchText(`/collages/originals/${encodeURIComponent(id)}`, {
+        ...opts
+    }));
+}
+export function addCollageResource({ collageResourceDto }: {
+    collageResourceDto: CollageResourceDto;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 201;
+        data: CollageResourceResponseDto;
+    }>("/collages/resources", oazapfts.json({
+        ...opts,
+        method: "POST",
+        body: collageResourceDto
+    })));
+}
+export function getCollageResource({ id }: {
+    id: string;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchText(`/collages/resources/${encodeURIComponent(id)}`, {
+        ...opts
+    }));
+}
+export function createCollageTheme({ collageThemeSaveDto }: {
+    collageThemeSaveDto: CollageThemeSaveDto;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 201;
+        data: CollageThemeResponseDto;
+    }>("/collages/themes", oazapfts.json({
+        ...opts,
+        method: "POST",
+        body: collageThemeSaveDto
+    })));
+}
+export function importCollageTheme({ collageImportDto }: {
+    collageImportDto: CollageImportDto;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 201;
+        data: CollageThemeResponseDto;
+    }>("/collages/themes/import", oazapfts.json({
+        ...opts,
+        method: "POST",
+        body: collageImportDto
+    })));
+}
+export function deleteCollageTheme({ id }: {
+    id: string;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchText(`/collages/themes/${encodeURIComponent(id)}`, {
+        ...opts,
+        method: "DELETE"
+    }));
+}
+export function updateCollageTheme({ id, collageThemeSaveDto }: {
+    id: string;
+    collageThemeSaveDto: CollageThemeSaveDto;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 200;
+        data: CollageThemeResponseDto;
+    }>(`/collages/themes/${encodeURIComponent(id)}`, oazapfts.json({
+        ...opts,
+        method: "PUT",
+        body: collageThemeSaveDto
+    })));
+}
+export function exportCollageTheme({ id }: {
+    id: string;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchText(`/collages/themes/${encodeURIComponent(id)}/export`, {
+        ...opts
+    }));
+}
+export function previewCollageTheme({ id }: {
+    id: string;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchText(`/collages/themes/${encodeURIComponent(id)}/preview`, {
+        ...opts
+    }));
+}
+export function rateCollageTheme({ id, collageRatingDto }: {
+    id: string;
+    collageRatingDto: CollageRatingDto;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchText(`/collages/themes/${encodeURIComponent(id)}/rating`, oazapfts.json({
+        ...opts,
+        method: "PUT",
+        body: collageRatingDto
+    })));
+}
 export enum ReactionLevel {
     Album = "album",
     Asset = "asset"
@@ -8058,6 +8358,7 @@ export enum MaintenanceAction {
     RestoreDatabase = "restore_database"
 }
 export enum StorageFolder {
+    CollageThemes = "collage-themes",
     EncodedVideo = "encoded-video",
     Library = "library",
     Upload = "upload",
@@ -8117,6 +8418,7 @@ export enum BulkIdErrorReason {
 }
 export enum Permission {
     All = "all",
+    AdminCollagePublish = "admin.collage.publish",
     ActivityCreate = "activity.create",
     ActivityRead = "activity.read",
     ActivityUpdate = "activity.update",
@@ -8322,6 +8624,7 @@ export enum AssetTypeEnum {
     Other = "OTHER"
 }
 export enum AssetEditAction {
+    Straighten = "straighten",
     Crop = "crop",
     Rotate = "rotate",
     Mirror = "mirror"
@@ -8620,6 +8923,66 @@ export enum WorkflowResult {
     Halted = "halted",
     Error = "error"
 }
+export enum Fit {
+    Cover = "cover",
+    Contain = "contain",
+    Repeat = "repeat"
+}
+export enum Format {
+    Jpeg = "jpeg",
+    Png = "png"
+}
+export enum Align {
+    Left = "left",
+    Center = "center",
+    Right = "right"
+}
+export enum Font {
+    DejaVuSans = "DejaVu Sans",
+    DejaVuSerif = "DejaVu Serif",
+    DejaVuSansMono = "DejaVu Sans Mono"
+}
+export enum Type {
+    Text = "text",
+    Sticker = "sticker"
+}
+export enum Layout {
+    Grid = "grid",
+    Hero = "hero",
+    Columns = "columns",
+    Strip = "strip",
+    Constellation = "constellation",
+    Corona = "corona",
+    Cascade = "cascade",
+    Wave = "wave",
+    Gallery = "gallery",
+    Fan = "fan",
+    Islands = "islands",
+    Corner = "corner",
+    Horizons = "horizons",
+    Spiral = "spiral",
+    Free = "free"
+}
+export enum Version {
+    $1 = 1
+}
+export enum Group {
+    Personal = "personal",
+    Weekly = "weekly",
+    Other = "other"
+}
+export enum Fit2 {
+    Contain = "contain",
+    Cover = "cover"
+}
+export enum Status {
+    Pending = "pending",
+    Rendering = "rendering",
+    Tagging = "tagging",
+    Complete = "complete",
+    Cancelled = "cancelled",
+    Failed = "failed"
+}
 export enum MemoryTypeV1 {
     OnThisDay = "on_this_day"
 }
@@ -8637,3 +9000,27 @@ export enum UserMetadataKey {
     License = "license",
     Onboarding = "onboarding"
 }
+
+export function getCollageBackgrounds(opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{status: 200; data: CollageBackgroundResponseDto[]}>('/collages/backgrounds', {...opts}));
+}
+
+export function renameCollageBackground({id,collageBackgroundNameDto}:{id:string;collageBackgroundNameDto:CollageBackgroundNameDto}, opts?:Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchText('/collages/backgrounds/'+encodeURIComponent(id),oazapfts.json({...opts,method:'PUT',body:collageBackgroundNameDto})));
+}
+
+export function removeCollageBackground({id}:{id:string},opts?:Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchText('/collages/backgrounds/'+encodeURIComponent(id),{...opts,method:'DELETE'}));
+}
+
+export function publishCollageBackground({id}:{id:string},opts?:Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{status:201;data:CollageBackgroundResponseDto}>('/collages/backgrounds/'+encodeURIComponent(id)+'/publication',{...opts,method:'POST'}));
+}
+
+export function previewCollageBackground({id}:{id:string},opts?:Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchBlob('/collages/backgrounds/'+encodeURIComponent(id)+'/preview',{...opts}));
+}
+
+export type CollageBackgroundNameDto = { name: string };
+
+export type CollageBackgroundResponseDto = { id: string; name: string; category: string; scope: 'shared' | 'private'; builtin: string | null; inUse: boolean };

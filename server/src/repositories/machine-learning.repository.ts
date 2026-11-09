@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Duration } from 'luxon';
 import { readFile } from 'node:fs/promises';
+import z from 'zod';
 import { MachineLearningConfig } from 'src/dtos/config.dto.js';
 import { LoggingRepository } from 'src/repositories/logging.repository.js';
 
@@ -15,6 +16,7 @@ export enum ModelTask {
   FACIAL_RECOGNITION = 'facial-recognition',
   SEARCH = 'clip',
   OCR = 'ocr',
+  ORIENTATION = 'orientation',
 }
 
 export enum ModelType {
@@ -26,7 +28,7 @@ export enum ModelType {
   OCR = 'ocr',
 }
 
-export type ModelPayload = { imagePath: string } | { text: string };
+export type ModelPayload = { imagePath: string } | { text: string } | { imageBuffer: Buffer };
 
 type ModelOptions = { modelName: string };
 
@@ -72,7 +74,16 @@ export interface Face {
 }
 
 export type FacialRecognitionResponse = { [ModelTask.FACIAL_RECOGNITION]: Face[] } & VisualResponse;
-export type MachineLearningRequest = ClipVisualRequest | ClipTextualRequest | FacialRecognitionRequest | OcrRequest;
+export const ORIENTATION_MODEL = 'EfficientNetV2-Orientation-v2';
+export const OrientationPredictionSchema = z.object({
+  angle: z.union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)]),
+  confidence: z.number().min(0).max(1),
+  margin: z.number().min(0).max(1),
+});
+export type OrientationPrediction = z.infer<typeof OrientationPredictionSchema>;
+export type OrientationRequest = { [ModelTask.ORIENTATION]: { [ModelType.VISUAL]: ModelOptions } };
+export type MachineLearningRequest =
+  ClipVisualRequest | ClipTextualRequest | FacialRecognitionRequest | OcrRequest | OrientationRequest;
 export type TextEncodingOptions = ModelOptions & { language?: string };
 
 @Injectable()
@@ -159,7 +170,7 @@ export class MachineLearningRepository {
     return this.healthyMap[url];
   }
 
-  private async predict<T>(payload: ModelPayload, config: MachineLearningRequest): Promise<T> {
+  private async predict<T>(payload: ModelPayload, config: MachineLearningRequest, timeout?: number): Promise<T> {
     const formData = await this.getFormData(payload, config);
 
     for (const url of [
@@ -168,7 +179,11 @@ export class MachineLearningRepository {
       ...this.config.urls.filter((url) => !this.isHealthy(url)),
     ]) {
       try {
-        const response = await fetch(new URL('predict', url), { method: 'POST', body: formData });
+        const response = await fetch(new URL('predict', url), {
+          method: 'POST',
+          body: formData,
+          signal: timeout ? AbortSignal.timeout(timeout) : undefined,
+        });
         if (response.ok) {
           this.setHealthy(url, true);
           return response.json();
@@ -208,6 +223,12 @@ export class MachineLearningRepository {
     return response[ModelTask.SEARCH];
   }
 
+  async detectOrientation(imageBuffer: Buffer): Promise<OrientationPrediction> {
+    const request = { [ModelTask.ORIENTATION]: { [ModelType.VISUAL]: { modelName: ORIENTATION_MODEL } } };
+    const response = await this.predict<{ orientation: OrientationPrediction }>({ imageBuffer }, request, 120_000);
+    return OrientationPredictionSchema.parse(response.orientation);
+  }
+
   async encodeText(text: string, { language, modelName }: TextEncodingOptions) {
     const request = { [ModelTask.SEARCH]: { [ModelType.TEXTUAL]: { modelName, options: { language } } } };
     const response = await this.predict<ClipTextualResponse>({ text }, request);
@@ -229,7 +250,9 @@ export class MachineLearningRepository {
     const formData = new FormData();
     formData.append('entries', JSON.stringify(config));
 
-    if ('imagePath' in payload) {
+    if ('imageBuffer' in payload) {
+      formData.append('image', new Blob([new Uint8Array(payload.imageBuffer)]));
+    } else if ('imagePath' in payload) {
       const fileBuffer = await readFile(payload.imagePath);
       formData.append('image', new Blob([new Uint8Array(fileBuffer)]));
     } else if ('text' in payload) {

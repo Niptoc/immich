@@ -1,8 +1,6 @@
+import type { EditActions } from '$lib/managers/edit/edit-manager.svelte';
 import type { MirrorParameters, RotateParameters } from '@immich/sdk';
 import { compose, flipX, flipY, identity, rotate } from 'transformation-matrix';
-import type { EditActions } from '$lib/managers/edit/edit-manager.svelte';
-
-const isCloseToZero = (x: number, epsilon: number = 1e-15) => Math.abs(x) < epsilon;
 
 export const normalizeTransformEdits = (
   edits: EditActions,
@@ -12,12 +10,12 @@ export const normalizeTransformEdits = (
   mirrorVertical: boolean;
 } => {
   const { a, b, c, d } = buildAffineFromEdits(edits);
-  const rotation = ((isCloseToZero(a) ? Math.asin(c) : Math.acos(a)) * 180) / Math.PI;
-
+  const reflected = a * d < b * c;
+  const angle = (Math.atan2(reflected ? c : -b, a) * 180) / Math.PI;
   return {
-    rotation: rotation < 0 ? 360 + rotation : rotation,
+    rotation: (((Math.round(angle * 1e10) / 1e10) % 360) + 360) % 360,
     mirrorHorizontal: false,
-    mirrorVertical: isCloseToZero(a) ? b === c : a === -d,
+    mirrorVertical: reflected,
   };
 };
 

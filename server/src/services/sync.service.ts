@@ -18,6 +18,7 @@ import { SyncQueryOptions } from 'src/repositories/sync.repository.js';
 import { SessionSyncCheckpointTable } from 'src/schema/tables/sync-checkpoint.table.js';
 import { BaseService } from 'src/services/base.service.js';
 import { hexOrBufferToBase64 } from 'src/utils/bytes.js';
+import { isSyncAssetEditV1 } from 'src/utils/asset-edit-sync.js';
 import { ClientDisconnectedError, waitForDrain } from 'src/utils/response.js';
 import { SerializeOptions, fromAck, serialize, toAck } from 'src/utils/sync.js';
 
@@ -428,8 +429,19 @@ export class SyncService extends BaseService {
     const upsertType = SyncEntityType.AssetEditV1;
     const upserts = this.syncRepository.assetEdit.getUpserts({ ...options, ack: checkpointMap[upsertType] });
 
+    let skippedUpdateId: string | undefined;
     for await (const { updateId, ...data } of upserts) {
+      if (!isSyncAssetEditV1(data)) {
+        skippedUpdateId = updateId;
+        continue;
+      }
       await send(response, { type: upsertType, ids: [updateId], data });
+      skippedUpdateId = undefined;
+    }
+    // A trailing unsupported edit still advances the cursor. Otherwise the same
+    // edit would be retried forever. Later supported rows already cover earlier gaps.
+    if (skippedUpdateId) {
+      await send(response, { type: SyncEntityType.SyncAckV1, ackType: upsertType, ids: [skippedUpdateId], data: {} });
     }
   }
 

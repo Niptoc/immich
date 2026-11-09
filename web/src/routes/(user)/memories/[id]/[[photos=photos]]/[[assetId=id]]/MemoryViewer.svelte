@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CollageAction from '$lib/features/photo-collage/CollageAction.svelte';
   import { goto } from '$app/navigation';
   import { scrollMemoryClearer } from '$lib/actions/scroll-memory';
   import { shortcuts } from '$lib/actions/shortcut';
@@ -291,6 +292,8 @@
       />
 
       <ActionButton action={Actions.AddToAlbum} />
+
+      <CollageAction assets={assetMultiSelectManager.assets} />
 
       <FavoriteAction removeFavorite={assetMultiSelectManager.isAllFavorite} />
 

@@ -404,6 +404,9 @@ importers:
 
   server:
     dependencies:
+      '@immich/sdk':
+        specifier: workspace:*
+        version: link:../packages/sdk
       '@extism/extism':
         specifier: 2.0.0-rc13
         version: 2.0.0-rc13

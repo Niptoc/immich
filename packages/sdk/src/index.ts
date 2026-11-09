@@ -3,6 +3,11 @@ import { MalformedResponseError } from './fetch-errors.js';
 
 export * from './fetch-client.js';
 export * from './fetch-errors.js';
+export * from './collage.js';
+export * from './collage-backgrounds.js';
+export * from './collage-layouts.js';
+export * from './collage-stickers.js';
+export * from './collage-client.js';
 
 export interface InitOptions {
   baseUrl: string;
@@ -92,3 +97,7 @@ export const getUserProfileImagePath = (userId: string) =>
 
 export const getPeopleThumbnailPath = (personId: string) =>
   `/people/${personId}/thumbnail`;
+
+export * from './photo-editor.js';
+
+export * from './photo-editor-client.js';

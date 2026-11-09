@@ -1,4 +1,6 @@
+import { PhotoEditorController } from 'src/controllers/photo-editor.controller.js';
 import { ActivityController } from 'src/controllers/activity.controller.js';
+import { CollageController, CollageAdminController } from 'src/controllers/collage.controller.js';
 import { AlbumController } from 'src/controllers/album.controller.js';
 import { ApiKeyController } from 'src/controllers/api-key.controller.js';
 import { AppController } from 'src/controllers/app.controller.js';
@@ -46,6 +48,9 @@ import { ViewController } from 'src/controllers/view.controller.js';
 import { WorkflowController } from 'src/controllers/workflow.controller.js';
 
 export const controllers = [
+  PhotoEditorController,
+  CollageController,
+  CollageAdminController,
   ApiKeyController,
   ActivityController,
   AlbumController,

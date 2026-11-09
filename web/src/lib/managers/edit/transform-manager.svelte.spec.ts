@@ -1,0 +1,139 @@
+import { AssetEditAction } from '@immich/sdk';
+import { tick } from 'svelte';
+import { assetFactory } from '@test-data/factories/asset-factory';
+import { ResizeBoundary, TransformManager } from './transform-manager.svelte.ts';
+
+describe('photo editor session', () => {
+  function setup() {
+    const manager = new TransformManager();
+    manager.imgElement = new Image(1000, 600);
+    manager.cropImageSize = { width: 1000, height: 600 };
+    manager.originalImageSize = { width: 1000, height: 600 };
+    manager.region = { x: 0, y: 0, width: 1000, height: 600 };
+    manager.cropAreaEl = document.createElement('div');
+    Object.defineProperties(manager.cropAreaEl, { clientWidth: { value: 1000 }, clientHeight: { value: 600 } });
+    manager.isReady = true;
+    manager.commitGesture();
+    return manager;
+  }
+
+  it('groups a slider gesture and retains redo through viewport changes', async () => {
+    const manager = setup();
+    for (const angle of [1, 2.5, 12.3]) manager.setStraighten(angle);
+    manager.commitGesture();
+    await tick();
+    expect(manager.canUndo).toBe(true);
+    await manager.undo();
+    expect(manager.straightenAngle).toBe(0);
+    expect(manager.canUndo).toBe(false);
+    manager.resizeCanvas();
+    await manager.redo();
+    expect(manager.straightenAngle).toBe(12.3);
+    manager.comparing = true;
+    manager.comparing = false;
+    await manager.undo();
+    expect(manager.straightenAngle).toBe(0);
+  });
+
+  it('resets each setting independently and restores a global reset', async () => {
+    const manager = setup();
+    manager.setStraighten(12.3);
+    manager.mirror('horizontal');
+    await manager.rotate(90);
+    manager.region = { x: 10, y: 20, width: 400, height: 300 };
+    manager.commitGesture();
+    await manager.resetSetting('straighten');
+    expect(manager.straightenAngle).toBe(0);
+    expect(manager.mirrorHorizontal).toBe(true);
+    expect(manager.imageRotation).toBe(90);
+    expect(manager.region).toEqual({ x: 10, y: 20, width: 400, height: 300 });
+    await manager.undo();
+    expect(manager.straightenAngle).toBe(12.3);
+    await manager.resetAllChanges();
+    expect(manager.canReset).toBe(false);
+    await manager.undo();
+    expect(manager.straightenAngle).toBe(12.3);
+    expect(manager.imageRotation).toBe(90);
+    expect(manager.mirrorHorizontal).toBe(true);
+    expect(manager.region.width).toBeCloseTo(400);
+  });
+
+  it('prevents edits during a save and rejects non-finite numeric input', async () => {
+    const manager = setup();
+    manager.setStraighten(NaN);
+    expect(manager.straightenAngle).toBe(0);
+    manager.isSaving = true;
+    manager.setStraighten(12.3);
+    manager.mirror('horizontal');
+    await manager.rotate(90);
+    expect(manager.getEdits()).toEqual([]);
+  });
+
+  it('restores saved geometry when reopening and returns to the saved state after undo', async () => {
+    const manager = setup();
+    const asset = assetFactory.build({ exifInfo: { exifImageWidth: 1000, exifImageHeight: 600, orientation: '1' } });
+    await manager.onActivate(asset, [
+      { action: AssetEditAction.Crop, parameters: { x: 100, y: 80, width: 500, height: 300 } },
+      { action: AssetEditAction.Rotate, parameters: { angle: 90 } },
+      { action: AssetEditAction.Straighten, parameters: { angle: -3.2 } },
+    ]);
+    manager.imgElement!.width = 1000;
+    manager.imgElement!.height = 600;
+    manager.imgElement!.dispatchEvent(new Event('load'));
+    expect(manager.isReady).toBe(true);
+    expect(manager.straightenAngle).toBe(-3.2);
+    expect(manager.hasChanges).toBe(false);
+    expect(manager.getEdits()).toContainEqual({
+      action: AssetEditAction.Crop,
+      parameters: { x: 100, y: 80, width: 500, height: 300 },
+    });
+    manager.setStraighten(7.1);
+    manager.commitGesture();
+    expect(manager.hasChanges).toBe(true);
+    await manager.undo();
+    expect(manager.straightenAngle).toBe(-3.2);
+    expect(manager.hasChanges).toBe(false);
+    const sourceSize = { ...manager.cropImageSize };
+    for (let turn = 0; turn < 4; turn++) await manager.rotate(90);
+    expect(manager.cropImageSize).toEqual(sourceSize);
+    expect(manager.hasChanges).toBe(false);
+    manager.onDeactivate();
+  });
+
+  it.each([
+    [0, 10, 0],
+    [90, 0, -10],
+    [180, -10, 0],
+    [270, 0, 10],
+  ])('moves the crop visually right with the keyboard after a %i° rotation', (angle, dx, dy) => {
+    const manager = setup();
+    manager.imageRotation = angle;
+    manager.region = { x: 200, y: 150, width: 400, height: 200 };
+    manager.handleCropKey(new KeyboardEvent('keydown', { key: 'ArrowRight', shiftKey: true }), ResizeBoundary.None);
+    expect(manager.region).toEqual({ x: 200 + dx, y: 150 + dy, width: 400, height: 200 });
+  });
+
+  it.each([0, 90, 180, 270])('crops the selected source region after a %i° rotation', async (angle) => {
+    const manager = setup();
+    await manager.rotate(angle);
+    const rect = { left: 100, top: 100, right: angle % 180 ? 700 : 1100, bottom: angle % 180 ? 1100 : 700 };
+    vi.spyOn(manager.cropAreaEl!, 'getBoundingClientRect').mockReturnValue(rect as DOMRect);
+    // The source point (700, 450), expressed in the rotated screen coordinates.
+    const points: Record<number, [number, number]> = {
+      0: [800, 550],
+      90: [250, 800],
+      180: [400, 250],
+      270: [550, 400],
+    };
+    const [clientX, clientY] = points[angle];
+    manager.region = { x: 100, y: 100, width: 900, height: 500 };
+    manager.resizeSide = ResizeBoundary.BottomRight;
+    manager.isInteracting = true;
+    manager.handleMouseMove(new MouseEvent('pointermove', { clientX, clientY }));
+    manager.handleMouseUp();
+    expect(manager.getEdits()).toContainEqual({
+      action: AssetEditAction.Crop,
+      parameters: { x: 100, y: 100, width: 600, height: 350 },
+    });
+  });
+});

@@ -3,6 +3,7 @@ import z from 'zod';
 
 export enum AssetEditAction {
   Crop = 'crop',
+  Straighten = 'straighten',
   Rotate = 'rotate',
   Mirror = 'mirror',
 }
@@ -41,6 +42,10 @@ const RotateParametersSchema = z
   })
   .meta({ id: 'RotateParameters' });
 
+const StraightenParametersSchema = z
+  .object({ angle: z.number().min(-45).max(45).describe('Fine rotation in degrees, applied before crop') })
+  .meta({ id: 'StraightenParameters' });
+
 const MirrorParametersSchema = z
   .object({
     axis: MirrorAxisSchema,
@@ -50,18 +55,20 @@ const MirrorParametersSchema = z
 // TODO: ideally we would use the discriminated union directly in the future not only for type support but also for validation and openapi generation
 const __AssetEditActionItemSchema = z.discriminatedUnion('action', [
   z.object({ action: AssetEditActionSchema.extract(['Crop']), parameters: CropParametersSchema }),
+  z.object({ action: AssetEditActionSchema.extract(['Straighten']), parameters: StraightenParametersSchema }),
   z.object({ action: AssetEditActionSchema.extract(['Rotate']), parameters: RotateParametersSchema }),
   z.object({ action: AssetEditActionSchema.extract(['Mirror']), parameters: MirrorParametersSchema }),
 ]);
 
 const AssetEditParametersSchema = z
-  .union([CropParametersSchema, RotateParametersSchema, MirrorParametersSchema], {
+  .union([CropParametersSchema, RotateParametersSchema, MirrorParametersSchema, StraightenParametersSchema], {
     error: getExpectedKeysByActionMessage,
   })
-  .describe('List of edit actions to apply (crop, rotate, or mirror)');
+  .describe('List of edit actions to apply (crop, rotate, mirror, or straighten)');
 
 const actionParameterMap = {
   [AssetEditAction.Crop]: CropParametersSchema,
+  [AssetEditAction.Straighten]: StraightenParametersSchema,
   [AssetEditAction.Rotate]: RotateParametersSchema,
   [AssetEditAction.Mirror]: MirrorParametersSchema,
 } as const;
@@ -111,10 +118,11 @@ function uniqueEditActions(edits: z.infer<typeof AssetEditActionItemSchema>[]): 
 
 const AssetEditsCreateSchema = z
   .object({
+    supportsStraighten: z.boolean().optional().describe('Client can preserve and edit fine straightening'),
     edits: z
       .array(AssetEditActionItemSchema)
       .min(1)
-      .describe('List of edit actions to apply (crop, rotate, or mirror)')
+      .describe('List of edit actions to apply (crop, rotate, mirror, or straighten)')
       .refine(uniqueEditActions, { error: 'Duplicate edit actions are not allowed' }),
   })
   .meta({ id: 'AssetEditsCreateDto' });
@@ -134,3 +142,11 @@ export class AssetEditActionItemResponseDto extends createZodDto(AssetEditAction
 export class AssetEditsCreateDto extends createZodDto(AssetEditsCreateSchema) {}
 export class AssetEditsResponseDto extends createZodDto(AssetEditsResponseSchema) {}
 export type CropParameters = z.infer<typeof CropParametersSchema>;
+
+export class AssetEditsCopyDto extends createZodDto(
+  AssetEditsCreateSchema.extend({
+    edits: z
+      .array(AssetEditActionItemSchema)
+      .refine(uniqueEditActions, { error: 'Duplicate edit actions are not allowed' }),
+  }).meta({ id: 'AssetEditsCopyDto' }),
+) {}

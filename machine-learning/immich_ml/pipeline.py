@@ -12,6 +12,7 @@ from .models.facial_recognition.detection import FaceDetector
 from .models.facial_recognition.recognition import FaceRecognizer
 from .models.ocr.detection import TextDetector
 from .models.ocr.recognition import TextRecognizer
+from .models.orientation import OrientationClassifier
 from .schemas import (
     FaceDetectionOptions,
     FaceRecognitionOptions,
@@ -63,7 +64,14 @@ class Ocr:
 
 @with_config(STRICT)
 @dataclass(frozen=True)
+class Orientation:
+    visual: Slot[VisualOptions] | None = None
+
+
+@with_config(STRICT)
+@dataclass(frozen=True)
 class PipelineRequest:
+    orientation: Orientation = field(default_factory=Orientation)
     clip: Clip = field(default_factory=Clip)
     facial_recognition: Annotated[FacialRecognition, Field(alias="facial-recognition")] = field(
         default_factory=FacialRecognition
@@ -71,6 +79,8 @@ class PipelineRequest:
     ocr: Ocr = field(default_factory=Ocr)
 
     def entries(self) -> Iterator[InferenceEntry[Any]]:
+        if (orientation := self.orientation.visual) is not None:
+            yield orientation.entry(OrientationClassifier)
         if (visual := self.clip.visual) is not None:
             yield visual.entry(OpenClipVisualEncoder)
         if (text := self.clip.textual) is not None:

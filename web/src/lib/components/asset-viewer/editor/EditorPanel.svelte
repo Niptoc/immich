@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { shortcuts } from '$lib/actions/shortcut';
   import { editManager, EditToolType } from '$lib/managers/edit/edit-manager.svelte';
+  import { transformManager } from '$lib/managers/edit/transform-manager.svelte';
   import { websocketEvents } from '$lib/stores/websocket';
   import { getAssetEdits, type AssetResponseDto } from '@immich/sdk';
   import { Button, HStack, IconButton } from '@immich/ui';
@@ -30,8 +30,12 @@
     editManager.cleanup();
   });
 
-  async function applyEdits() {
-    const success = await editManager.applyEdits();
+  let saveMode = $state<'original' | 'copy'>('original');
+
+  async function applyEdits(mode: 'original' | 'copy' = 'original') {
+    if (editManager.isApplyingEdits) return;
+    saveMode = mode;
+    const success = await editManager.applyEdits(mode);
 
     if (success) {
       onClose();
@@ -39,6 +43,7 @@
   }
 
   async function closeEditor() {
+    if (editManager.isApplyingEdits) return;
     if (await editManager.closeConfirm()) {
       onClose();
     }
@@ -48,10 +53,25 @@
 </script>
 
 <svelte:document
-  use:shortcuts={[
-    { shortcut: { key: 'Escape' }, onShortcut: onClose },
-    { shortcut: { key: 'Enter' }, onShortcut: applyEdits },
-  ]}
+  onkeydown={(event) => {
+    if (editManager.isApplyingEdits || event.defaultPrevented) return;
+    const target = event.target;
+    const typing =
+      target instanceof HTMLElement &&
+      (target.closest('input:not([type=range]), textarea') || target.isContentEditable);
+    const control = target instanceof HTMLElement && target.closest('input, textarea, select, button');
+    if (!typing && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
+      event.preventDefault();
+      if (event.shiftKey) void transformManager.redo();
+      else void transformManager.undo();
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      void closeEditor();
+    } else if (!control && event.key === 'Enter') {
+      event.preventDefault();
+      void applyEdits();
+    }
+  }}
 />
 
 <section class="dark relative flex h-full flex-col p-2 pt-3 dark:bg-immich-dark-bg dark:text-immich-dark-fg">
@@ -67,20 +87,72 @@
       />
       <p class="text-lg text-immich-fg capitalize dark:text-immich-dark-fg">{$t('editor')}</p>
     </HStack>
-    <Button shape="round" size="small" onclick={applyEdits} loading={editManager.isApplyingEdits}>{$t('save')}</Button>
+    <div class="flex flex-col items-end gap-2">
+      <Button
+        shape="round"
+        size="small"
+        onclick={() => applyEdits('original')}
+        disabled={editManager.isApplyingEdits || !transformManager.isReady}
+        loading={editManager.isApplyingEdits && saveMode === 'original'}>{$t('save')}</Button
+      >
+      <Button
+        shape="round"
+        size="small"
+        variant="outline"
+        onclick={() => applyEdits('copy')}
+        disabled={editManager.isApplyingEdits || !transformManager.isReady}
+        loading={editManager.isApplyingEdits && saveMode === 'copy'}>{$t('editor_save_copy')}</Button
+      >
+    </div>
   </HStack>
 
-  <section>
+  <fieldset
+    class="min-h-0 flex-1 overflow-y-auto border-0 p-0"
+    disabled={editManager.isApplyingEdits || !transformManager.isReady}
+  >
+    <div class="flex flex-wrap gap-2 px-4 pt-3">
+      <Button
+        size="small"
+        variant="outline"
+        disabled={!transformManager.canRedo}
+        onclick={() => transformManager.redo()}>{$t('editor_redo')}</Button
+      >
+      <button
+        type="button"
+        class="rounded-full border border-white/30 px-3 py-1 text-sm"
+        aria-pressed={transformManager.comparing}
+        onpointerdown={(event) => {
+          event.currentTarget.setPointerCapture(event.pointerId);
+          transformManager.comparing = true;
+        }}
+        onpointerup={() => (transformManager.comparing = false)}
+        onpointercancel={() => (transformManager.comparing = false)}
+        onlostpointercapture={() => (transformManager.comparing = false)}
+        onblur={() => (transformManager.comparing = false)}
+        onkeydown={(event) => {
+          if (event.key === ' ' || event.key === 'Enter') {
+            event.preventDefault();
+            event.stopPropagation();
+            transformManager.comparing = true;
+          }
+        }}
+        onkeyup={(event) => {
+          if (event.key === ' ' || event.key === 'Enter') {
+            event.preventDefault();
+            transformManager.comparing = false;
+          }
+        }}>{$t('editor_compare')}</button
+      >
+    </div>
     {#if editManager.selectedTool}
       <editManager.selectedTool.component />
     {/if}
-  </section>
-  <div class="flex-1"></div>
+  </fieldset>
   <section class="p-4">
     <Button
       variant="outline"
       onclick={() => editManager.resetAllChanges()}
-      disabled={!editManager.canReset}
+      disabled={!editManager.canReset || editManager.isApplyingEdits}
       class="self-start"
       shape="round"
       size="small"

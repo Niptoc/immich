@@ -110,8 +110,68 @@
     />
   </HStack>
 
+  <div class="mt-2 flex flex-wrap gap-2">
+    <Button size="small" variant="ghost" onclick={() => transformManager.resetSetting('orientation')}
+      >{$t('editor_reset_orientation')}</Button
+    >
+    <Button size="small" variant="ghost" onclick={() => transformManager.resetSetting('mirrors')}
+      >{$t('editor_reset_mirrors')}</Button
+    >
+  </div>
+
+  <div class="mt-4 flex items-center justify-between gap-2">
+    <label for="editor-straighten">{$t('editor_straighten')}</label>
+    <div class="flex items-center gap-1">
+      <input
+        id="editor-straighten-value"
+        aria-label={$t('editor_straighten_angle')}
+        class="w-20 rounded-sm border border-white/30 bg-transparent p-1 text-right"
+        type="number"
+        min="-45"
+        max="45"
+        step="0.1"
+        value={transformManager.straightenAngle}
+        oninput={(event) => transformManager.setStraighten(event.currentTarget.valueAsNumber)}
+        onchange={() => transformManager.commitGesture()}
+        onblur={() => transformManager.commitGesture()}
+      />
+      <span aria-hidden="true">°</span>
+    </div>
+  </div>
+  <input
+    id="editor-straighten"
+    class="mt-3 w-full accent-immich-primary"
+    type="range"
+    min="-45"
+    max="45"
+    step="0.1"
+    value={transformManager.straightenAngle}
+    aria-valuetext={`${transformManager.straightenAngle}°`}
+    oninput={(event) => transformManager.setStraighten(event.currentTarget.valueAsNumber)}
+    onchange={() => transformManager.commitGesture()}
+    onblur={() => transformManager.commitGesture()}
+    onpointerup={() => transformManager.commitGesture()}
+  />
+  <Button size="small" variant="ghost" onclick={() => transformManager.resetSetting('straighten')}
+    >{$t('editor_reset_straighten')}</Button
+  >
+
+  <label for="editor-grid" class="mt-4 block text-sm">{$t('editor_grid')}</label>
+  <select
+    id="editor-grid"
+    class="mt-2 w-full rounded-sm border border-white/30 bg-immich-dark-bg p-2"
+    bind:value={transformManager.grid}
+  >
+    <option value="none">{$t('editor_grid_none')}</option>
+    <option value="thirds">{$t('editor_grid_thirds')}</option>
+    <option value="fine">{$t('editor_grid_fine')}</option>
+  </select>
+
   <div class="mt-6 flex h-10 w-full items-center justify-between text-sm">
     <h2>{$t('crop')}</h2>
+    <Button size="small" variant="ghost" onclick={() => transformManager.resetSetting('crop')}
+      >{$t('editor_reset_crop')}</Button
+    >
   </div>
 
   <!-- Aspect Ratio Grid -->

@@ -1,4 +1,5 @@
 import { AccessRepository } from 'src/repositories/access.repository.js';
+import { CollageRepository } from 'src/repositories/collage.repository.js';
 import { ActivityRepository } from 'src/repositories/activity.repository.js';
 import { AlbumUserRepository } from 'src/repositories/album-user.repository.js';
 import { AlbumRepository } from 'src/repositories/album.repository.js';
@@ -56,6 +57,7 @@ import { WebsocketRepository } from 'src/repositories/websocket.repository.js';
 import { WorkflowRepository } from 'src/repositories/workflow.repository.js';
 
 export const repositories = [
+  CollageRepository,
   AccessRepository,
   ActivityRepository,
   AlbumRepository,
