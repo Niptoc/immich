@@ -6,6 +6,7 @@ for this fork and the crop/rotation fix of 9 November 2026.
 
 - Photo collages with editable layouts, reusable themes, backgrounds, text and stickers.
 - Free-angle photo straightening, crop guides, original comparison and edit history.
+- Light and colour controls, adjustable filters, and one-click auto enhancement.
 - Save edits to the existing photo or **save a copy**, named `original-edited`,
   with the source photo metadata copied to the new image.
 - Correct crop sizing and keyboard movement after 90°, 180° and 270° rotations.

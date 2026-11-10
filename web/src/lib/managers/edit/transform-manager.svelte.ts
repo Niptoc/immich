@@ -1,9 +1,12 @@
-import { type EditActions, type EditToolManager } from '$lib/managers/edit/edit-manager.svelte';
-import { getAssetMediaUrl } from '$lib/utils';
-import { getDimensions } from '$lib/utils/asset-utils';
-import { normalizeTransformEdits } from '$lib/utils/editor';
-import { handleError } from '$lib/utils/handle-error';
 import {
+  defaultPhotoAdjustments,
+  hasPhotoAdjustments,
+  suggestPhotoLight,
+  PHOTO_LIGHT_KEYS,
+  PHOTO_COLOR_KEYS,
+  type PhotoAdjustments,
+  type PhotoAdjustmentKey,
+  type PhotoFilter,
   AssetEditAction,
   AssetMediaSize,
   MirrorAxis,
@@ -14,6 +17,12 @@ import {
 } from '@immich/sdk';
 import { clamp } from 'lodash-es';
 import { tick } from 'svelte';
+import { type EditActions, type EditToolManager } from '$lib/managers/edit/edit-manager.svelte';
+import { getAssetMediaUrl } from '$lib/utils';
+import { getDimensions } from '$lib/utils/asset-utils';
+import { normalizeTransformEdits } from '$lib/utils/editor';
+import { handleError } from '$lib/utils/handle-error';
+import { photoBase, photoContext, photoVisibleRegion } from '$lib/utils/photo-canvas';
 
 type Region = {
   x: number;
@@ -46,6 +55,7 @@ export enum ResizeBoundary {
 }
 
 type TransformSnapshot = {
+  adjustments: PhotoAdjustments;
   rotation: number;
   straighten: number;
   horizontal: boolean;
@@ -55,6 +65,82 @@ type TransformSnapshot = {
 };
 
 export class TransformManager implements EditToolManager {
+  adjustments = $state<PhotoAdjustments>(defaultPhotoAdjustments());
+  isAutoEnhancing = $state(false);
+  previewError = $state(false);
+  private autoRequest = 0;
+
+  setAdjustment(key: PhotoAdjustmentKey, value: number) {
+    if (this.isSaving || !Number.isFinite(value)) return;
+    this.adjustments[key] = Math.round(clamp(value, -100, 100));
+  }
+
+  setFilter(filter: PhotoFilter) {
+    if (this.isSaving) return;
+    this.commitGesture();
+    this.adjustments.filter = filter;
+    this.commitGesture();
+  }
+
+  setFilterIntensity(value: number) {
+    if (!this.isSaving && Number.isFinite(value)) this.adjustments.intensity = Math.round(clamp(value, 0, 100));
+  }
+
+  resetAdjustments(group: 'light' | 'color' | PhotoAdjustmentKey) {
+    if (this.isSaving) return;
+    this.autoRequest++;
+    this.isAutoEnhancing = false;
+    this.commitGesture();
+    const keys = group === 'light' ? PHOTO_LIGHT_KEYS : group === 'color' ? PHOTO_COLOR_KEYS : [group];
+    for (const key of keys) this.adjustments[key] = 0;
+    this.commitGesture();
+  }
+
+  getNormalizedCrop() {
+    const crop = this.applyMirrorToCoords(this.getRegionInPreviewCoords(this.region), this.cropImageSize);
+    return {
+      x: crop.x / this.cropImageSize.width,
+      y: crop.y / this.cropImageSize.height,
+      width: crop.width / this.cropImageSize.width,
+      height: crop.height / this.cropImageSize.height,
+    };
+  }
+
+  async autoEnhance(analyse?: () => Promise<Uint8ClampedArray>) {
+    if (this.isSaving || !this.isReady || this.isAutoEnhancing || !this.imgElement) return false;
+    const request = ++this.autoRequest;
+    const fingerprint = JSON.stringify(this.snapshot()) + this.imgElement.src;
+    this.commitGesture();
+    this.isAutoEnhancing = true;
+    try {
+      // Let the progress label render before analysing a bounded image.
+      await tick();
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      const pixels = analyse
+        ? await analyse()
+        : (() => {
+            const base = photoBase(this.imgElement!, this.originalImageSize, this.straightenAngle);
+            const visible = photoVisibleRegion(base, this.getNormalizedCrop(), 0, false, false, 256);
+            return photoContext(visible).getImageData(0, 0, visible.width, visible.height).data;
+          })();
+      if (
+        request !== this.autoRequest ||
+        this.isSaving ||
+        !this.imgElement ||
+        fingerprint !== JSON.stringify(this.snapshot()) + this.imgElement.src
+      )
+        return false;
+      Object.assign(this.adjustments, suggestPhotoLight(pixels));
+      this.commitGesture();
+      return true;
+    } catch {
+      if (request === this.autoRequest) this.previewError = true;
+      return false;
+    } finally {
+      if (request === this.autoRequest) this.isAutoEnhancing = false;
+    }
+  }
+
   canReset: boolean = $derived.by(() => this.checkEdits());
   private baseline = $state('');
   hasChanges = $derived(this.baseline !== '' && JSON.stringify(this.getEdits()) !== this.baseline);
@@ -78,6 +164,7 @@ export class TransformManager implements EditToolManager {
   private snapshot(): TransformSnapshot {
     const normalize = (value: number, size: number) => Math.round((value / Math.max(size, 1)) * 1e8) / 1e8;
     return {
+      adjustments: $state.snapshot(this.adjustments),
       rotation: this.imageRotation,
       straighten: this.straightenAngle,
       horizontal: this.mirrorHorizontal,
@@ -100,6 +187,9 @@ export class TransformManager implements EditToolManager {
 
   private async restore(snapshot: TransformSnapshot | undefined) {
     if (!snapshot) return;
+    this.autoRequest++;
+    this.isAutoEnhancing = false;
+    this.adjustments = structuredClone(snapshot.adjustments);
     this.imageRotation = snapshot.rotation;
     this.straightenAngle = snapshot.straighten;
     this.mirrorHorizontal = snapshot.horizontal;
@@ -135,6 +225,8 @@ export class TransformManager implements EditToolManager {
 
   async resetSetting(setting: 'straighten' | 'orientation' | 'mirrors' | 'crop') {
     if (this.isSaving) return;
+    this.autoRequest++;
+    this.isAutoEnhancing = false;
     this.commitGesture();
     switch (setting) {
       case 'straighten': {
@@ -218,6 +310,7 @@ export class TransformManager implements EditToolManager {
       this.mirrorHorizontal ||
       this.mirrorVertical ||
       this.straightenAngle !== 0 ||
+      hasPhotoAdjustments(this.adjustments) ||
       this.normalizedRotation !== 0
     );
   }
@@ -289,12 +382,18 @@ export class TransformManager implements EditToolManager {
     if (this.straightenAngle !== 0) {
       edits.push({ action: AssetEditAction.Straighten, parameters: { angle: this.straightenAngle } });
     }
+    if (hasPhotoAdjustments(this.adjustments)) {
+      edits.push({ action: AssetEditAction.Adjust, parameters: $state.snapshot(this.adjustments) });
+    }
     return edits;
   }
 
   async resetAllChanges() {
     if (this.isSaving) return;
+    this.autoRequest++;
+    this.isAutoEnhancing = false;
     this.commitGesture();
+    this.adjustments = defaultPhotoAdjustments();
     this.imageRotation = 0;
     this.straightenAngle = 0;
     this.mirrorHorizontal = false;
@@ -306,8 +405,14 @@ export class TransformManager implements EditToolManager {
   }
 
   async onActivate(asset: AssetResponseDto, edits: EditActions): Promise<void> {
+    this.autoRequest++;
+    this.isAutoEnhancing = false;
     this.initializing = true;
     this.isReady = false;
+    this.adjustments = {
+      ...defaultPhotoAdjustments(),
+      ...(edits.find((edit) => edit.action === 'adjust')?.parameters as PhotoAdjustments | undefined),
+    };
     const originalSize = getDimensions(asset.exifInfo!);
     this.originalImageSize = { width: originalSize.width ?? 0, height: originalSize.height ?? 0 };
 
@@ -356,6 +461,10 @@ export class TransformManager implements EditToolManager {
   }
 
   reset() {
+    this.autoRequest++;
+    this.isAutoEnhancing = false;
+    this.previewError = false;
+    this.adjustments = defaultPhotoAdjustments();
     this.baseline = '';
     this.isReady = false;
     this.isSaving = false;

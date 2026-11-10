@@ -4447,6 +4447,18 @@
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
               "type": "string"
             }
+          },
+          {
+            "name": "supportsAdjustments",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
           }
         ],
         "responses": {
@@ -4494,6 +4506,18 @@
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
               "type": "string"
+            }
+          },
+          {
+            "name": "supportsAdjustments",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
             }
           }
         ],
@@ -21322,7 +21346,8 @@
           "crop",
           "rotate",
           "mirror",
-          "straighten"
+          "straighten",
+          "adjust"
         ],
         "type": "string"
       },
@@ -21344,6 +21369,9 @@
               },
               {
                 "$ref": "#/components/schemas/StraightenParameters"
+              },
+              {
+                "$ref": "#/components/schemas/PhotoAdjustments"
               }
             ],
             "description": "List of edit actions to apply (crop, rotate, mirror, or straighten)"
@@ -21379,6 +21407,9 @@
               },
               {
                 "$ref": "#/components/schemas/StraightenParameters"
+              },
+              {
+                "$ref": "#/components/schemas/PhotoAdjustments"
               }
             ],
             "description": "List of edit actions to apply (crop, rotate, mirror, or straighten)"
@@ -21404,6 +21435,10 @@
           "supportsStraighten": {
             "type": "boolean",
             "description": "Client can preserve and edit fine straightening"
+          },
+          "supportsAdjustments": {
+            "type": "boolean",
+            "description": "Client supports versioned photo adjustments"
           }
         },
         "required": [
@@ -35920,12 +35955,102 @@
               "$ref": "#/components/schemas/AssetEditActionItemDto"
             },
             "type": "array"
+          },
+          "supportsAdjustments": {
+            "type": "boolean",
+            "description": "Client supports versioned photo adjustments"
           }
         },
         "required": [
           "edits"
         ],
         "type": "object"
+      },
+      "PhotoAdjustments": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "brightness",
+          "contrast",
+          "highlights",
+          "shadows",
+          "whitePoint",
+          "blackPoint",
+          "saturation",
+          "temperature",
+          "tint",
+          "version",
+          "filter",
+          "intensity"
+        ],
+        "properties": {
+          "brightness": {
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "contrast": {
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "highlights": {
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "shadows": {
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "whitePoint": {
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "blackPoint": {
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "saturation": {
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "tint": {
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "version": {
+            "type": "number",
+            "enum": [
+              1
+            ]
+          },
+          "filter": {
+            "type": "string",
+            "enum": [
+              "original",
+              "monochrome",
+              "warm",
+              "cool",
+              "soft"
+            ]
+          },
+          "intensity": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
+        }
       }
     }
   }

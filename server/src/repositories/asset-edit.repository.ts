@@ -14,11 +14,23 @@ export class AssetEditRepository {
   replaceAll(
     assetId: string,
     edits: AssetEditActionItem[],
-    options?: { preserveFineEdits: boolean },
+    options?: { preserveFineEdits?: boolean; preserveAdjustments?: boolean },
   ): Promise<AssetEditActionItemResponseDto[]> {
     return this.db.transaction().execute(async (trx) => {
       // Serialize manual edits with workflow orientation decisions made after inference.
       await trx.selectFrom('asset').select('id').where('id', '=', assetId).forUpdate().executeTakeFirst();
+      if (options?.preserveAdjustments) {
+        const adjusted = await trx
+          .selectFrom('asset_edit')
+          .select('id')
+          .where('assetId', '=', assetId)
+          .where('action', '=', AssetEditAction.Adjust)
+          .executeTakeFirst();
+        if (adjusted)
+          throw new BadRequestException(
+            'This photo contains light or colour adjustments. Use the web editor to preserve them.',
+          );
+      }
       if (options?.preserveFineEdits) {
         const fine = await trx
           .selectFrom('asset_edit')

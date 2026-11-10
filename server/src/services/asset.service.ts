@@ -541,28 +541,41 @@ export class AssetService extends BaseService {
     return true;
   }
 
-  async getAssetEdits(auth: AuthDto, id: string): Promise<AssetEditsResponseDto> {
+  async getAssetEdits(auth: AuthDto, id: string, supportsAdjustments = false): Promise<AssetEditsResponseDto> {
     await this.requireAccess({ auth, permission: Permission.AssetRead, ids: [id] });
     const edits = await this.assetEditRepository.getAll(id);
 
     return {
       assetId: id,
-      edits,
+      edits: supportsAdjustments ? edits : edits.filter((edit) => edit.action !== AssetEditAction.Adjust),
     };
   }
 
   async editAsset(auth: AuthDto, id: string, dto: AssetEditsCreateDto): Promise<AssetEditsResponseDto> {
     await this.validateEdits(auth, id, dto);
     const edits = dto.edits as AssetEditActionItem[];
-    if (!dto.supportsStraighten && !edits.some((edit) => edit.action === AssetEditAction.Straighten)) {
+    const preserveFineEdits =
+      !dto.supportsStraighten && !edits.some((edit) => edit.action === AssetEditAction.Straighten);
+    const preserveAdjustments =
+      !dto.supportsAdjustments && !edits.some((edit) => edit.action === AssetEditAction.Adjust);
+    if (preserveFineEdits || preserveAdjustments) {
       const previous = await this.assetEditRepository.getAll(id);
-      if (previous.some((edit) => edit.action === AssetEditAction.Straighten)) {
+      if (preserveFineEdits && previous.some((edit) => edit.action === AssetEditAction.Straighten)) {
         throw new BadRequestException('This photo contains fine straightening. Use the web editor to preserve it.');
       }
+      if (preserveAdjustments && previous.some((edit) => edit.action === AssetEditAction.Adjust)) {
+        throw new BadRequestException(
+          'This photo contains light or colour adjustments. Use the web editor to preserve them.',
+        );
+      }
     }
+    const options = {
+      ...(preserveFineEdits ? { preserveFineEdits: true } : {}),
+      ...(preserveAdjustments ? { preserveAdjustments: true } : {}),
+    };
     const newEdits =
-      !dto.supportsStraighten && !edits.some((edit) => edit.action === AssetEditAction.Straighten)
-        ? await this.assetEditRepository.replaceAll(id, edits, { preserveFineEdits: true })
+      preserveFineEdits || preserveAdjustments
+        ? await this.assetEditRepository.replaceAll(id, edits, options)
         : await this.assetEditRepository.replaceAll(id, edits);
     await this.jobRepository.queue({ name: JobName.AssetEditThumbnailGeneration, data: { id } });
     return { assetId: id, edits: newEdits };
@@ -626,7 +639,7 @@ export class AssetService extends BaseService {
     return asset;
   }
 
-  async removeAssetEdits(auth: AuthDto, id: string): Promise<void> {
+  async removeAssetEdits(auth: AuthDto, id: string, supportsAdjustments = false): Promise<void> {
     await this.requireAccess({ auth, permission: Permission.AssetEditDelete, ids: [id] });
 
     const asset = await this.assetRepository.getById(id);
@@ -634,7 +647,8 @@ export class AssetService extends BaseService {
       throw new BadRequestException('Asset not found');
     }
 
-    await this.assetEditRepository.replaceAll(id, []);
+    if (supportsAdjustments) await this.assetEditRepository.replaceAll(id, []);
+    else await this.assetEditRepository.replaceAll(id, [], { preserveAdjustments: true });
     await this.jobRepository.queue({ name: JobName.AssetEditThumbnailGeneration, data: { id } });
   }
 }

@@ -101,3 +101,5 @@ export const getPeopleThumbnailPath = (personId: string) =>
 export * from './photo-editor.js';
 
 export * from './photo-editor-client.js';
+
+export * from './photo-adjustments.js';

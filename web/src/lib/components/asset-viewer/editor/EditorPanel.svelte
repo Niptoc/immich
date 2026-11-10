@@ -1,4 +1,6 @@
 <script lang="ts">
+  import AdjustmentsTool from './AdjustmentsTool.svelte';
+  import FiltersTool from './FiltersTool.svelte';
   import { editManager, EditToolType } from '$lib/managers/edit/edit-manager.svelte';
   import { transformManager } from '$lib/managers/edit/transform-manager.svelte';
   import { websocketEvents } from '$lib/stores/websocket';
@@ -22,13 +24,34 @@
   }
 
   onMount(async () => {
-    const edits = await getAssetEdits({ id: asset.id });
+    const edits = await getAssetEdits({ id: asset.id, supportsAdjustments: 'true' });
     await editManager.activateTool(EditToolType.Transform, asset, edits);
   });
 
   onDestroy(() => {
     editManager.cleanup();
   });
+
+  const tabs = ['transform', 'adjustments', 'filters'] as const;
+  let activeTab = $state<(typeof tabs)[number]>('transform');
+  function handleTabKey(event: KeyboardEvent, index: number) {
+    const next =
+      event.key === 'ArrowRight'
+        ? (index + 1) % 3
+        : event.key === 'ArrowLeft'
+          ? (index + 2) % 3
+          : event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+              ? 2
+              : -1;
+    if (next < 0) return;
+    event.preventDefault();
+    activeTab = tabs[next];
+    (event.currentTarget as HTMLElement).parentElement
+      ?.querySelectorAll<HTMLButtonElement>('[role="tab"]')
+      [next].focus();
+  }
 
   let saveMode = $state<'original' | 'copy'>('original');
 
@@ -92,7 +115,10 @@
         shape="round"
         size="small"
         onclick={() => applyEdits('original')}
-        disabled={editManager.isApplyingEdits || !transformManager.isReady}
+        disabled={editManager.isApplyingEdits ||
+          !transformManager.isReady ||
+          transformManager.isAutoEnhancing ||
+          transformManager.previewError}
         loading={editManager.isApplyingEdits && saveMode === 'original'}>{$t('save')}</Button
       >
       <Button
@@ -100,7 +126,10 @@
         size="small"
         variant="outline"
         onclick={() => applyEdits('copy')}
-        disabled={editManager.isApplyingEdits || !transformManager.isReady}
+        disabled={editManager.isApplyingEdits ||
+          !transformManager.isReady ||
+          transformManager.isAutoEnhancing ||
+          transformManager.previewError}
         loading={editManager.isApplyingEdits && saveMode === 'copy'}>{$t('editor_save_copy')}</Button
       >
     </div>
@@ -144,9 +173,34 @@
         }}>{$t('editor_compare')}</button
       >
     </div>
-    {#if editManager.selectedTool}
-      <editManager.selectedTool.component />
-    {/if}
+    <div role="tablist" aria-label={$t('editor')} class="mt-4 flex gap-1 px-3">
+      {#each tabs as tab, index (tab)}
+        <button
+          type="button"
+          role="tab"
+          id={`editor-tab-${tab}`}
+          aria-controls="editor-tool-panel"
+          aria-selected={activeTab === tab}
+          tabindex={activeTab === tab ? 0 : -1}
+          class={[
+            'min-w-0 flex-1 rounded-md px-1 py-2 text-xs',
+            activeTab === tab ? 'bg-immich-dark-primary text-black' : 'border border-white/30',
+          ]}
+          onclick={() => (activeTab = tab)}
+          onkeydown={(event) => handleTabKey(event, index)}>{$t(`editor_tab_${tab}`)}</button
+        >
+      {/each}
+    </div>
+    {#if transformManager.previewError}<p role="alert" class="px-4 pt-3 text-sm">{$t('editor_preview_error')}</p>{/if}
+    <div role="tabpanel" id="editor-tool-panel" aria-labelledby={`editor-tab-${activeTab}`}>
+      {#if activeTab === 'adjustments'}
+        <AdjustmentsTool />
+      {:else if activeTab === 'filters'}
+        <FiltersTool />
+      {:else if editManager.selectedTool}
+        <editManager.selectedTool.component />
+      {/if}
+    </div>
   </fieldset>
   <section class="p-4">
     <Button

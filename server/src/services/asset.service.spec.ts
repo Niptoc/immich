@@ -802,7 +802,11 @@ describe(AssetService.name, () => {
     it('lets a capable web editor deliberately remove fine straightening', async () => {
       vi.spyOn(sut, 'validateEdits').mockResolvedValue({} as never);
       mocks.assetEdit.replaceAll.mockResolvedValue([{ id: 'rotation', ...rotation }]);
-      await sut.editAsset(authStub.admin, 'asset-1', { edits: [rotation], supportsStraighten: true });
+      await sut.editAsset(authStub.admin, 'asset-1', {
+        edits: [rotation],
+        supportsStraighten: true,
+        supportsAdjustments: true,
+      });
       expect(mocks.assetEdit.replaceAll).toHaveBeenCalledWith('asset-1', [rotation]);
     });
 
@@ -811,7 +815,43 @@ describe(AssetService.name, () => {
       mocks.assetEdit.getAll.mockResolvedValue([]);
       mocks.assetEdit.replaceAll.mockResolvedValue([{ id: 'rotation', ...rotation }]);
       await sut.editAsset(authStub.admin, 'asset-1', { edits: [rotation] });
-      expect(mocks.assetEdit.replaceAll).toHaveBeenCalledWith('asset-1', [rotation], { preserveFineEdits: true });
+      expect(mocks.assetEdit.replaceAll).toHaveBeenCalledWith('asset-1', [rotation], {
+        preserveFineEdits: true,
+        preserveAdjustments: true,
+      });
+    });
+
+    it('rejects an old client replacing stored colour settings and lets a capable client reset them', async () => {
+      vi.spyOn(sut, 'validateEdits').mockResolvedValue({} as never);
+      const adjusted = {
+        id: 'adjustment',
+        action: AssetEditAction.Adjust,
+        parameters: { version: 1, brightness: 20 },
+      } as never;
+      mocks.assetEdit.getAll.mockResolvedValue([adjusted]);
+      await expect(
+        sut.editAsset(authStub.admin, 'asset-1', { edits: [rotation], supportsStraighten: true }),
+      ).rejects.toThrow('Use the web editor');
+      expect(mocks.assetEdit.replaceAll).not.toHaveBeenCalled();
+      mocks.assetEdit.replaceAll.mockResolvedValue([{ id: 'rotation', ...rotation }]);
+      await sut.editAsset(authStub.admin, 'asset-1', {
+        edits: [rotation],
+        supportsStraighten: true,
+        supportsAdjustments: true,
+      });
+      expect(mocks.assetEdit.replaceAll).toHaveBeenCalledWith('asset-1', [rotation]);
+    });
+
+    it('keeps colour actions out of legacy reads but returns them to the capable web editor', async () => {
+      const adjusted = {
+        id: 'adjustment',
+        action: AssetEditAction.Adjust,
+        parameters: { version: 1, brightness: 20 },
+      } as never;
+      mocks.access.asset.checkOwnerAccess.mockResolvedValue(new Set(['asset-1']));
+      mocks.assetEdit.getAll.mockResolvedValue([adjusted]);
+      expect((await sut.getAssetEdits(authStub.admin, 'asset-1')).edits).toEqual([]);
+      expect((await sut.getAssetEdits(authStub.admin, 'asset-1', true)).edits).toEqual([adjusted]);
     });
 
     it('should enforce crop first', async () => {

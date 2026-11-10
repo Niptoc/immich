@@ -1,4 +1,4 @@
-import { straightenGeometry } from '@immich/sdk';
+import { applyPhotoAdjustments, isNeutralPhotoAdjustments, straightenGeometry } from '@immich/sdk';
 import { Injectable } from '@nestjs/common';
 import { ExifDateTime, WriteTags, exiftool } from 'exiftool-vendored';
 import ffmpeg, { FfprobeData, FfprobeStream } from 'fluent-ffmpeg';
@@ -254,7 +254,29 @@ export class MediaRepository {
         .toBuffer({ resolveWithObject: true });
     }
 
-    return this.edit(this.raw(image).pipelineColorspace('scrgb'), edits)
+    const crop = edits.find((edit) => edit.action === 'crop');
+    if (crop) image = await this.edit(this.raw(image), [crop]).raw().toBuffer({ resolveWithObject: true });
+    const affineEdits = edits.filter((edit) => edit.action === 'rotate' || edit.action === 'mirror');
+    if (affineEdits.length > 0) {
+      const { a, b, c, d } = createAffineMatrix(affineEdits);
+      const reflected = a * d < b * c;
+      const angle = ((Math.round((Math.atan2(reflected ? c : -b, a) * 180) / Math.PI) % 360) + 360) % 360;
+      // Orthogonal permutations must not interpolate a black border into the photograph.
+      // Materialize the crop first: Sharp applies flips before rotation regardless of call order.
+      image = await this.raw(image).flip(reflected).rotate(angle).raw().toBuffer({ resolveWithObject: true });
+    }
+    const adjust = edits.find((edit) => edit.action === 'adjust');
+    if (adjust && !isNeutralPhotoAdjustments(adjust.parameters)) {
+      const rgba = await this.raw(image)
+        .toColourspace('srgb')
+        .ensureAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      applyPhotoAdjustments(rgba.data, adjust.parameters);
+      image = rgba;
+    }
+    return this.raw(image)
+      .pipelineColorspace('scrgb')
       .resize(size, size, { fit, withoutEnlargement: true })
       .raw()
       .toBuffer({ resolveWithObject: true });

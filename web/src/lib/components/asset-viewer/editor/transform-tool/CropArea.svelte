@@ -5,6 +5,8 @@
   import { toTimelineAsset } from '$lib/utils/timeline-util';
   import { AssetMediaSize, straightenGeometry, type AssetResponseDto } from '@immich/sdk';
   import { Icon } from '@immich/ui';
+  import { photoBase, drawPhotoAdjustments } from '$lib/utils/photo-canvas';
+  import { isNeutralPhotoAdjustments } from '@immich/sdk';
   import { onMount } from 'svelte';
   import { t } from 'svelte-i18n';
 
@@ -40,6 +42,34 @@
     );
     transforms.push(`scale(${geometry.scaleX}, ${geometry.scaleY}) rotate(${transformManager.straightenAngle}deg)`);
     return transforms.join(' ');
+  });
+
+  let adjustedCanvas = $state<HTMLCanvasElement>();
+  let hasAdjustments = $derived(!isNeutralPhotoAdjustments(transformManager.adjustments));
+  let mirrorTransform = $derived(
+    `scale(${transformManager.mirrorHorizontal ? -1 : 1}, ${transformManager.mirrorVertical ? -1 : 1})`,
+  );
+  $effect(() => {
+    const settings = $state.snapshot(transformManager.adjustments);
+    const image = transformManager.imgElement;
+    const ready = transformManager.isReady;
+    const angle = transformManager.straightenAngle;
+    const size = $state.snapshot(transformManager.originalImageSize);
+    const target = adjustedCanvas;
+    if (!hasAdjustments) {
+      transformManager.previewError = false;
+      return;
+    }
+    if (!ready || !image || !target) return;
+    const frame = requestAnimationFrame(() => {
+      try {
+        drawPhotoAdjustments(target, photoBase(image, size, angle), settings);
+        transformManager.previewError = false;
+      } catch {
+        transformManager.previewError = true;
+      }
+    });
+    return () => cancelAnimationFrame(frame);
   });
 
   const edges = [ResizeBoundary.Top, ResizeBoundary.Right, ResizeBoundary.Bottom, ResizeBoundary.Left];
@@ -79,14 +109,24 @@
     bind:this={transformManager.cropAreaEl}
     aria-label="Crop area"
   >
-    <div class="size-full overflow-hidden">
+    <div class="relative size-full overflow-hidden">
       <img
         draggable="false"
         src={imageSrc}
         alt={$getAltText(toTimelineAsset(asset))}
         class="h-full select-none"
+        class:invisible={hasAdjustments}
         style:transform={imageTransform}
       />
+      <div
+        class="absolute inset-0 size-full"
+        class:hidden={!hasAdjustments}
+        role="img"
+        aria-label={$getAltText(toTimelineAsset(asset))}
+      >
+        <canvas bind:this={adjustedCanvas} class="size-full" style:transform={mirrorTransform} aria-hidden="true"
+        ></canvas>
+      </div>
     </div>
     <div
       class={[

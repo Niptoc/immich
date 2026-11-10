@@ -1,7 +1,7 @@
-import { AssetEditAction } from '@immich/sdk';
+import { AssetEditAction, defaultPhotoAdjustments } from '@immich/sdk';
 import { tick } from 'svelte';
 import { assetFactory } from '@test-data/factories/asset-factory';
-import { ResizeBoundary, TransformManager } from './transform-manager.svelte.ts';
+import { ResizeBoundary, TransformManager } from './transform-manager.svelte';
 
 describe('photo editor session', () => {
   function setup() {
@@ -135,5 +135,105 @@ describe('photo editor session', () => {
       action: AssetEditAction.Crop,
       parameters: { x: 100, y: 100, width: 600, height: 350 },
     });
+  });
+  it('shares colour, filter and geometric changes in one undo history', async () => {
+    const manager = setup();
+    manager.setAdjustment('brightness', 20);
+    manager.setAdjustment('saturation', 30);
+    manager.commitGesture();
+    manager.setFilter('warm');
+    await manager.rotate(90);
+    manager.resetAdjustments('light');
+    expect(manager.adjustments.brightness).toBe(0);
+    expect(manager.adjustments.saturation).toBe(30);
+    expect(manager.adjustments.filter).toBe('warm');
+    expect(manager.imageRotation).toBe(90);
+    await manager.undo();
+    expect(manager.adjustments.brightness).toBe(20);
+    await manager.resetAllChanges();
+    expect(manager.adjustments).toEqual(defaultPhotoAdjustments());
+    await manager.undo();
+    expect(manager.adjustments.brightness).toBe(20);
+    expect(manager.adjustments.filter).toBe('warm');
+    expect(manager.imageRotation).toBe(90);
+  });
+
+  it('restores saved adjustments including a selected filter at zero intensity', async () => {
+    const manager = setup();
+    const adjustments = {
+      ...defaultPhotoAdjustments(),
+      brightness: 15,
+      saturation: -20,
+      filter: 'cool' as const,
+      intensity: 0,
+    };
+    const asset = assetFactory.build({ exifInfo: { exifImageWidth: 1000, exifImageHeight: 600, orientation: '1' } });
+    await manager.onActivate(asset, [{ action: AssetEditAction.Adjust, parameters: adjustments }]);
+    manager.imgElement!.width = 1000;
+    manager.imgElement!.height = 600;
+    manager.imgElement!.dispatchEvent(new Event('load'));
+    expect(manager.adjustments).toEqual(adjustments);
+    expect(manager.hasChanges).toBe(false);
+    expect(manager.getEdits()).toContainEqual({ action: AssetEditAction.Adjust, parameters: adjustments });
+    manager.setAdjustment('brightness', 50);
+    manager.commitGesture();
+    await manager.undo();
+    expect(manager.hasChanges).toBe(false);
+    expect(manager.adjustments).toEqual(adjustments);
+    manager.onDeactivate();
+  });
+
+  it('uses absolute auto values, preserves colour/filter/geometry and groups auto into one undo step', async () => {
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+      callback(0);
+      return 1;
+    });
+    try {
+      const manager = setup();
+      manager.region = { x: 100, y: 100, width: 500, height: 300 };
+      manager.setAdjustment('saturation', 15);
+      manager.setFilter('warm');
+      const crop = { ...manager.region };
+      const analyse = async () => new Uint8ClampedArray(Array.from({ length: 128 }, (_, i) => [i, i, i, 255]).flat());
+      expect(await manager.autoEnhance(analyse)).toBe(true);
+      const auto = { ...manager.adjustments };
+      expect(auto.brightness).toBeGreaterThan(0);
+      expect(await manager.autoEnhance(analyse)).toBe(true);
+      expect(manager.adjustments).toEqual(auto);
+      expect(manager.region).toEqual(crop);
+      await manager.undo();
+      expect(manager.adjustments.brightness).toBe(0);
+      expect(manager.adjustments.saturation).toBe(15);
+      expect(manager.adjustments.filter).toBe('warm');
+      await manager.redo();
+      expect(manager.adjustments).toEqual(auto);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('discards an analysis when the crop changes before completion', async () => {
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+      callback(0);
+      return 1;
+    });
+    try {
+      const manager = setup();
+      let finish: ((pixels: Uint8ClampedArray) => void) | undefined;
+      const pending = manager.autoEnhance(
+        () =>
+          new Promise<Uint8ClampedArray>((resolve) => {
+            finish = resolve;
+          }),
+      );
+      await vi.waitFor(() => expect(finish).toBeDefined());
+      manager.region = { x: 100, y: 100, width: 500, height: 300 };
+      finish!(new Uint8ClampedArray([10, 10, 10, 255]));
+      expect(await pending).toBe(false);
+      expect(manager.adjustments).toEqual(defaultPhotoAdjustments());
+      expect(manager.isAutoEnhancing).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

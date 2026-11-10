@@ -1,8 +1,9 @@
 # Collage et édition photo
 
 Cette branche publique reprend la base officielle **Immich v3.3.6**
-(`587f549f46f1cd1822a06e16dcccecef04ea4565`) et les fonctions validées au
-9 novembre 2026. Le dépôt d’origine est [immich-app/immich](https://github.com/immich-app/immich).
+(`587f549f46f1cd1822a06e16dcccecef04ea4565`). Elle regroupe le collage,
+les transformations et les retouches de lumière et de couleur. Le dépôt d’origine
+est [immich-app/immich](https://github.com/immich-app/immich).
 La branche `main` reste la référence amont copiée lors de la création du fork ;
 `photo-collage-editor` est la branche de ce développement.
 
@@ -39,6 +40,53 @@ La branche `main` reste la référence amont copiée lors de la création du for
 Les métadonnées des photos sources ne sont pas transférées aux collages composés
 de plusieurs images. La copie de leurs métadonnées concerne l’enregistrement d’une
 photo retouchée avec **Sauvegarder une copie**.
+
+## Lumière, couleurs et filtres
+
+Les onglets **Recadrer et tourner**, **Réglages** et **Filtres** partagent le même
+aperçu, le même historique et les deux modes de sauvegarde. Changer d’onglet ne
+réinitialise aucun réglage. Les flèches gauche et droite changent d’onglet lorsque
+la barre d’onglets a le focus.
+
+- **Lumière** : luminosité (`brightness`), contraste (`contrast`), hautes lumières
+  (`highlights`), ombres (`shadows`), point blanc (`whitePoint`) et point noir
+  (`blackPoint`).
+- **Couleurs** : saturation (`saturation`), température relative (`temperature`)
+  et teinte vert–magenta (`tint`).
+- **Filtres** : original, noir et blanc, chaud, froid et doux. Les miniatures montrent
+  le cadre et les réglages manuels avec chaque filtre à pleine intensité. Le curseur
+  dose le filtre sélectionné de 0 à 100 %.
+
+Les neuf réglages vont de −100 à +100, avec 0 comme valeur neutre. Chaque réglage
+et chaque groupe peuvent être réinitialisés séparément. L’amélioration automatique
+analyse la zone recadrée sans les retouches de couleur. Elle remplace les valeurs de
+lumière par une proposition modérée, que l’on peut ensuite ajuster. Elle conserve
+la couleur, le filtre et la géométrie ; plusieurs clics ne cumulent pas les effets.
+
+L’action persistée `adjust` contient `version: 1`, les neuf valeurs, `filter` et
+`intensity`. Les filtres sont identifiés par `original`, `monochrome`, `warm`,
+`cool` ou `soft`. Le serveur valide les valeurs finies, les bornes et la version.
+Les retouches précédentes, sans action `adjust`, restent valides et ne reçoivent
+aucune correction de lumière ou de couleur. Aucun changement de schéma de base
+de données n’est nécessaire.
+
+**Ordre de rendu.** Le serveur applique l’orientation du fichier et le redressement
+fin, puis le recadrage et les rotations ou retournements exacts. Le traitement
+partagé en sRGB applique ensuite la lumière, la couleur, puis le filtre. La courbe
+de lumière reste croissante ; ses corrections d’ombres et de hautes lumières sont
+progressives. Le filtre se mélange au rendu manuel selon son intensité. Dans
+l’aperçu, la même transformation par pixel peut précéder le recadrage et les quarts
+de tour, qui ne font que sélectionner ou permuter les pixels. Le calcul ne modifie
+pas l’alpha. L’aperçu est limité à 1 280 pixels sur le plus grand côté ; l’export
+utilise la pleine définition et le profil sRGB. Le rééchantillonnage et la compression
+des formats avec perte peuvent entraîner de légers écarts de pixels.
+
+**Compatibilité mobile.** La synchronisation V1 continue d’envoyer seulement les
+actions géométriques qu’elle connaît. Les nouveaux réglages restent stockés côté
+serveur et appliqués dans les rendus. Les anciens clients ne peuvent pas modifier
+ou réinitialiser un jeu de retouches qu’ils ne savent pas représenter. L’éditeur
+web annonce `supportsAdjustments` lors de la lecture, de l’enregistrement et de
+la réinitialisation, pour permettre ces opérations délibérées.
 
 ## Autres intégrations incluses
 
@@ -80,6 +128,20 @@ Les tests du collage, de l’éditeur, de l’orientation et de la synchronisati
 figurent avec les sources. La dernière correction de recadrage a été vérifiée
 avec les **12 tests ciblés** du gestionnaire de transformations, une image
 synthétique dans le navigateur et la compilation de production v3.3.6.
+
+Pour le deuxième lot, les **151 tests ciblés** couvrent les réglages, l’historique,
+les entrées de l’API, le rendu enregistré, la copie et la synchronisation V1. Les
+compilations de production web et serveur et le contrôle Svelte ciblé ont réussi.
+La vérification sur une image synthétique couvre aussi les onglets, les filtres,
+les raccourcis, l’amélioration automatique répétée et une largeur de 390 px.
+
+Pour reprendre le contrôle de l’éditeur après avoir compilé le SDK :
+
+```sh
+cd web
+pnpm exec svelte-check --tsconfig ./tsconfig.editor-check.json --fail-on-warnings
+pnpm exec vitest run src/lib/utils/photo-adjustments.spec.ts src/lib/managers/edit/transform-manager.svelte.spec.ts
+```
 
 Principaux points d’entrée :
 

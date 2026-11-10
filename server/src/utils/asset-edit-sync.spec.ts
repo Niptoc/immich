@@ -12,18 +12,21 @@ describe('V1 edit compatibility', () => {
     },
   );
 
-  it('does not convert or remove the stored fine edit', () => {
-    const fine = {
-      action: AssetEditAction.Straighten,
-      parameters: { angle: 1.5 },
-      id: 'id',
-      assetId: 'asset',
-      sequence: 1,
-    };
-    const stored = structuredClone(fine);
-    expect([fine].filter(isSyncAssetEditV1)).toEqual([]);
-    expect(fine).toEqual(stored);
-  });
+  it.each([AssetEditAction.Straighten, AssetEditAction.Adjust])(
+    'does not expose or remove the stored %s edit',
+    (action) => {
+      const fine = {
+        action,
+        parameters: { angle: 1.5 },
+        id: 'id',
+        assetId: 'asset',
+        sequence: 1,
+      };
+      const stored = structuredClone(fine);
+      expect([fine].filter(isSyncAssetEditV1)).toEqual([]);
+      expect(fine).toEqual(stored);
+    },
+  );
 
   it('keeps the versioned schema restricted to the original three action names', () => {
     const base = {
@@ -33,6 +36,7 @@ describe('V1 edit compatibility', () => {
       sequence: 0,
     };
     expect(SyncAssetEditV1.schema.safeParse({ ...base, action: 'straighten' }).success).toBe(false);
+    expect(SyncAssetEditV1.schema.safeParse({ ...base, action: 'adjust' }).success).toBe(false);
     expect(SyncAssetEditV1.schema.safeParse({ ...base, action: 'rotate' }).success).toBe(true);
   });
 });

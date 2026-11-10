@@ -1,3 +1,4 @@
+import type { PhotoAdjustments } from './photo-adjustments.js';
 /**
  * Immich
  * 3.3.6
@@ -1388,7 +1389,7 @@ export type AssetEditActionItemResponseDto = {
     /** Asset edit ID */
     id: string;
     /** List of edit actions to apply (crop, rotate, or mirror) */
-    parameters: CropParameters | RotateParameters | MirrorParameters | StraightenParameters;
+    parameters: CropParameters | RotateParameters | MirrorParameters | StraightenParameters | PhotoAdjustments;
 };
 export type AssetEditsResponseDto = {
     /** Asset ID these edits belong to */
@@ -1399,11 +1400,12 @@ export type AssetEditsResponseDto = {
 export type AssetEditActionItemDto = {
     action: AssetEditAction;
     /** List of edit actions to apply (crop, rotate, or mirror) */
-    parameters: CropParameters | RotateParameters | MirrorParameters | StraightenParameters;
+    parameters: CropParameters | RotateParameters | MirrorParameters | StraightenParameters | PhotoAdjustments;
 };
 export type AssetEditsCreateDto = {
     /** Client can preserve and edit fine straightening */
     supportsStraighten?: boolean;
+    supportsAdjustments?: boolean;
     /** List of edit actions to apply (crop, rotate, or mirror) */
     edits: AssetEditActionItemDto[];
 };
@@ -5029,10 +5031,11 @@ export function updateAsset({ id, updateAssetDto }: {
 /**
  * Remove edits from an existing asset
  */
-export function removeAssetEdits({ id }: {
+export function removeAssetEdits({ id, supportsAdjustments }: {
     id: string;
+    supportsAdjustments?: "true" | "false";
 }, opts?: Oazapfts.RequestOpts) {
-    return oazapfts.ok(oazapfts.fetchText(`/assets/${encodeURIComponent(id)}/edits`, {
+    return oazapfts.ok(oazapfts.fetchText(`/assets/${encodeURIComponent(id)}/edits${supportsAdjustments === undefined ? "" : "?supportsAdjustments=" + supportsAdjustments}`, {
         ...opts,
         method: "DELETE"
     }));
@@ -5040,13 +5043,14 @@ export function removeAssetEdits({ id }: {
 /**
  * Retrieve edits for an existing asset
  */
-export function getAssetEdits({ id }: {
+export function getAssetEdits({ id, supportsAdjustments }: {
     id: string;
+    supportsAdjustments?: "true" | "false";
 }, opts?: Oazapfts.RequestOpts) {
     return oazapfts.ok(oazapfts.fetchJson<{
         status: 200;
         data: AssetEditsResponseDto;
-    }>(`/assets/${encodeURIComponent(id)}/edits`, {
+    }>(`/assets/${encodeURIComponent(id)}/edits${supportsAdjustments === undefined ? "" : "?supportsAdjustments=" + supportsAdjustments}`, {
         ...opts
     }));
 }
@@ -8624,6 +8628,7 @@ export enum AssetTypeEnum {
     Other = "OTHER"
 }
 export enum AssetEditAction {
+    Adjust = "adjust",
     Straighten = "straighten",
     Crop = "crop",
     Rotate = "rotate",

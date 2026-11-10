@@ -18,7 +18,7 @@ import {
   AssetStatsResponseDto,
   UpdateAssetDto,
 } from 'src/dtos/asset.dto.js';
-import { AssetEditsCreateDto, AssetEditsResponseDto } from 'src/dtos/editing.dto.js';
+import { AssetEditorCapabilitiesDto, AssetEditsCreateDto, AssetEditsResponseDto } from 'src/dtos/editing.dto.js';
 import { AssetOcrResponseDto } from 'src/dtos/ocr.dto.js';
 import { ApiTag, Permission, RouteKey } from 'src/enum.js';
 import { Auth, Authenticated } from 'src/middleware/auth.guard.js';
@@ -238,8 +238,12 @@ export class AssetController {
     description: 'Retrieve a series of edit actions (crop, rotate, mirror) associated with the specified asset.',
     history: new HistoryBuilder().added('v2.5.0').beta('v2.5.0'),
   })
-  getAssetEdits(@Auth() auth: AuthDto, @Param() { id }: UUIDParamDto): Promise<AssetEditsResponseDto> {
-    return this.service.getAssetEdits(auth, id);
+  getAssetEdits(
+    @Auth() auth: AuthDto,
+    @Param() { id }: UUIDParamDto,
+    @Query() capabilities: AssetEditorCapabilitiesDto,
+  ): Promise<AssetEditsResponseDto> {
+    return this.service.getAssetEdits(auth, id, capabilities.supportsAdjustments === 'true');
   }
 
   @Put(':id/edits')
@@ -265,7 +269,11 @@ export class AssetController {
     description: 'Removes all edit actions (crop, rotate, mirror) associated with the specified asset.',
     history: new HistoryBuilder().added('v2.5.0').beta('v2.5.0'),
   })
-  removeAssetEdits(@Auth() auth: AuthDto, @Param() { id }: UUIDParamDto): Promise<void> {
-    return this.service.removeAssetEdits(auth, id);
+  removeAssetEdits(
+    @Auth() auth: AuthDto,
+    @Param() { id }: UUIDParamDto,
+    @Query() capabilities: AssetEditorCapabilitiesDto,
+  ): Promise<void> {
+    return this.service.removeAssetEdits(auth, id, capabilities.supportsAdjustments === 'true');
   }
 }

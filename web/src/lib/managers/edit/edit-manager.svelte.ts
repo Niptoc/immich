@@ -1,8 +1,3 @@
-import TransformTool from '$lib/components/asset-viewer/editor/transform-tool/TransformTool.svelte';
-import { transformManager } from '$lib/managers/edit/transform-manager.svelte';
-import { eventManager } from '$lib/managers/event-manager.svelte';
-import { waitForWebsocketEvent } from '$lib/stores/websocket';
-import { getFormatter } from '$lib/utils/i18n';
 import {
   editAsset,
   removeAssetEdits,
@@ -13,6 +8,11 @@ import {
 import { ConfirmModal, modalManager, toastManager } from '@immich/ui';
 import { mdiCropRotate } from '@mdi/js';
 import type { Component } from 'svelte';
+import TransformTool from '$lib/components/asset-viewer/editor/transform-tool/TransformTool.svelte';
+import { transformManager } from '$lib/managers/edit/transform-manager.svelte';
+import { eventManager } from '$lib/managers/event-manager.svelte';
+import { waitForWebsocketEvent } from '$lib/stores/websocket';
+import { getFormatter } from '$lib/utils/i18n';
 
 export type EditAction = AssetEditsCreateDto['edits'][number];
 export type EditActions = EditAction[];
@@ -125,7 +125,14 @@ export class EditManager {
   }
 
   async applyEdits(mode: 'original' | 'copy' = 'original'): Promise<boolean> {
-    if (this.isApplyingEdits || !this.currentAsset || !transformManager.isReady) return false;
+    if (
+      this.isApplyingEdits ||
+      !this.currentAsset ||
+      !transformManager.isReady ||
+      transformManager.isAutoEnhancing ||
+      transformManager.previewError
+    )
+      return false;
     this.isApplyingEdits = true;
     transformManager.isSaving = true;
 
@@ -145,12 +152,13 @@ export class EditManager {
 
       const request =
         edits.length === 0
-          ? removeAssetEdits({ id: assetId })
+          ? removeAssetEdits({ id: assetId, supportsAdjustments: 'true' })
           : editAsset({
               id: assetId,
               assetEditsCreateDto: {
                 edits,
                 supportsStraighten: true,
+                supportsAdjustments: true,
               },
             });
 
