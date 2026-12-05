@@ -31612,7 +31612,8 @@
           "profile",
           "thumbs",
           "backups",
-          "collage-themes"
+          "collage-themes",
+          "collage-backgrounds"
         ],
         "type": "string"
       },

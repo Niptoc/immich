@@ -372,6 +372,7 @@ export const SharedLinkTypeSchema = z.enum(SharedLinkType).describe('Shared link
 
 export enum StorageFolder {
   CollageThemes = 'collage-themes',
+  CollageBackgrounds = 'collage-backgrounds',
   EncodedVideo = 'encoded-video',
   Library = 'library',
   Upload = 'upload',

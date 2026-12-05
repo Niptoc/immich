@@ -865,6 +865,16 @@ describe(AssetService.name, () => {
       expect((await sut.getAssetEdits(authStub.admin, 'asset-1', true)).edits).toEqual([adjusted]);
     });
 
+    it('returns only V1 actions to legacy readers, as sync does, and keeps fine straightening stored', async () => {
+      const rotate = { id: 'rotate', action: AssetEditAction.Rotate, parameters: { angle: 90 } } as never;
+      const straighten = { id: 'fine', action: AssetEditAction.Straighten, parameters: { angle: 3.4 } } as never;
+      mocks.access.asset.checkOwnerAccess.mockResolvedValue(new Set(['asset-1']));
+      mocks.assetEdit.getAll.mockResolvedValue([straighten, rotate]);
+      expect((await sut.getAssetEdits(authStub.admin, 'asset-1')).edits).toEqual([rotate]);
+      expect((await sut.getAssetEdits(authStub.admin, 'asset-1', true)).edits).toEqual([straighten, rotate]);
+      expect(mocks.assetEdit.replaceAll).not.toHaveBeenCalled();
+    });
+
     it('should enforce crop first', async () => {
       await expect(
         sut.editAsset(authStub.admin, 'asset-1', {

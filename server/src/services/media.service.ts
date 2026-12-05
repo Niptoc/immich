@@ -322,8 +322,12 @@ export class MediaService extends BaseService {
     this.storageCore.ensureFolders(previewFile.path);
 
     // generate final images
-    const decoded = { data, info };
-    const baseOptions = { colorspace, processInvalidImages: false, edits: useEdits ? asset.edits : [] };
+    // Edits (straighten, adjustments...) run once at full resolution; every output only resizes.
+    const decoded =
+      useEdits && asset.edits.length > 0
+        ? await this.mediaRepository.applyEdits({ data, info }, asset.edits)
+        : { data, info };
+    const baseOptions = { colorspace, processInvalidImages: false, edits: [] };
     const thumbnailOptions = {
       ...image.thumbnail,
       ...baseOptions,

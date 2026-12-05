@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, Logger } from '@nestjs/common';
 import { createHash, randomUUID } from 'node:crypto';
 import { extname } from 'node:path';
 import { StorageCore } from 'src/cores/storage.core.js';
@@ -24,6 +24,7 @@ export function editedFilename(filename: string): string {
 
 @Injectable()
 export class PhotoEditorService {
+  private logger = new Logger(PhotoEditorService.name);
   constructor(
     private assets: AssetRepository,
     private access: AccessRepository,
@@ -51,7 +52,7 @@ export class PhotoEditorService {
     const uuid = randomUUID();
     const output = StorageCore.getNestedPath(StorageFolder.Upload, auth.user.id, `${uuid}${extname(filename)}`);
     this.storage.mkdirSync(StorageCore.getNestedFolder(StorageFolder.Upload, auth.user.id, uuid));
-    let createdId: string | undefined;
+    let result: Awaited<ReturnType<AssetMediaService['uploadAsset']>>;
     try {
       const dimensions = await this.renderer.renderEditedCopy(
         source.originalPath,
@@ -83,7 +84,7 @@ export class PhotoEditorService {
       const user = await this.users.get(auth.user.id, {});
       if (!user) throw new BadRequestException('User unavailable');
       const metadata = await this.assets.getMetadata(id);
-      const result = await this.media.uploadAsset(
+      result = await this.media.uploadAsset(
         {
           ...auth,
           user: { ...auth.user, quotaSizeInBytes: user.quotaSizeInBytes, quotaUsageInBytes: user.quotaUsageInBytes },
@@ -104,15 +105,26 @@ export class PhotoEditorService {
           checksum: createHash('sha1').update(bytes).digest(),
         },
       );
-      if (result.status !== AssetMediaStatus.CREATED)
-        throw new BadRequestException('Unable to create an independent photo');
-      createdId = result.id;
-      await this.tags.upsertAssetIds((source.tags ?? []).map((tag) => ({ assetId: result.id, tagId: tag.id })));
-      return result;
     } catch (error) {
-      if (createdId) await this.assets.remove({ id: createdId });
+      // Nothing was imported yet: the rendered file is the only trace to remove.
       await this.storage.unlink(output).catch(() => {});
       throw error;
     }
+    if (result.status !== AssetMediaStatus.CREATED) {
+      // A duplicate points at another existing asset: remove only our rendered file, never that asset.
+      await this.storage.unlink(output).catch(() => {});
+      throw new BadRequestException('Unable to create an independent photo');
+    }
+    // The copy is now a regular asset (quota, jobs). Copying tags is best effort: a failure keeps
+    // the valid copy instead of hard-deleting it and leaving its quota and queued jobs behind.
+    const tagged = (source.tags ?? []).map((tag) => ({ assetId: result.id, tagId: tag.id }));
+    if (tagged.length > 0) {
+      try {
+        await this.tags.upsertAssetIds(tagged);
+      } catch (error) {
+        this.logger.warn(`Edited copy ${result.id} created without its tags: ${error}`);
+      }
+    }
+    return result;
   }
 }

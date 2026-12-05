@@ -8563,6 +8563,7 @@ export enum MaintenanceAction {
 }
 export enum StorageFolder {
     CollageThemes = "collage-themes",
+    CollageBackgrounds = "collage-backgrounds",
     EncodedVideo = "encoded-video",
     Library = "library",
     Upload = "upload",

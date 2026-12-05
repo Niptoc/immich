@@ -2635,6 +2635,7 @@
   "editor_original_preview": "Original photo before editing",
   "editor_undo": "Undo",
   "editor_save_copy": "Save a copy",
+  "editor_copy_saved": "Copy saved",
   "editor_reset_orientation": "Reset orientation",
   "editor_tab_transform": "Crop and rotate",
   "editor_tab_adjustments": "Adjustments",

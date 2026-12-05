@@ -17,6 +17,16 @@ export class CollageRepository {
       .where((eb) => eb.or([eb('t.ownerId', '=', userId), eb('t.published', '=', true)]))
       .execute();
   }
+  /** Built-in keys ever seeded for this owner, deleted themes included, so a deletion stays final. */
+  async builtinKeys(ownerId: string) {
+    const rows = await this.db
+      .selectFrom('collage_theme')
+      .select('builtin')
+      .where('ownerId', '=', ownerId)
+      .where('builtin', 'is not', null)
+      .execute();
+    return new Set(rows.map((row) => row.builtin!));
+  }
   async get(id: string, userId: string) {
     const themes = await this.accessible(userId);
     return themes.find((t) => t.id === id);
@@ -153,7 +163,7 @@ export class CollageRepository {
     const revisions = await this.db
       .selectFrom('collage_revision as r')
       .innerJoin('collage_theme as t', 't.id', 'r.themeId')
-      .select(['r.id', 'r.definition', 't.deletedAt'])
+      .select(['r.id', 'r.definition', 't.deletedAt', 't.revisionId as currentRevisionId'])
       .where('t.ownerId', '=', ownerId)
       .execute();
     const operations = await this.db

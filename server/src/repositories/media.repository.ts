@@ -283,9 +283,23 @@ export class MediaRepository {
       .toBuffer({ resolveWithObject: true });
   }
 
+  /** Applies the edits once to an already decoded bitmap, so several outputs can share the result. */
+  applyEdits(image: Bitmap, edits: AssetEditActionItem[]): Promise<Bitmap> {
+    return this.transform(image, { edits });
+  }
+
+  /** Decodes an original in its displayed orientation (sRGB) and applies its saved edits. */
+  async renderEdited(input: string, edits: AssetEditActionItem[], limitInputPixels?: number): Promise<Bitmap> {
+    const image = await sharp(input, limitInputPixels ? { limitInputPixels } : undefined)
+      .autoOrient()
+      .toColourspace('srgb')
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    return this.transform(image, { edits });
+  }
+
   async renderEditedCopy(input: string, edits: AssetEditActionItem[], output: string): Promise<ImageDimensions> {
-    const image = await sharp(input).autoOrient().toColourspace('srgb').raw().toBuffer({ resolveWithObject: true });
-    const result = await this.transform(image, { edits });
+    const result = await this.renderEdited(input, edits);
     const encoder = this.raw(result).withIccProfile('srgb');
     if (/\.jpe?g$/i.test(output)) encoder.jpeg({ quality: 95, chromaSubsampling: '4:4:4' });
     if (/\.webp$/i.test(output)) encoder.webp({ quality: 95 });

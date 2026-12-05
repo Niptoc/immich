@@ -99,6 +99,16 @@ describe('edited photo copies', () => {
     expect(mocks.storage.unlink).not.toHaveBeenCalled();
   });
 
+  it('keeps a created copy when its tags cannot be copied, instead of hard-deleting it', async () => {
+    const { sut, auth, source, mocks, upload } = setup();
+    mocks.asset.getById.mockResolvedValue({ ...getForAsset(source), tags: [{ id: 'tag-1' }] } as never);
+    mocks.tag.upsertAssetIds.mockRejectedValue(new Error('database busy'));
+    await expect(sut.saveCopy(auth, source.id, { edits: [] })).resolves.toMatchObject({ id: 'new-photo' });
+    expect(upload).toHaveBeenCalledOnce();
+    expect(mocks.asset.remove).not.toHaveBeenCalled();
+    expect(mocks.storage.unlink).not.toHaveBeenCalled();
+  });
+
   it('cleans a failed render and does not create a photo or alter the source', async () => {
     const { sut, auth, source, mocks, upload } = setup();
     mocks.media.renderEditedCopy.mockRejectedValue(new Error('render failed'));

@@ -283,7 +283,7 @@ export class UserService extends BaseService {
       StorageCore.getFolderLocation(StorageFolder.Thumbnails, user.id),
       StorageCore.getFolderLocation(StorageFolder.EncodedVideo, user.id),
       StorageCore.getFolderLocation(StorageFolder.CollageThemes, user.id),
-        collageBackgroundPath(StorageCore.getMediaLocation(), 'collage-backgrounds', 'users', user.id),
+      collageBackgroundPath(StorageCore.getBaseFolder(StorageFolder.CollageBackgrounds), 'users', user.id),
     ];
 
     for (const folder of folders) {

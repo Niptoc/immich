@@ -48,6 +48,7 @@ import {
   onBeforeLink,
   onBeforeUnlink,
 } from 'src/utils/asset.util.js';
+import { isSyncAssetEditV1 } from 'src/utils/asset-edit-sync.js';
 import { updateLockedColumns } from 'src/utils/database.js';
 import { extractTimeZone } from 'src/utils/date.js';
 import { batched, findOrFail } from 'src/utils/misc.js';
@@ -537,7 +538,9 @@ export class AssetService extends BaseService {
 
     return {
       assetId: id,
-      edits: supportsAdjustments ? edits : edits.filter((edit) => edit.action !== AssetEditAction.Adjust),
+      // Only the extended web editor announces this capability; it also handles straightening.
+      // Other clients receive the V1 actions their generated models can decode, as in sync.
+      edits: supportsAdjustments ? edits : edits.filter((edit) => isSyncAssetEditV1(edit)),
     };
   }
 

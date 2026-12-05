@@ -149,6 +149,12 @@
       <Button
         size="small"
         variant="outline"
+        disabled={!transformManager.canUndo}
+        onclick={() => transformManager.undo()}>{$t('editor_undo')}</Button
+      >
+      <Button
+        size="small"
+        variant="outline"
         disabled={!transformManager.canRedo}
         onclick={() => transformManager.redo()}>{$t('editor_redo')}</Button
       >
