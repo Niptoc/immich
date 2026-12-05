@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { authManager } from '$lib/managers/auth-manager.svelte';
+  import { authManager } from '#lib/managers/auth-manager.svelte.ts';
   import { goto, invalidateAll } from '$app/navigation';
-  import { Route } from '$lib/route';
+  import { Route } from '#lib/route.ts';
   import {
     collageApi,
     collageFrames,

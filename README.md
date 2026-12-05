@@ -1,7 +1,7 @@
 # Immich — Photo Collage & Editor Fork
 
 Public fork of [immich-app/immich](https://github.com/immich-app/immich), based on
-**v3.3.6**. The `photo-collage-editor` branch contains the photo features developed
+**v3.4.1**. The `photo-collage-editor` branch contains the photo features developed
 for this fork and the crop/rotation fix of 9 November 2026.
 
 - Photo collages with editable layouts, reusable themes, backgrounds, text and stickers.
@@ -54,6 +54,7 @@ The upstream project information follows below.
   <a href="readme_i18n/README_uk_UA.md">Українська</a>
   <a href="readme_i18n/README_ru_RU.md">Русский</a>
   <a href="readme_i18n/README_bg_BG.md">Български</a>
+  <a href="readme_i18n/README_pl_PL.md">Polski</a>
   <a href="readme_i18n/README_pt_BR.md">Português Brasileiro</a>
   <a href="readme_i18n/README_sv_SE.md">Svenska</a>
   <a href="readme_i18n/README_ar_JO.md">العربية</a>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { authManager } from '$lib/managers/auth-manager.svelte';
+  import { authManager } from '#lib/managers/auth-manager.svelte.ts';
   import { IconButton, modalManager, toastManager } from '@immich/ui';
   import { mdiCollage } from '@mdi/js';
   import { t } from 'svelte-i18n';

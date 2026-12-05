@@ -19,7 +19,7 @@ const { api, invalidate } = vi.hoisted(() => ({
   invalidate: vi.fn(),
 }));
 vi.mock('@immich/sdk', async (original) => ({ ...(await original<object>()), collageApi: api }));
-vi.mock('$lib/managers/auth-manager.svelte', () => ({ authManager: { user: { id: 'owner', isAdmin: false } } }));
+vi.mock('#lib/managers/auth-manager.svelte.ts', () => ({ authManager: { user: { id: 'owner', isAdmin: false } } }));
 vi.mock('$app/navigation', () => ({ goto: vi.fn(), invalidateAll: invalidate }));
 
 beforeEach(async () => {

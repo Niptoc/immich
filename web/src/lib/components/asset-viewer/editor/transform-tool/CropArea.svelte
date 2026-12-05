@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { ResizeBoundary, transformManager } from '$lib/managers/edit/transform-manager.svelte';
-  import { getAssetMediaUrl } from '$lib/utils';
-  import { getAltText } from '$lib/utils/thumbnail-util';
-  import { toTimelineAsset } from '$lib/utils/timeline-util';
+  import { ResizeBoundary, transformManager } from '#lib/managers/edit/transform-manager.svelte.ts';
+  import { getAssetMediaUrl } from '#lib/utils.ts';
+  import { getAltText } from '#lib/utils/thumbnail-util.ts';
+  import { toTimelineAsset } from '#lib/utils/timeline-util.ts';
   import { AssetMediaSize, straightenGeometry, type AssetResponseDto } from '@immich/sdk';
   import { Icon } from '@immich/ui';
-  import { photoBase, drawPhotoAdjustments } from '$lib/utils/photo-canvas';
+  import { photoBase, drawPhotoAdjustments } from '#lib/utils/photo-canvas.ts';
   import { isNeutralPhotoAdjustments } from '@immich/sdk';
   import { onMount } from 'svelte';
   import { t } from 'svelte-i18n';
@@ -45,12 +45,12 @@
   });
 
   let adjustedCanvas = $state<HTMLCanvasElement>();
-  let hasAdjustments = $derived(!isNeutralPhotoAdjustments(transformManager.adjustments));
+  let hasAdjustments = $derived(!isNeutralPhotoAdjustments(transformManager.previewAdjustments));
   let mirrorTransform = $derived(
     `scale(${transformManager.mirrorHorizontal ? -1 : 1}, ${transformManager.mirrorVertical ? -1 : 1})`,
   );
   $effect(() => {
-    const settings = $state.snapshot(transformManager.adjustments);
+    const settings = $state.snapshot(transformManager.previewAdjustments);
     const image = transformManager.imgElement;
     const ready = transformManager.isReady;
     const angle = transformManager.straightenAngle;

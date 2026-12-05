@@ -7,7 +7,7 @@
     min?: number;
     max?: number;
     oninput: (value: number) => void;
-    oncommit: () => void;
+    oncommit?: () => void;
     onreset?: () => void;
   }
   let { id, label, value, min = -100, max = 100, oninput, oncommit, onreset }: Props = $props();
@@ -29,7 +29,7 @@
       onchange={oncommit}
       onblur={(event) => {
         event.currentTarget.value = String(value);
-        oncommit();
+        oncommit?.();
       }}
     />
   </div>

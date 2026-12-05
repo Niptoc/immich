@@ -1,6 +1,6 @@
-import { AssetEditAction, defaultPhotoAdjustments } from '@immich/sdk';
+import { AssetEditAction, defaultPhotoAdjustments, defaults } from '@immich/sdk';
 import { tick } from 'svelte';
-import { assetFactory } from '@test-data/factories/asset-factory';
+import { factory } from '#test/unit/factories.ts';
 import { ResizeBoundary, TransformManager } from './transform-manager.svelte';
 
 describe('photo editor session', () => {
@@ -71,7 +71,7 @@ describe('photo editor session', () => {
 
   it('restores saved geometry when reopening and returns to the saved state after undo', async () => {
     const manager = setup();
-    const asset = assetFactory.build({ exifInfo: { exifImageWidth: 1000, exifImageHeight: 600, orientation: '1' } });
+    const asset = factory.asset({ width: 1000, height: 600 });
     await manager.onActivate(asset, [
       { action: AssetEditAction.Crop, parameters: { x: 100, y: 80, width: 500, height: 300 } },
       { action: AssetEditAction.Rotate, parameters: { angle: 90 } },
@@ -167,7 +167,7 @@ describe('photo editor session', () => {
       filter: 'cool' as const,
       intensity: 0,
     };
-    const asset = assetFactory.build({ exifInfo: { exifImageWidth: 1000, exifImageHeight: 600, orientation: '1' } });
+    const asset = factory.asset({ width: 1000, height: 600 });
     await manager.onActivate(asset, [{ action: AssetEditAction.Adjust, parameters: adjustments }]);
     manager.imgElement!.width = 1000;
     manager.imgElement!.height = 600;
@@ -234,6 +234,42 @@ describe('photo editor session', () => {
       expect(manager.isAutoEnhancing).toBe(false);
     } finally {
       vi.unstubAllGlobals();
+    }
+  });
+
+  it('previews the AI light values and applies them as one reversible edit', async () => {
+    const manager = setup();
+    const image = new Image();
+    const canvas = document.createElement('canvas');
+    canvas.width = 16;
+    canvas.height = 10;
+    image.src = canvas.toDataURL();
+    await image.decode();
+    manager.imgElement = image;
+    manager.setAdjustment('saturation', 18);
+    manager.commitGesture();
+    const light = { brightness: 12, contrast: 4, shadows: 8, highlights: -3, whitePoint: 0, blackPoint: 0 };
+    const fetchPreview = vi.fn(async () => Response.json({ status: 'ready', light }));
+    const originalFetch = defaults.fetch;
+    defaults.fetch = fetchPreview;
+    try {
+      await manager.requestRetouch('asset-id');
+      expect(fetchPreview).toHaveBeenCalledOnce();
+      expect(manager.adjustments.brightness).toBe(0);
+      expect(manager.previewAdjustments.brightness).toBe(12);
+      manager.setRetouchIntensity(50);
+      expect(manager.previewAdjustments.brightness).toBe(6);
+      manager.retouchBefore = true;
+      expect(manager.previewAdjustments.brightness).toBe(0);
+      manager.applyRetouch();
+      expect(manager.adjustments.brightness).toBe(6);
+      expect(manager.adjustments.saturation).toBe(18);
+      expect(manager.retouchSuggestion).toBeUndefined();
+      await manager.undo();
+      expect(manager.adjustments.brightness).toBe(0);
+      expect(manager.adjustments.saturation).toBe(18);
+    } finally {
+      defaults.fetch = originalFetch;
     }
   });
 });

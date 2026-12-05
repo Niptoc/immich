@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { transformManager } from '$lib/managers/edit/transform-manager.svelte';
+  import { transformManager } from '#lib/managers/edit/transform-manager.svelte.ts';
   import { PHOTO_FILTERS } from '@immich/sdk';
   import { t } from 'svelte-i18n';
   import AdjustmentSlider from './AdjustmentSlider.svelte';

@@ -2,10 +2,13 @@ import {
   defaultPhotoAdjustments,
   hasPhotoAdjustments,
   suggestPhotoLight,
+  suggestPhotoRetouch,
+  PHOTO_RETOUCH_PREVIEW_EDGE,
   PHOTO_LIGHT_KEYS,
   PHOTO_COLOR_KEYS,
   type PhotoAdjustments,
   type PhotoAdjustmentKey,
+  type PhotoLightAdjustments,
   type PhotoFilter,
   AssetEditAction,
   AssetMediaSize,
@@ -17,12 +20,12 @@ import {
 } from '@immich/sdk';
 import { clamp } from 'lodash-es';
 import { tick } from 'svelte';
-import { type EditActions, type EditToolManager } from '$lib/managers/edit/edit-manager.svelte';
-import { getAssetMediaUrl } from '$lib/utils';
-import { getDimensions } from '$lib/utils/asset-utils';
-import { normalizeTransformEdits } from '$lib/utils/editor';
-import { handleError } from '$lib/utils/handle-error';
-import { photoBase, photoContext, photoVisibleRegion } from '$lib/utils/photo-canvas';
+import { type EditActions, type EditToolManager } from '#lib/managers/edit/edit-manager.svelte.ts';
+import { getAssetMediaUrl } from '#lib/utils.ts';
+import { getDimensions } from '#lib/utils/asset-utils.ts';
+import { normalizeTransformEdits } from '#lib/utils/editor.ts';
+import { handleError } from '#lib/utils/handle-error.ts';
+import { photoBase, photoContext, photoVisibleRegion } from '#lib/utils/photo-canvas.ts';
 
 type Region = {
   x: number;
@@ -69,6 +72,88 @@ export class TransformManager implements EditToolManager {
   isAutoEnhancing = $state(false);
   previewError = $state(false);
   private autoRequest = 0;
+  private retouchRequest?: AbortController;
+  private retouchDraft = $state<{ fingerprint: string; light: PhotoLightAdjustments }>();
+  retouchStatus = $state<'idle' | 'loading' | 'unavailable' | 'uncertain'>('idle');
+  retouchIntensity = $state(100);
+  retouchBefore = $state(false);
+
+  retouchSuggestion = $derived.by(() => {
+    const draft = this.retouchDraft;
+    return draft && draft.fingerprint === this.retouchFingerprint() ? draft.light : undefined;
+  });
+  previewAdjustments = $derived.by(() => {
+    const light = this.retouchSuggestion;
+    if (!light || this.retouchBefore) return this.adjustments;
+    const settings = { ...this.adjustments };
+    for (const key of PHOTO_LIGHT_KEYS) {
+      settings[key] = Math.round(settings[key] + (light[key] - settings[key]) * (this.retouchIntensity / 100));
+    }
+    return settings;
+  });
+
+  private retouchFingerprint() {
+    return JSON.stringify([this.imgElement?.src, this.snapshot()]);
+  }
+
+  dismissRetouch() {
+    this.retouchRequest?.abort();
+    this.retouchRequest = undefined;
+    this.retouchDraft = undefined;
+    this.retouchStatus = 'idle';
+    this.retouchBefore = false;
+  }
+
+  async requestRetouch(assetId: string) {
+    if (this.isSaving || this.isAutoEnhancing || !this.isReady || !this.imgElement || this.retouchRequest) return;
+    this.dismissRetouch();
+    const request = new AbortController();
+    this.retouchRequest = request;
+    this.retouchStatus = 'loading';
+    const fingerprint = this.retouchFingerprint();
+    try {
+      const base = photoBase(this.imgElement, this.originalImageSize, this.straightenAngle);
+      const crop = photoVisibleRegion(
+        base,
+        this.getNormalizedCrop(),
+        this.normalizedRotation,
+        this.mirrorHorizontal,
+        this.mirrorVertical,
+        PHOTO_RETOUCH_PREVIEW_EDGE,
+      );
+      const preview = crop.toDataURL('image/png').slice('data:image/png;base64,'.length);
+      const signal = AbortSignal.any([request.signal, AbortSignal.timeout(25_000)]);
+      const result = await suggestPhotoRetouch(assetId, preview, signal);
+      if (request.signal.aborted || this.isSaving || fingerprint !== this.retouchFingerprint()) return;
+      if (result.status !== 'ready') {
+        this.retouchStatus = result.status;
+        return;
+      }
+      this.retouchIntensity = 100;
+      this.retouchDraft = { fingerprint, light: result.light };
+    } catch {
+      if (!request.signal.aborted && fingerprint === this.retouchFingerprint()) this.retouchStatus = 'unavailable';
+    } finally {
+      if (this.retouchRequest === request) {
+        this.retouchRequest = undefined;
+        if (this.retouchStatus === 'loading') this.retouchStatus = 'idle';
+      }
+    }
+  }
+
+  setRetouchIntensity(value: number) {
+    if (Number.isFinite(value)) this.retouchIntensity = Math.round(clamp(value, 0, 100));
+  }
+
+  applyRetouch() {
+    if (!this.retouchSuggestion || this.isSaving) return;
+    this.retouchBefore = false;
+    const settings = { ...this.previewAdjustments };
+    this.dismissRetouch();
+    this.commitGesture();
+    this.adjustments = settings;
+    this.commitGesture();
+  }
 
   setAdjustment(key: PhotoAdjustmentKey, value: number) {
     if (this.isSaving || !Number.isFinite(value)) return;
@@ -108,6 +193,7 @@ export class TransformManager implements EditToolManager {
 
   async autoEnhance(analyse?: () => Promise<Uint8ClampedArray>) {
     if (this.isSaving || !this.isReady || this.isAutoEnhancing || !this.imgElement) return false;
+    this.dismissRetouch();
     const request = ++this.autoRequest;
     const fingerprint = JSON.stringify(this.snapshot()) + this.imgElement.src;
     this.commitGesture();
@@ -209,11 +295,13 @@ export class TransformManager implements EditToolManager {
 
   async undo() {
     if (this.isSaving) return;
+    this.dismissRetouch();
     this.commitGesture();
     await this.restore(this.history.undo());
   }
   async redo() {
     if (this.isSaving) return;
+    this.dismissRetouch();
     await this.restore(this.history.redo());
   }
 
@@ -390,6 +478,7 @@ export class TransformManager implements EditToolManager {
 
   async resetAllChanges() {
     if (this.isSaving) return;
+    this.dismissRetouch();
     this.autoRequest++;
     this.isAutoEnhancing = false;
     this.commitGesture();
@@ -405,6 +494,7 @@ export class TransformManager implements EditToolManager {
   }
 
   async onActivate(asset: AssetResponseDto, edits: EditActions): Promise<void> {
+    this.dismissRetouch();
     this.autoRequest++;
     this.isAutoEnhancing = false;
     this.initializing = true;
@@ -461,6 +551,7 @@ export class TransformManager implements EditToolManager {
   }
 
   reset() {
+    this.dismissRetouch();
     this.autoRequest++;
     this.isAutoEnhancing = false;
     this.previewError = false;

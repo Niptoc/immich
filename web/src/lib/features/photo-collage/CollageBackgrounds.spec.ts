@@ -22,7 +22,7 @@ const { api, user } = vi.hoisted(() => ({
   user: { id: 'owner', isAdmin: false },
 }));
 vi.mock('@immich/sdk', async (original) => ({ ...(await original<object>()), collageApi: api }));
-vi.mock('$lib/managers/auth-manager.svelte', () => ({ authManager: { user } }));
+vi.mock('#lib/managers/auth-manager.svelte.ts', () => ({ authManager: { user } }));
 vi.mock('$app/navigation', () => ({ goto: vi.fn(), invalidateAll: vi.fn() }));
 let items: CollageBackgroundItem[];
 const privateItem = (id: string, inUse = false): CollageBackgroundItem => ({

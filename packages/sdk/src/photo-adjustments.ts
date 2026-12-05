@@ -8,6 +8,11 @@ export const PHOTO_LIGHT_KEYS = [
   "blackPoint",
 ] as const;
 export const PHOTO_COLOR_KEYS = ["saturation", "temperature", "tint"] as const;
+export const PHOTO_RETOUCH_PREVIEW_EDGE = 256;
+export type PhotoLightAdjustments = Record<(typeof PHOTO_LIGHT_KEYS)[number], number>;
+export type PhotoRetouchResult =
+  | { status: "ready"; light: PhotoLightAdjustments }
+  | { status: "unavailable" | "uncertain" };
 export const PHOTO_ADJUSTMENT_KEYS = [
   ...PHOTO_LIGHT_KEYS,
   ...PHOTO_COLOR_KEYS,
@@ -140,7 +145,7 @@ export function applyPhotoAdjustments(
 /** Analyse unadjusted, cropped RGBA pixels. Return absolute light settings, never incremental deltas. */
 export function suggestPhotoLight(
   pixels: Uint8Array | Uint8ClampedArray,
-): Pick<PhotoAdjustments, (typeof PHOTO_LIGHT_KEYS)[number]> {
+): PhotoLightAdjustments {
   const histogram = new Uint32Array(256);
   let count = 0,
     sum = 0;

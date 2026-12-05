@@ -1,12 +1,9 @@
 # Collage et édition photo
 
-Cette branche publique reprend la base officielle **Immich v3.3.6**
-(`587f549f46f1cd1822a06e16dcccecef04ea4565`). Elle regroupe le collage,
+Cette branche publique reprend la base officielle **Immich v3.4.1**
+(`22b95194c80a2f2e6201093916b6c8c3d6d271dd`). Elle regroupe le collage,
 les transformations et les retouches de lumière et de couleur. Le dépôt d’origine
 est [immich-app/immich](https://github.com/immich-app/immich).
-La branche `main` reste la référence amont copiée lors de la création du fork ;
-`photo-collage-editor` est la branche de ce développement.
-
 ## Collage
 
 - Création d’un collage depuis une sélection de 1 à 10 photos.
@@ -97,23 +94,21 @@ serveur et dans l’éditeur web.
 
 ## Construire les images
 
-Depuis un clone complet de cette branche :
+Depuis le dossier des sources intégrées à la v3.4.1 :
 
 ```sh
-git clone --branch photo-collage-editor https://github.com/Niptoc/immich.git
-cd immich
-docker build -f server/Dockerfile -t immich-photo:3.3.6 .
+docker build -f server/Dockerfile -t immich-photo:3.4.1 .
 ```
 
 Cette image regroupe le serveur et l’interface web modifiés. Pour le workflow
 d’orientation automatique, construire aussi le service machine learning de cette branche :
 
 ```sh
-docker build -f machine-learning/Dockerfile -t immich-photo-ml:3.3.6 machine-learning
+docker build -f machine-learning/Dockerfile -t immich-photo-ml:3.4.1 machine-learning
 ```
 
-Dans le fichier Compose correspondant à Immich **v3.3.6**, utiliser
-`immich-photo:3.3.6` pour `immich-server` et `immich-photo-ml:3.3.6` pour
+Dans le fichier Compose correspondant à Immich **v3.4.1**, utiliser
+`immich-photo:3.4.1` pour `immich-server` et `immich-photo-ml:3.4.1` pour
 `immich-machine-learning`. Conserver les volumes et la configuration de l’instance.
 Les migrations du collage s’appliquent au démarrage ; sauvegarder ensemble la
 base PostgreSQL et le volume média avant une première installation de ces fonctions.

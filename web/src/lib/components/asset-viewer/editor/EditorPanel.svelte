@@ -1,9 +1,10 @@
 <script lang="ts">
+  import { shortcuts } from '#lib/actions/shortcut.ts';
+  import { EditToolType, editManager } from '#lib/managers/edit/edit-manager.svelte.ts';
+  import { websocketEvents } from '#lib/stores/websocket.ts';
   import AdjustmentsTool from './AdjustmentsTool.svelte';
   import FiltersTool from './FiltersTool.svelte';
-  import { editManager, EditToolType } from '$lib/managers/edit/edit-manager.svelte';
-  import { transformManager } from '$lib/managers/edit/transform-manager.svelte';
-  import { websocketEvents } from '$lib/stores/websocket';
+  import { transformManager } from '#lib/managers/edit/transform-manager.svelte.ts';
   import { getAssetEdits, type AssetResponseDto } from '@immich/sdk';
   import { Button, HStack, IconButton } from '@immich/ui';
   import { mdiClose } from '@mdi/js';
@@ -56,7 +57,8 @@
   let saveMode = $state<'original' | 'copy'>('original');
 
   async function applyEdits(mode: 'original' | 'copy' = 'original') {
-    if (editManager.isApplyingEdits) return;
+    if (editManager.isApplyingEdits || transformManager.retouchStatus === 'loading' || transformManager.retouchSuggestion)
+      return;
     saveMode = mode;
     const success = await editManager.applyEdits(mode);
 
@@ -118,6 +120,8 @@
         disabled={editManager.isApplyingEdits ||
           !transformManager.isReady ||
           transformManager.isAutoEnhancing ||
+          transformManager.retouchStatus === 'loading' ||
+          !!transformManager.retouchSuggestion ||
           transformManager.previewError}
         loading={editManager.isApplyingEdits && saveMode === 'original'}>{$t('save')}</Button
       >
@@ -129,6 +133,8 @@
         disabled={editManager.isApplyingEdits ||
           !transformManager.isReady ||
           transformManager.isAutoEnhancing ||
+          transformManager.retouchStatus === 'loading' ||
+          !!transformManager.retouchSuggestion ||
           transformManager.previewError}
         loading={editManager.isApplyingEdits && saveMode === 'copy'}>{$t('editor_save_copy')}</Button
       >
@@ -194,7 +200,7 @@
     {#if transformManager.previewError}<p role="alert" class="px-4 pt-3 text-sm">{$t('editor_preview_error')}</p>{/if}
     <div role="tabpanel" id="editor-tool-panel" aria-labelledby={`editor-tab-${activeTab}`}>
       {#if activeTab === 'adjustments'}
-        <AdjustmentsTool />
+        <AdjustmentsTool assetId={asset.id} />
       {:else if activeTab === 'filters'}
         <FiltersTool />
       {:else if editManager.selectedTool}

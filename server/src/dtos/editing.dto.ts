@@ -65,6 +65,10 @@ export const PhotoAdjustmentsSchema = z
   .strict()
   .meta({ id: 'PhotoAdjustments' });
 
+export class PhotoRetouchPreviewDto extends createZodDto(
+  z.strictObject({ preview: z.base64().min(1).max(380_000).describe('Base64 PNG of the visible crop') }),
+) {}
+
 const MirrorParametersSchema = z
   .object({
     axis: MirrorAxisSchema,

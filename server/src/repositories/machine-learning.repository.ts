@@ -217,9 +217,10 @@ export class MachineLearningRepository {
     };
   }
 
-  async encodeImage(imagePath: string, { modelName }: MachineLearningConfig['clip']) {
+  async encodeImage(image: string | Buffer, { modelName }: MachineLearningConfig['clip'], timeout?: number) {
     const request = { [ModelTask.SEARCH]: { [ModelType.VISUAL]: { modelName } } };
-    const response = await this.predict<ClipVisualResponse>({ imagePath }, request);
+    const payload = typeof image === 'string' ? { imagePath: image } : { imageBuffer: image };
+    const response = await this.predict<ClipVisualResponse>(payload, request, timeout);
     return response[ModelTask.SEARCH];
   }
 
@@ -229,9 +230,9 @@ export class MachineLearningRepository {
     return OrientationPredictionSchema.parse(response.orientation);
   }
 
-  async encodeText(text: string, { language, modelName }: TextEncodingOptions) {
+  async encodeText(text: string, { language, modelName }: TextEncodingOptions, timeout?: number) {
     const request = { [ModelTask.SEARCH]: { [ModelType.TEXTUAL]: { modelName, options: { language } } } };
-    const response = await this.predict<ClipTextualResponse>({ text }, request);
+    const response = await this.predict<ClipTextualResponse>({ text }, request, timeout);
     return response[ModelTask.SEARCH];
   }
 
