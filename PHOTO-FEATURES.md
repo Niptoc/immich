@@ -60,6 +60,12 @@ analyse la zone recadrée sans les retouches de couleur. Elle remplace les valeu
 lumière par une proposition modérée, que l’on peut ensuite ajuster. Elle conserve
 la couleur, le filtre et la géométrie ; plusieurs clics ne cumulent pas les effets.
 
+La **Retouche IA** reconnaît la scène (nuit, contre-jour, extérieur de jour, intérieur)
+avec le modèle de recherche visuelle configuré, en comparant les scènes entre elles,
+et propose des valeurs absolues de lumière et de couleur (balance des blancs partielle,
+selon la scène). L’amélioration automatique reste proposée comme **Correction standard**
+lorsque la scène est incertaine ou le modèle indisponible.
+
 L’action persistée `adjust` contient `version: 1`, les neuf valeurs, `filter` et
 `intensity`. Les filtres sont identifiés par `original`, `monochrome`, `warm`,
 `cool` ou `soft`. Le serveur valide les valeurs finies, les bornes et la version.

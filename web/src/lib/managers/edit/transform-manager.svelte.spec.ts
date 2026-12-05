@@ -1,6 +1,6 @@
+import { factory } from '#test/unit/factories.ts';
 import { AssetEditAction, defaultPhotoAdjustments, defaults } from '@immich/sdk';
 import { tick } from 'svelte';
-import { factory } from '#test/unit/factories.ts';
 import { ResizeBoundary, TransformManager } from './transform-manager.svelte';
 
 describe('photo editor session', () => {
@@ -194,7 +194,8 @@ describe('photo editor session', () => {
       manager.setAdjustment('saturation', 15);
       manager.setFilter('warm');
       const crop = { ...manager.region };
-      const analyse = async () => new Uint8ClampedArray(Array.from({ length: 128 }, (_, i) => [i, i, i, 255]).flat());
+      const analyse = () =>
+        Promise.resolve(new Uint8ClampedArray(Array.from({ length: 128 }, (_, i) => [i, i, i, 255]).flat()));
       expect(await manager.autoEnhance(analyse)).toBe(true);
       const auto = { ...manager.adjustments };
       expect(auto.brightness).toBeGreaterThan(0);
@@ -248,22 +249,37 @@ describe('photo editor session', () => {
     manager.imgElement = image;
     manager.setAdjustment('saturation', 18);
     manager.commitGesture();
-    const light = { brightness: 12, contrast: 4, shadows: 8, highlights: -3, whitePoint: 0, blackPoint: 0 };
-    const fetchPreview = vi.fn(async () => Response.json({ status: 'ready', light }));
+    const settings = {
+      brightness: 12,
+      contrast: 4,
+      shadows: 8,
+      highlights: -3,
+      whitePoint: 0,
+      blackPoint: 0,
+      temperature: -10,
+      tint: 0,
+      saturation: 6,
+    };
+    const fetchPreview = vi.fn(() => Promise.resolve(Response.json({ status: 'ready', scene: 'indoor', settings })));
     const originalFetch = defaults.fetch;
     defaults.fetch = fetchPreview;
     try {
       await manager.requestRetouch('asset-id');
       expect(fetchPreview).toHaveBeenCalledOnce();
       expect(manager.adjustments.brightness).toBe(0);
+      expect(manager.retouchScene).toBe('indoor');
       expect(manager.previewAdjustments.brightness).toBe(12);
+      expect(manager.previewAdjustments.temperature).toBe(-10);
       manager.setRetouchIntensity(50);
       expect(manager.previewAdjustments.brightness).toBe(6);
+      expect(manager.previewAdjustments.temperature).toBe(-5);
+      // Colour values are absolute targets: 18 → 6 at half strength gives 12.
+      expect(manager.previewAdjustments.saturation).toBe(12);
       manager.retouchBefore = true;
       expect(manager.previewAdjustments.brightness).toBe(0);
       manager.applyRetouch();
       expect(manager.adjustments.brightness).toBe(6);
-      expect(manager.adjustments.saturation).toBe(18);
+      expect(manager.adjustments.saturation).toBe(12);
       expect(manager.retouchSuggestion).toBeUndefined();
       await manager.undo();
       expect(manager.adjustments.brightness).toBe(0);
