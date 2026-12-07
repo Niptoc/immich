@@ -1482,7 +1482,7 @@ export type AdjustParameters = {
     temperature: number;
     tint: number;
     /** Adjustment format version (1) */
-    version: Version;
+    version: number;
     whitePoint: number;
 };
 export type AssetEditActionItemResponseDto = {

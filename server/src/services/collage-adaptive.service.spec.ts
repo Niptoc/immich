@@ -138,15 +138,14 @@ describe('adaptive collage and photo borders', () => {
         border: { color: '#ff0000', width: 20 },
       },
     ];
+    const white = await sharp({ create: { width: 600, height: 600, channels: 3, background: '#ffffff' } })
+      .png()
+      .toBuffer();
     const source = {
       ...sources(1)[0],
       width: 600,
       height: 600,
-      url: `data:image/png;base64,${(
-        await sharp({ create: { width: 600, height: 600, channels: 3, background: '#ffffff' } })
-          .png()
-          .toBuffer()
-      ).toString('base64')}`,
+      url: `data:image/png;base64,${white.toString('base64')}`,
     };
     const doc = {
       themeId: randomUUID(),
@@ -155,10 +154,10 @@ describe('adaptive collage and photo borders', () => {
       photos: [newCollagePhoto(source, theme.frames[0], theme)],
     };
     const { data, info } = await collageScene(doc, [source]).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-    const pixel = (x: number, y: number) => [...data.subarray((y * info.width + x) * 3, (y * info.width + x) * 3 + 3)];
-    expect(pixel(115, 300)).toEqual([17, 34, 51]);
-    expect(pixel(125, 300)).toEqual([255, 0, 0]);
-    expect(pixel(145, 300)).toEqual([255, 255, 255]);
+    const pixel = (x: number) => [...data.subarray((300 * info.width + x) * 3, (300 * info.width + x) * 3 + 3)];
+    expect(pixel(115)).toEqual([17, 34, 51]);
+    expect(pixel(125)).toEqual([255, 0, 0]);
+    expect(pixel(145)).toEqual([255, 255, 255]);
     expect(collageSvg(doc, [source], undefined, {}, false, 'isolated-')).toContain('clip-isolated-photo');
     const tiled = collageSvg(
       { ...doc, theme: { ...theme, background: { ...theme.background, fit: 'repeat' } } },
@@ -178,7 +177,7 @@ describe('adaptive collage and photo borders', () => {
     for (const border of [
       { color: '#ffffff', width: -1 },
       { color: '#ffffff', width: 101 },
-      { color: '#ffffff', width: Number.NaN },
+      { color: '#ffffff', width: NaN },
       { color: 'url(file:///etc/passwd)', width: 2 },
     ]) {
       expect(CollageThemeSchema.safeParse({ ...theme, photoBorder: border }).success).toBe(false);

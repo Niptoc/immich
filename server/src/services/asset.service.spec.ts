@@ -861,8 +861,10 @@ describe(AssetService.name, () => {
       } as never;
       mocks.access.asset.checkOwnerAccess.mockResolvedValue(new Set(['asset-1']));
       mocks.assetEdit.getAll.mockResolvedValue([adjusted]);
-      expect((await sut.getAssetEdits(authStub.admin, 'asset-1')).edits).toEqual([]);
-      expect((await sut.getAssetEdits(authStub.admin, 'asset-1', true)).edits).toEqual([adjusted]);
+      const legacy = await sut.getAssetEdits(authStub.admin, 'asset-1');
+      const current = await sut.getAssetEdits(authStub.admin, 'asset-1', true);
+      expect(legacy.edits).toEqual([]);
+      expect(current.edits).toEqual([adjusted]);
     });
 
     it('returns only V1 actions to legacy readers, as sync does, and keeps fine straightening stored', async () => {
@@ -870,8 +872,10 @@ describe(AssetService.name, () => {
       const straighten = { id: 'fine', action: AssetEditAction.Straighten, parameters: { angle: 3.4 } } as never;
       mocks.access.asset.checkOwnerAccess.mockResolvedValue(new Set(['asset-1']));
       mocks.assetEdit.getAll.mockResolvedValue([straighten, rotate]);
-      expect((await sut.getAssetEdits(authStub.admin, 'asset-1')).edits).toEqual([rotate]);
-      expect((await sut.getAssetEdits(authStub.admin, 'asset-1', true)).edits).toEqual([straighten, rotate]);
+      const legacy = await sut.getAssetEdits(authStub.admin, 'asset-1');
+      const current = await sut.getAssetEdits(authStub.admin, 'asset-1', true);
+      expect(legacy.edits).toEqual([rotate]);
+      expect(current.edits).toEqual([straighten, rotate]);
       expect(mocks.assetEdit.replaceAll).not.toHaveBeenCalled();
     });
 

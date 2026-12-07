@@ -325,13 +325,11 @@
       photos: definition.frames.flatMap((f, i) => {
         const source = sources[i];
         if (!source) return [];
-        return [
-          {
-            ...(old.find((p) => p.assetId === source.id) ?? newCollagePhoto(source, f, definition)),
-            frameId: f.id,
-            assetId: source.id,
-          },
-        ];
+        return {
+          ...(old.find((p) => p.assetId === source.id) ?? newCollagePhoto(source, f, definition)),
+          frameId: f.id,
+          assetId: source.id,
+        };
       }),
     };
     selected = definition.frames[0]?.id ?? '';

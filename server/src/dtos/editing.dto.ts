@@ -56,7 +56,7 @@ const StraightenParametersSchema = z
 
 export const PhotoAdjustmentsSchema = z
   .object({
-    version: z.literal(1).meta({ format: 'int32' }).describe('Adjustment format version (1)'),
+    version: z.int().min(1).max(1).describe('Adjustment format version (1)'),
     brightness: z.number().min(-100).max(100).meta({ format: 'double' }),
     contrast: z.number().min(-100).max(100).meta({ format: 'double' }),
     highlights: z.number().min(-100).max(100).meta({ format: 'double' }),

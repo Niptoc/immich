@@ -42,7 +42,7 @@ describe('new collage background HTTP contract', () => {
     expect(response.text).toBe('');
     expect(service.renameBackground).toHaveBeenCalledWith(auth, id, 'Fleurs');
   });
-  it.each(['', '   ', 'x'.repeat(101)])('rejects invalid background names', async (name) => {
+  it.each(['', ' '.repeat(3), 'x'.repeat(101)])('rejects invalid background names', async (name) => {
     await request(ctx.getHttpServer()).put(`/collages/backgrounds/${id}`).send({ name }).expect(400);
     expect(service.renameBackground).not.toHaveBeenCalled();
   });
@@ -55,9 +55,9 @@ describe('new collage background HTTP contract', () => {
     expect(service.removeBackground).toHaveBeenCalledWith(auth, id);
   });
   it('denies publication to a non-administrator before calling the service', async () => {
-    ctx.authenticate.mockImplementation(async ({ metadata }) => {
+    ctx.authenticate.mockImplementation(({ metadata }) => {
       expect(metadata.adminRoute).toBe(true);
-      throw new ForbiddenException();
+      return Promise.reject(new ForbiddenException());
     });
     await request(ctx.getHttpServer()).post(`/collages/backgrounds/${id}/publication`).expect(403);
     expect(service.publishBackground).not.toHaveBeenCalled();
