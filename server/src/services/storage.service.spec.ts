@@ -34,6 +34,8 @@ describe(StorageService.name, () => {
       expect(mocks.systemMetadata.set).toHaveBeenCalledWith(SystemMetadataKey.SystemFlags, {
         mountChecks: {
           backups: true,
+          'collage-backgrounds': true,
+          'collage-themes': true,
           'encoded-video': true,
           library: true,
           profile: true,
@@ -77,6 +79,8 @@ describe(StorageService.name, () => {
       mocks.systemMetadata.get.mockResolvedValue({
         mountChecks: {
           backups: false,
+          'collage-backgrounds': true,
+          'collage-themes': true,
           'encoded-video': true,
           library: false,
           profile: true,
@@ -99,6 +103,8 @@ describe(StorageService.name, () => {
       expect(mocks.systemMetadata.set).toHaveBeenCalledWith(SystemMetadataKey.SystemFlags, {
         mountChecks: {
           backups: true,
+          'collage-backgrounds': true,
+          'collage-themes': true,
           'encoded-video': true,
           library: true,
           profile: true,

@@ -6,6 +6,7 @@
   import { assetMultiSelectManager } from '#lib/managers/asset-multi-select-manager.svelte.ts';
   import { Route } from '#lib/route.ts';
   import { getAssetBulkActions } from '#lib/services/asset.service.ts';
+  import CollageAction from '#lib/features/photo-collage/CollageAction.svelte';
   import { AssetVisibility } from '@immich/sdk';
   import { ActionButton, CommandPaletteDefaultProvider } from '@immich/ui';
   import { mdiArrowLeft } from '@mdi/js';
@@ -46,6 +47,7 @@
 
     <ActionButton action={Actions.CreateSharedLink} />
     <ActionButton action={Actions.AddToAlbum} />
+    <CollageAction assets={assetMultiSelectManager.assets} />
     <DownloadAction />
   </AssetSelectControlBar>
 {:else}

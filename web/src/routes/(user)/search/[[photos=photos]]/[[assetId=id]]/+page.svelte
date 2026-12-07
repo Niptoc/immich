@@ -27,6 +27,7 @@
   import { handleError } from '#lib/utils/handle-error.ts';
   import { isAlbumsRoute, isPeopleRoute } from '#lib/utils/navigation.ts';
   import { toTimelineAsset } from '#lib/utils/timeline-util.ts';
+  import CollageAction from '#lib/features/photo-collage/CollageAction.svelte';
   import {
     AssetVisibility,
     getPerson,
@@ -372,6 +373,7 @@
             onclick={handleSelectAll}
           />
           <ActionButton action={Actions.AddToAlbum} />
+          <CollageAction assets={assetMultiSelectManager.assets} />
           {#if assetMultiSelectManager.isAllUserOwned}
             <FavoriteAction
               removeFavorite={assetMultiSelectManager.isAllFavorite}

@@ -26,6 +26,7 @@
   import { isAssetViewerRoute } from '#lib/utils/navigation.ts';
   import { toTimelineAsset } from '#lib/utils/timeline-util.ts';
   import { joinPaths } from '#lib/utils/tree-utils.ts';
+  import CollageAction from '#lib/features/photo-collage/CollageAction.svelte';
   import { ActionButton, CommandPaletteDefaultProvider, IconButton, Text } from '@immich/ui';
   import { mdiDotsVertical, mdiFolder, mdiFolderHome, mdiFolderOutline, mdiSelectAll } from '@mdi/js';
   import { t } from 'svelte-i18n';
@@ -148,6 +149,7 @@
         onclick={handleSelectAllAssets}
       />
       <ActionButton action={Actions.AddToAlbum} />
+      <CollageAction assets={assetMultiSelectManager.assets} />
       <FavoriteAction
         removeFavorite={assetMultiSelectManager.isAllFavorite}
         onFavorite={function handleFavoriteUpdate(ids, isFavorite) {

@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "src/lib/components/asset-viewer/editor/**/*.svelte",
+    "src/lib/managers/edit/**/*.ts",
+    "src/lib/utils/photo-canvas.ts",
+    "src/lib/utils/photo-adjustments.spec.ts"
+  ]
+}

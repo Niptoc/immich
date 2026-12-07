@@ -21,6 +21,7 @@ class BoundingBox(TypedDict):
 
 
 class ModelTask(StrEnum):
+    ORIENTATION = "orientation"
     FACIAL_RECOGNITION = "facial-recognition"
     SEARCH = "clip"
     OCR = "ocr"
@@ -40,6 +41,7 @@ class ModelFormat(StrEnum):
 
 
 class ModelSource(StrEnum):
+    ORIENTATION = "orientation"
     INSIGHTFACE = "insightface"
     MCLIP = "mclip"
     OPENCLIP = "openclip"

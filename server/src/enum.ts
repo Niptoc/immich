@@ -132,6 +132,7 @@ export const AssetOrderWithRandomSchema = z
 
 export enum Permission {
   All = 'all',
+  CollagePublish = 'admin.collage.publish',
 
   ActivityCreate = 'activity.create',
   ActivityRead = 'activity.read',
@@ -370,6 +371,8 @@ export enum SharedLinkType {
 export const SharedLinkTypeSchema = z.enum(SharedLinkType).describe('Shared link type').meta({ id: 'SharedLinkType' });
 
 export enum StorageFolder {
+  CollageThemes = 'collage-themes',
+  CollageBackgrounds = 'collage-backgrounds',
   EncodedVideo = 'encoded-video',
   Library = 'library',
   Upload = 'upload',

@@ -28,6 +28,7 @@
   import { authManager } from '#lib/managers/auth-manager.svelte.ts';
   import { TimelineManager } from '#lib/managers/timeline-manager/timeline-manager.svelte.ts';
   import type { TimelineAsset } from '#lib/managers/timeline-manager/types.ts';
+  import CollageAction from '#lib/features/photo-collage/CollageAction.svelte';
   import {
     deleteAlbumMutation,
     getAlbumInfoQuery,
@@ -400,6 +401,7 @@
         <SelectAllAssets {timelineManager} assetInteraction={assetMultiSelectManager} />
 
         <ActionButton action={Actions.AddToAlbum} />
+        <CollageAction assets={assetMultiSelectManager.assets} />
         {#if assetMultiSelectManager.isAllUserOwned}
           <FavoriteAction
             removeFavorite={assetMultiSelectManager.isAllFavorite}

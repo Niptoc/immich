@@ -29,6 +29,7 @@
   import { openFileUploadDialog } from '#lib/utils/file-uploader.ts';
   import { getAltText } from '#lib/utils/thumbnail-util.ts';
   import { toTimelineAsset } from '#lib/utils/timeline-util.ts';
+  import CollageAction from '#lib/features/photo-collage/CollageAction.svelte';
   import { AssetVisibility } from '@immich/sdk';
   import { ActionButton, CommandPaletteDefaultProvider, ImageCarousel } from '@immich/ui';
   import { mdiDotsVertical } from '@mdi/js';
@@ -120,6 +121,7 @@
     <ActionButton action={Actions.CreateSharedLink} />
     <SelectAllAssets {timelineManager} assetInteraction={assetMultiSelectManager} />
     <ActionButton action={Actions.AddToAlbum} />
+    <CollageAction assets={assetMultiSelectManager.assets} />
 
     {#if assetMultiSelectManager.isAllUserOwned}
       <FavoriteAction

@@ -1468,19 +1468,26 @@ describe(MediaService.name, () => {
       mocks.person.getFaces.mockResolvedValue([]);
       mocks.ocr.getByAssetId.mockResolvedValue([]);
 
+      const edited = { data: Buffer.from('edited'), info: { ...rawInfo, width: 1512, height: 1152 } };
+      mocks.media.applyEdits.mockResolvedValue(edited as never);
+
       await sut.handleAssetEditThumbnailGeneration({ id: asset.id });
-      expect(mocks.media.generateThumbnail).toHaveBeenCalledWith(
-        { data: rawBuffer, info: rawInfo },
+
+      // Edits are applied once to the decoded image; each output only resizes the shared result.
+      expect(mocks.media.applyEdits).toHaveBeenCalledTimes(1);
+      expect(mocks.media.applyEdits).toHaveBeenCalledWith({ data: rawBuffer, info: rawInfo }, [
         expect.objectContaining({
-          edits: [
-            expect.objectContaining({
-              action: 'crop',
-              parameters: { height: 1152, width: 1512, x: 216, y: 1512 },
-            }),
-          ],
+          action: 'crop',
+          parameters: { height: 1152, width: 1512, x: 216, y: 1512 },
         }),
+      ]);
+      expect(mocks.media.generateThumbnail).toHaveBeenCalledTimes(3);
+      expect(mocks.media.generateThumbnail).toHaveBeenCalledWith(
+        edited,
+        expect.objectContaining({ edits: [] }),
         expect.any(String),
       );
+      expect(mocks.media.generateThumbhash).toHaveBeenCalledWith(edited, expect.objectContaining({ edits: [] }));
     });
 
     it('should clean up edited files if an asset has no edits', async () => {

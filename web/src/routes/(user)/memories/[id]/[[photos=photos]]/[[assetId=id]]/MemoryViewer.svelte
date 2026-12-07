@@ -25,6 +25,7 @@
   import { getAssetMediaUrl, handlePromiseError, memoryLaneTitle } from '#lib/utils.ts';
   import { fromISODateTimeUTC, toTimelineAsset } from '#lib/utils/timeline-util.ts';
   import { AssetMediaSize, AssetTypeEnum, MemoryType, getAssetInfo } from '@immich/sdk';
+  import CollageAction from '#lib/features/photo-collage/CollageAction.svelte';
   import { ActionButton, CommandPaletteDefaultProvider, Icon, IconButton, Text } from '@immich/ui';
   import {
     mdiCakeVariant,
@@ -293,6 +294,8 @@
       />
 
       <ActionButton action={Actions.AddToAlbum} />
+
+      <CollageAction assets={assetMultiSelectManager.assets} />
 
       <FavoriteAction removeFavorite={assetMultiSelectManager.isAllFavorite} />
 

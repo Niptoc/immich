@@ -20,6 +20,7 @@
   import { getStackBulkActions } from '#lib/services/stack.service.ts';
   import { mapSettings } from '#lib/stores/preferences.store.ts';
   import { type OnLink, type OnUnlink } from '#lib/utils/actions.ts';
+  import CollageAction from '#lib/features/photo-collage/CollageAction.svelte';
   import { AssetVisibility } from '@immich/sdk';
   import { ActionButton, CloseButton, CommandPaletteDefaultProvider, Icon } from '@immich/ui';
   import { mdiDotsVertical, mdiImageMultiple } from '@mdi/js';
@@ -123,6 +124,7 @@
       <ActionButton action={Actions.CreateSharedLink} />
       <SelectAllAssets {timelineManager} assetInteraction={assetMultiSelectManager} />
       <ActionButton action={Actions.AddToAlbum} />
+      <CollageAction assets={assetMultiSelectManager.assets} />
 
       {#if assetMultiSelectManager.isAllUserOwned}
         <FavoriteAction

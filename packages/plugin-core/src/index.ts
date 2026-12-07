@@ -53,6 +53,11 @@ const matchValueResult = (value: string | null, config: MatchValueConfig) => {
 };
 
 const methods = wrapper<Manifest>({
+  assetAutoOrient: ({ functions, data, config }) => {
+    functions.autoOrientAsset(data.asset.id, config);
+    // Refresh the workflow asset after a host-side edit, without changing its other fields.
+    return { changes: {} };
+  },
   assetAddTags: ({ config, data, functions }) => {
     functions.bulkTagAssets({ assetIds: [data.asset.id], tagIds: config.tags });
     return {};
@@ -251,6 +256,7 @@ const methods = wrapper<Manifest>({
 });
 
 const {
+  assetAutoOrient,
   assetAddTags,
   assetAddToAlbums,
   assetArchive,
@@ -272,6 +278,7 @@ const {
 } = methods;
 
 export {
+  assetAutoOrient,
   assetAddTags,
   assetAddToAlbums,
   assetArchive,

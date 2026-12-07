@@ -27,8 +27,26 @@ type HostFunctionErrorResult = {
   message: string;
 };
 type HostFunctionResult<T> =
-  | HostFunctionSuccessResult<T>
-  | HostFunctionErrorResult;
+  HostFunctionSuccessResult<T> | HostFunctionErrorResult;
+
+export type AutoOrientOptions = {
+  minConfidence?: number;
+  minMargin?: number;
+  dryRun?: boolean;
+};
+export type AutoOrientResult = {
+  status:
+    | 'rotated'
+    | 'already-upright'
+    | 'uncertain'
+    | 'already-edited'
+    | 'unsupported'
+    | 'simulated'
+    | 'changed';
+  angle?: number;
+  confidence?: number;
+  margin?: number;
+};
 
 type QueryParams<T extends (...args: any) => any> = Parameters<T>[0];
 type AlbumSearchDto = QueryParams<typeof getAllAlbums>;
@@ -50,6 +68,7 @@ export const availableFunctions = [
   'addAssetsToAlbums',
   'httpRequest',
   'bulkTagAssets',
+  'autoOrientAsset',
 ] as const;
 
 export const hostFunctions = (authToken: string) => {
@@ -78,6 +97,12 @@ export const hostFunctions = (authToken: string) => {
   };
 
   return {
+    autoOrientAsset: (assetId: string, options: AutoOrientOptions = {}) =>
+      call<[string, AutoOrientOptions], AutoOrientResult>(
+        'autoOrientAsset',
+        authToken,
+        [assetId, options],
+      ),
     // album
     searchAlbums: (dto: AlbumSearchDto) =>
       call<[AlbumSearchDto], AlbumResponseDto[]>('searchAlbums', authToken, [

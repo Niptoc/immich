@@ -44,7 +44,7 @@ import { checkFaceVisibility, checkOcrVisibility } from 'src/utils/editor.js';
 import { BaseConfig, ThumbnailConfig } from 'src/utils/media.js';
 import { mimeTypes } from 'src/utils/mime-types.js';
 import { batched, clamp } from 'src/utils/misc.js';
-import { getOutputDimensions } from 'src/utils/transform.js';
+import { getOutputDimensions, transformFaceBoundingBox, transformOcrBoundingBox } from 'src/utils/transform.js';
 
 interface UpsertFileOptions {
   assetId: string;
@@ -239,9 +239,14 @@ export class MediaService extends BaseService {
     return extracted;
   }
 
-  private async decodeImage(thumbSource: string | Buffer, exifInfo: ThumbnailAsset['exifInfo'], targetSize?: number) {
+  private async decodeImage(
+    thumbSource: string | Buffer,
+    exifInfo: ThumbnailAsset['exifInfo'],
+    targetSize?: number,
+    forceSrgb = false,
+  ) {
     const { image } = await this.getConfig({ withCache: true });
-    const colorspace = this.isSRGB(exifInfo) ? Colorspace.Srgb : image.colorspace;
+    const colorspace = forceSrgb || this.isSRGB(exifInfo) ? Colorspace.Srgb : image.colorspace;
     const decodeOptions: DecodeToBufferOptions = {
       colorspace,
       processInvalidImages: process.env.IMMICH_PROCESS_INVALID_IMAGES === 'true',
@@ -270,6 +275,7 @@ export class MediaService extends BaseService {
       // or it can double rotate the image
       extracted ? asset.exifInfo : { ...asset.exifInfo, orientation: null },
       isConvertFullsize ? undefined : image.preview.size,
+      useEdits && asset.edits.some((edit) => edit.action === 'adjust'),
     );
 
     let isTransparent = false;
@@ -316,8 +322,12 @@ export class MediaService extends BaseService {
     this.storageCore.ensureFolders(previewFile.path);
 
     // generate final images
-    const decoded = { data, info };
-    const baseOptions = { colorspace, processInvalidImages: false, edits: useEdits ? asset.edits : [] };
+    // Edits (straighten, adjustments...) run once at full resolution; every output only resizes.
+    const decoded =
+      useEdits && asset.edits.length > 0
+        ? await this.mediaRepository.applyEdits({ data, info }, asset.edits)
+        : { data, info };
+    const baseOptions = { colorspace, processInvalidImages: false, edits: [] };
     const thumbnailOptions = {
       ...image.thumbnail,
       ...baseOptions,
@@ -852,11 +862,25 @@ export class MediaService extends BaseService {
     const assetFaces = await this.personRepository.getFaces(asset.id, { viewingUserId: asset.ownerId });
     const ocrData = await this.ocrRepository.getByAssetId(asset.id, {});
 
-    const faceStatuses = checkFaceVisibility(assetFaces, originalDimensions, cropBox);
+    const straighten = asset.edits.filter((edit) => edit.action === AssetEditAction.Straighten);
+    const visibilityBox =
+      cropBox ??
+      (straighten.length > 0
+        ? { x1: 0, y1: 0, x2: originalDimensions.width, y2: originalDimensions.height }
+        : undefined);
+    const facesForVisibility =
+      straighten.length > 0
+        ? assetFaces.map((face) => ({ ...face, ...transformFaceBoundingBox(face, straighten, originalDimensions) }))
+        : assetFaces;
+    const ocrForVisibility =
+      straighten.length > 0
+        ? ocrData.map((ocr) => ({ ...ocr, ...transformOcrBoundingBox(ocr, straighten, originalDimensions) }))
+        : ocrData;
+    const faceStatuses = checkFaceVisibility(facesForVisibility, originalDimensions, visibilityBox);
     await this.personRepository.updateVisibility(faceStatuses.visible, faceStatuses.hidden);
 
-    const ocrStatuses = checkOcrVisibility(ocrData, originalDimensions, cropBox);
-    const searchText = (cropBox ? ocrStatuses.visible : ocrData)
+    const ocrStatuses = checkOcrVisibility(ocrForVisibility, originalDimensions, visibilityBox);
+    const searchText = (visibilityBox ? ocrStatuses.visible : ocrData)
       .flatMap(({ text }) => tokenizeForSearch(text))
       .join(' ');
     await this.ocrRepository.updateOcrVisibilities(asset.id, ocrStatuses.visible, ocrStatuses.hidden, searchText);

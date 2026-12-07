@@ -4,6 +4,11 @@ import type { RepositoryInterface } from 'src/types.js';
 
 export const newMediaRepositoryMock = (): Mocked<RepositoryInterface<MediaRepository>> => {
   return {
+    applyEdits: vitest.fn().mockImplementation((image) => Promise.resolve(image)),
+    renderEdited: vitest.fn(),
+    renderEditedCopy: vitest.fn(),
+    identifyEditedCopy: vitest.fn(),
+    copyPhotoMetadata: vitest.fn(),
     generateThumbnail: vitest.fn().mockImplementation(() => Promise.resolve()),
     writeExif: vitest.fn().mockImplementation(() => Promise.resolve()),
     copyTagGroup: vitest.fn().mockImplementation(() => Promise.resolve()),

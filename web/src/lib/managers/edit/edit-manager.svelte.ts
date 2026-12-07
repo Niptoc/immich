@@ -3,7 +3,13 @@ import { transformManager } from '#lib/managers/edit/transform-manager.svelte.ts
 import { eventManager } from '#lib/managers/event-manager.svelte.ts';
 import { waitForWebsocketEvent } from '#lib/stores/websocket.ts';
 import { getFormatter } from '#lib/utils/i18n.ts';
-import { editAsset, removeAssetEdits, type AssetEditsCreateDto, type AssetResponseDto } from '@immich/sdk';
+import {
+  editAsset,
+  removeAssetEdits,
+  savePhotoEditorCopy,
+  type AssetEditsCreateDto,
+  type AssetResponseDto,
+} from '@immich/sdk';
 import { ConfirmModal, modalManager, toastManager } from '@immich/ui';
 import { mdiCropRotate } from '@mdi/js';
 import type { Component } from 'svelte';
@@ -36,8 +42,12 @@ export class EditManager {
     {
       type: EditToolType.Transform,
       icon: mdiCropRotate,
-      component: TransformTool,
-      manager: transformManager,
+      get component() {
+        return TransformTool;
+      },
+      get manager() {
+        return transformManager;
+      },
     },
   ];
 
@@ -114,31 +124,45 @@ export class EditManager {
     }
   }
 
-  async applyEdits(): Promise<boolean> {
+  async applyEdits(mode: 'original' | 'copy' = 'original'): Promise<boolean> {
+    if (
+      this.isApplyingEdits ||
+      !this.currentAsset ||
+      !transformManager.isReady ||
+      transformManager.isAutoEnhancing ||
+      transformManager.previewError
+    )
+      return false;
     this.isApplyingEdits = true;
+    transformManager.isSaving = true;
 
     const edits = this.tools.flatMap((tool) => tool.manager.edits);
-    if (!this.currentAsset) {
-      return false;
-    }
-
     const assetId = this.currentAsset.id;
     const t = await getFormatter();
 
     try {
+      if (mode === 'copy') {
+        await savePhotoEditorCopy(assetId, edits);
+        toastManager.primary(t('editor_copy_saved'));
+        this.hasAppliedEdits = true;
+        return true;
+      }
       // Setup the websocket listener before sending the edit request
       const editCompleted = waitForWebsocketEvent('AssetEditReadyV2', (event) => event.asset.id === assetId, 10_000);
 
-      await (edits.length === 0
-        ? removeAssetEdits({ id: assetId })
-        : editAsset({
-            id: assetId,
-            assetEditsCreateDto: {
-              edits,
-            },
-          }));
+      const request =
+        edits.length === 0
+          ? removeAssetEdits({ id: assetId, supportsAdjustments: 'true' })
+          : editAsset({
+              id: assetId,
+              assetEditsCreateDto: {
+                edits,
+                supportsStraighten: true,
+                supportsAdjustments: true,
+              },
+            });
 
-      await editCompleted;
+      await Promise.all([request, editCompleted]);
 
       eventManager.emit('AssetEditsApplied', assetId);
 
@@ -151,6 +175,7 @@ export class EditManager {
       return false;
     } finally {
       this.isApplyingEdits = false;
+      transformManager.isSaving = false;
     }
   }
 }
