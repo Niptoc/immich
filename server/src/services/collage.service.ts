@@ -235,8 +235,9 @@ export class CollageService {
   async backgrounds(auth: AuthDto): Promise<CollageBackgroundItem[]> {
     this.authenticated(auth);
     await this.initializeBackgrounds();
+    const resources = await this.repository.resources(auth.user.id);
     return Promise.all(
-      (await this.repository.resources(auth.user.id)).map(async (resource) =>
+      resources.map(async (resource) =>
         this.backgroundItem(resource, resource.ownerId !== null && (await this.repository.resourceIsUsed(resource.id))),
       ),
     );
@@ -319,8 +320,9 @@ export class CollageService {
       );
       const liveOperations = operations.filter((o) => !['complete', 'cancelled'].includes(o.status));
       const operationIds = new Set(liveOperations.map((o) => o.id));
+      const ownResources = await this.repository.resources(auth.user.id);
       const resources = new Set([
-        ...(await this.repository.resources(auth.user.id)).filter((r) => r.ownerId === auth.user.id).map((r) => r.id),
+        ...ownResources.filter((r) => r.ownerId === auth.user.id).map((r) => r.id),
         ...revisions.filter((r) => !r.deletedAt).map((r) => r.definition.background.resourceId),
         ...liveOperations.map((o) => o.document.theme.background.resourceId),
       ]);
@@ -396,9 +398,8 @@ export class CollageService {
           'La sélection contient une photo inaccessible, hors ligne, supprimée ou une vidéo.',
         );
       // Crops, rotations (auto-orientation workflow included), straightening and adjustments.
-      const edits = asset.isEdited
-        ? (((await this.assets.getById(id, { edits: true }))?.edits ?? []) as AssetEditActionItem[])
-        : [];
+      const edited = asset.isEdited ? await this.assets.getById(id, { edits: true }) : undefined;
+      const edits = (edited?.edits ?? []) as AssetEditActionItem[];
       try {
         const m = await sharp(asset.originalPath, { limitInputPixels: INPUT_PIXELS, failOn: 'error' }).metadata();
         if (!m.width || !m.height || (m.pages ?? 1) > 1 || m.format === 'svg' || m.format === 'pdf')
@@ -435,10 +436,8 @@ export class CollageService {
   async original(auth: AuthDto, id: string) {
     const [source] = await this.sources(auth, [id]);
     // A bounded working representation, decoded exclusively from the actual original and its edits.
-    return (await this.decodeSource(source))
-      .resize({ width: 2400, height: 2400, fit: 'inside', withoutEnlargement: true })
-      .png()
-      .toBuffer();
+    const decoded = await this.decodeSource(source);
+    return decoded.resize({ width: 2400, height: 2400, fit: 'inside', withoutEnlargement: true }).png().toBuffer();
   }
   async open(auth: AuthDto, ids: string[]): Promise<CollageCatalog> {
     const sources = await this.sources(auth, ids);
@@ -462,7 +461,7 @@ export class CollageService {
               f.boundingBoxX1 < f.imageWidth &&
               f.boundingBoxY1 < f.imageHeight,
           );
-        if (!faces.length) return source;
+        if (faces.length === 0) return source;
         const x = Math.max(0, Math.min(...faces.map((f) => f.boundingBoxX1 / f.imageWidth)) - 0.04);
         const y = Math.max(0, Math.min(...faces.map((f) => f.boundingBoxY1 / f.imageHeight)) - 0.06);
         const right = Math.min(1, Math.max(...faces.map((f) => f.boundingBoxX2 / f.imageWidth)) + 0.04);
@@ -602,10 +601,13 @@ export class CollageService {
         const copied = await this.addResource(auth, dataUrl(await this.resourceBytes(auth, resource.id)));
         definition.background.resourceId = copied.id;
       }
-      if (id && (await this.ownTheme(auth, id)).published) {
+      const ownTheme = id ? await this.ownTheme(auth, id) : undefined;
+      if (ownTheme?.published) {
         const selected = await this.resource(auth, definition.background.resourceId!);
-        if (selected.ownerId !== null)
-          definition.background.resourceId = (await this.publishBackground(auth, selected.id)).id;
+        if (selected.ownerId !== null) {
+          const published = await this.publishBackground(auth, selected.id);
+          definition.background.resourceId = published.id;
+        }
       }
     }
     const themeId = id ?? randomUUID(),
@@ -831,9 +833,8 @@ export class CollageService {
                 scale = Math.hypot(t.a, t.b);
               const width = Math.max(1, Math.min(source.width, Math.ceil(source.width * scale) + 2)),
                 height = Math.max(1, Math.min(source.height, Math.ceil(source.height * scale) + 2));
-              const normalized = await (
-                await this.decodeSource(source)
-              )
+              const decoded = await this.decodeSource(source);
+              const normalized = await decoded
                 .resize(width, height, { fit: 'fill' })
                 .png({ compressionLevel: 1 })
                 .toBuffer();

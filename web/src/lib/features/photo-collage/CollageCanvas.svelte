@@ -50,6 +50,7 @@
   }
   const geometry = (f: Pick<CollageFrame, 'x' | 'y' | 'width' | 'height' | 'rotation' | 'z'>) =>
     `left:${f.x * 100}%;top:${f.y * 100}%;width:${f.width * 100}%;height:${f.height * 100}%;transform:rotate(${f.rotation}deg);z-index:${f.z + 1}`;
+  // eslint-disable-next-line unicorn/no-unnecessary-parameters
   function point(f: CollageFrame, rotate: boolean) {
     const a = (f.rotation * Math.PI) / 180,
       ratio = doc.theme.height / doc.theme.width,

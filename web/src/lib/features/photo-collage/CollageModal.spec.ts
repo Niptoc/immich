@@ -1,9 +1,9 @@
 import { newCollageTheme } from '@immich/sdk';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { addMessages, init } from 'svelte-i18n';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import fr from '../../../../../i18n/fr.json';
 import CollageModal from './CollageModal.svelte';
+import { cleanup, fireEvent, render, screen, waitFor } from './test-dom.ts';
 
 const { api, invalidate } = vi.hoisted(() => ({
   api: {
@@ -20,7 +20,11 @@ const { api, invalidate } = vi.hoisted(() => ({
 }));
 vi.mock('@immich/sdk', async (original) => ({ ...(await original<object>()), collageApi: api }));
 vi.mock('#lib/managers/auth-manager.svelte.ts', () => ({ authManager: { user: { id: 'owner', isAdmin: false } } }));
-vi.mock('$app/navigation', () => ({ goto: vi.fn(), invalidateAll: invalidate }));
+vi.mock('$app/navigation', async () => ({
+  ...(await import('#test/unit/mocks/app-navigation.ts')),
+  goto: vi.fn(),
+  invalidateAll: invalidate,
+}));
 
 beforeEach(async () => {
   vi.clearAllMocks();
@@ -82,7 +86,7 @@ afterEach(() => {
 
 describe('independent collage saving', () => {
   it('rates a theme and clears a previous rating error after a successful retry', async () => {
-    const { baseElement } = render(CollageModal, { ids: ['photo'], onClose: vi.fn() });
+    const { baseElement } = await render(CollageModal, { ids: ['photo'], onClose: vi.fn() });
     const star = await screen.findByRole('button', { name: '4/5', exact: true });
     await waitFor(() => expect((star as HTMLButtonElement).disabled).toBe(false));
     const initialIcon = star.querySelector('path')?.getAttribute('d');
@@ -99,7 +103,7 @@ describe('independent collage saving', () => {
     expect(star.querySelector('path')?.getAttribute('d')).not.toBe(initialIcon);
   });
   it('defaults to fill for newly added photos', async () => {
-    render(CollageModal, { ids: ['photo'], onClose: vi.fn() });
+    await render(CollageModal, { ids: ['photo'], onClose: vi.fn() });
     const save = await screen.findByRole('button', { name: 'Enregistrer comme nouvelle photo' });
     await waitFor(() => expect((save as HTMLButtonElement).disabled).toBe(false));
     expect(screen.queryByRole('checkbox', { name: /vérifié.*cadrages/ })).toBeNull();
@@ -115,7 +119,7 @@ describe('independent collage saving', () => {
     expect(invalidate).toHaveBeenCalledTimes(1);
   });
   it('resets to fill after explicitly choosing the entire image', async () => {
-    render(CollageModal, { ids: ['photo'], onClose: vi.fn() });
+    await render(CollageModal, { ids: ['photo'], onClose: vi.fn() });
     const whole = await screen.findByRole('button', { name: 'Image entière', exact: true });
     await waitFor(() => expect((whole as HTMLButtonElement).disabled).toBe(false));
     await fireEvent.click(whole);
@@ -126,7 +130,7 @@ describe('independent collage saving', () => {
   });
   it('resumes the existing failed operation without creating another collage', async () => {
     sessionStorage.setItem(`immich.collage.operation:${location.origin}:owner`, 'interrupted');
-    render(CollageModal, { ids: ['photo'], onClose: vi.fn() });
+    await render(CollageModal, { ids: ['photo'], onClose: vi.fn() });
     const resume = await screen.findByRole('button', { name: 'Reprendre l’enregistrement' });
     await waitFor(() => expect((resume as HTMLButtonElement).disabled).toBe(false));
     await fireEvent.click(resume);
@@ -148,7 +152,10 @@ describe('collage adaptation, removal and borders', () => {
     }));
     catalog.themes[0].definition = newCollageTheme(6);
     api.open.mockResolvedValue(catalog);
-    const result = render(CollageModal, { ids: catalog.sources.map((s: { id: string }) => s.id), onClose: vi.fn() });
+    const result = await render(CollageModal, {
+      ids: catalog.sources.map((s: { id: string }) => s.id),
+      onClose: vi.fn(),
+    });
     const save = await screen.findByRole('button', { name: 'Enregistrer comme nouvelle photo' });
     await waitFor(() => expect((save as HTMLButtonElement).disabled).toBe(false));
     return { ...result, container: result.baseElement, save };

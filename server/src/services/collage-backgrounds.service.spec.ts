@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/require-await, unicorn/prefer-iterator-to-array, unicorn/prefer-iterator-helpers -- in-memory async repository mocks */
 import { newCollageTheme } from '@immich/sdk';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
@@ -6,6 +7,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { StorageCore } from 'src/cores/storage.core.js';
 import type { AuthDto } from 'src/dtos/auth.dto.js';
 import { CollageService } from 'src/services/collage.service.js';
+
+const sharedPath = (id: string) => join('/collage-test-data', 'collage-backgrounds', 'shared', `${id}.png`);
 
 describe('server collage background spaces', () => {
   const owner = randomUUID(),
@@ -21,9 +24,7 @@ describe('server collage background spaces', () => {
   };
   let resources: Map<string, Resource>, files: Map<string, Buffer>, used: Set<string>, png: Buffer, thumb: Buffer;
   let repository: any, storage: any, service: CollageService;
-  const privatePath = (id: string, user = owner) =>
-    join('/collage-test-data', 'collage-backgrounds', 'users', user, `${id}.png`);
-  const sharedPath = (id: string) => join('/collage-test-data', 'collage-backgrounds', 'shared', `${id}.png`);
+  const privatePath = (id: string) => join('/collage-test-data', 'collage-backgrounds', 'users', owner, `${id}.png`);
   const legacyPath = (id: string) => join('/collage-test-data', 'collage-themes', owner, 'resources', `${id}.png`);
   beforeEach(async () => {
     StorageCore.setMediaLocation('/collage-test-data');
@@ -83,9 +84,9 @@ describe('server collage background spaces', () => {
       unlink: vi.fn(async (path: string) => {
         files.delete(path);
       }),
-      stat: vi.fn(async (path: string) => ({ size: files.get(path)?.length ?? 0, mtimeMs: Date.now() - 172800000 })),
-      walkAllFiles: async function* (root: string) {
-        for (const file of [...files.keys()]) if (file.startsWith(root + '/')) yield file;
+      stat: vi.fn(async (path: string) => ({ size: files.get(path)?.length ?? 0, mtimeMs: Date.now() - 172_800_000 })),
+      async *walkAllFiles(root: string) {
+        for (const file of files.keys()) if (file.startsWith(root + '/')) yield file;
       },
       removeEmptyDirs: vi.fn(async () => {}),
     };
@@ -95,6 +96,7 @@ describe('server collage background spaces', () => {
       {} as never,
       storage,
       { get: async () => ({ quotaSizeInBytes: null, quotaUsageInBytes: 0 }) } as never,
+      {} as never,
       {} as never,
       {} as never,
     );
@@ -113,6 +115,7 @@ describe('server collage background spaces', () => {
       {} as never,
       {} as never,
       storage,
+      {} as never,
       {} as never,
       {} as never,
       {} as never,
@@ -139,7 +142,14 @@ describe('server collage background spaces', () => {
     const id = randomUUID();
     await repository.addResource(id, owner, 'Ancien fond');
     files.set(legacyPath(id), png);
-    const theme = { ...newCollageTheme(1), background: { color: '#ffffff', fit: 'cover' as const, resourceId: id } };
+    const theme = {
+      ...newCollageTheme(1),
+      background: {
+        color: '#ffffff',
+        fit: 'cover' as 'contain' | 'cover' | 'repeat',
+        resourceId: id as string | undefined,
+      },
+    };
     repository.get.mockResolvedValue({ id: randomUUID(), ownerId: owner, definition: theme });
     await service.initializeBackgrounds();
     expect(files.get(privatePath(id))).toEqual(png);
@@ -147,7 +157,8 @@ describe('server collage background spaces', () => {
     const exported = await service.exportTheme(auth(), randomUUID());
     expect(exported.definition.background.resourceId).toBe(id);
     expect(exported.resources[0]).toEqual({ id, data: `data:image/png;base64,${png.toString('base64')}` });
-    expect((await sharp(await service.backgroundPreview(auth(), id)).metadata()).format).toBe('webp');
+    const preview = await sharp(await service.backgroundPreview(auth(), id)).metadata();
+    expect(preview.format).toBe('webp');
   });
   it('renames only owned private backgrounds and protects used images from deletion', async () => {
     const { id } = await upload(service, png);
@@ -157,7 +168,8 @@ describe('server collage background spaces', () => {
     used.add(id);
     await expect(service.removeBackground(auth(), id)).rejects.toThrow('utilisé');
     expect(files.has(privatePath(id))).toBe(true);
-    expect((await service.backgrounds(auth())).find((b) => b.id === id)?.inUse).toBe(true);
+    const backgrounds = await service.backgrounds(auth());
+    expect(backgrounds.find((b) => b.id === id)?.inUse).toBe(true);
     await expect(service.removeBackground(auth(other), id)).rejects.toThrow('Fond personnel introuvable');
     used.delete(id);
     await service.removeBackground(auth(), id);
@@ -174,7 +186,8 @@ describe('server collage background spaces', () => {
     expect(resources.get(id)?.ownerId).toBe(owner);
     expect(await service.resourceBytes(auth(other), shared.id)).toEqual(png);
     await expect(service.resourceBytes(auth(other), id)).rejects.toThrow('Fond introuvable');
-    expect((await service.publishBackground(auth(owner, true), id)).id).toBe(shared.id);
+    const republished = await service.publishBackground(auth(owner, true), id);
+    expect(republished.id).toBe(shared.id);
   });
   it('keeps unused registered personal backgrounds beyond the old 24-hour cleanup period', async () => {
     const { id } = await upload(service, png);
@@ -190,14 +203,21 @@ describe('server collage background spaces', () => {
       ownerId: owner,
       revisionId: randomUUID(),
       published: false,
-      definition: { ...newCollageTheme(1), background: { color: '#ffffff', fit: 'cover' as const, resourceId: id } },
+      definition: {
+        ...newCollageTheme(1),
+        background: {
+          color: '#ffffff',
+          fit: 'cover' as 'contain' | 'cover' | 'repeat',
+          resourceId: id as string | undefined,
+        },
+      },
     };
     repository.get.mockImplementation(async () => theme);
     repository.publish = vi.fn(async (_id: string, published: boolean) => {
       theme.published = published;
     });
     vi.spyOn(service, 'writeTheme').mockImplementation(async (_auth, input) => {
-      theme.definition = input.definition;
+      theme.definition = input.definition as typeof theme.definition;
       theme.revisionId = randomUUID();
       return { ...theme, rating: 0, uses: 0, weeklyUses: 0, group: 'other' as const };
     });

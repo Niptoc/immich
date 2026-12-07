@@ -8,7 +8,7 @@ describe('V1 edit compatibility', () => {
     (action) => {
       const edit = { action, parameters: { angle: 90 }, id: 'id', assetId: 'asset', sequence: 2 };
       expect([edit].filter(isSyncAssetEditV1)).toEqual([edit]);
-      expect([edit].filter(isSyncAssetEditV1)[0]).toBe(edit);
+      expect([edit].find(isSyncAssetEditV1)).toBe(edit);
     },
   );
 

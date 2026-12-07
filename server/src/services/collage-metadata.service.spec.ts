@@ -104,7 +104,7 @@ describe('creation metadata of new collage photos', () => {
         files.delete(path);
         return Promise.resolve();
       }),
-      walkAllFiles: async function* () {
+      async *walkAllFiles() {
         /* No pre-existing collage files. */
       },
     };
@@ -130,6 +130,7 @@ describe('creation metadata of new collage photos', () => {
       { get: vi.fn().mockResolvedValue({ quotaSizeInBytes: null, quotaUsageInBytes: 0 }) } as never,
       { uploadAsset } as never,
       { upsert: vi.fn().mockResolvedValue([{ id: randomUUID() }]), bulkTagAssets } as never,
+      {} as never,
     );
     if (interruptTagging) await expect(service.run(auth, id)).rejects.toThrow('Retry tagging');
     await expect(service.run(auth, id)).resolves.toMatchObject({ status: 'complete', assetId });

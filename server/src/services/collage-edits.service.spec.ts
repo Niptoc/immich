@@ -35,7 +35,8 @@ async function halves(path: string) {
 const isBlue = ([r, , b]: number[]) => b > 150 && r < 100;
 const isRed = ([r, , b]: number[]) => r > 150 && b < 100;
 
-async function pixel(image: Buffer, x: number, y: number) {
+async function pixel(image: Buffer, y: number) {
+  const x = 225;
   const { data, info } = await sharp(image).raw().toBuffer({ resolveWithObject: true });
   const offset = (y * info.width + x) * info.channels;
   return [...data.subarray(offset, offset + 3)];
@@ -58,7 +59,7 @@ describe('collages use the photo as edited in Immich', () => {
     const originalPath = join(folder, 'source.jpg');
     const files = new Map<string, Buffer>();
     const renderer = new MediaRepository(
-      automock(LoggingRepository, { args: [, { getEnv: () => ({}) }], strict: false }),
+      automock(LoggingRepository, { args: [undefined, { getEnv: () => ({}) }], strict: false }),
     );
     const asset = {
       id: sourceId,
@@ -100,7 +101,7 @@ describe('collages use the photo as edited in Immich', () => {
         files.delete(path);
         return Promise.resolve();
       }),
-      walkAllFiles: async function* () {
+      async *walkAllFiles() {
         /* No pre-existing collage files. */
       },
     };
@@ -128,8 +129,8 @@ describe('collages use the photo as edited in Immich', () => {
     // A clockwise quarter turn moves the red left half to the top.
     const preview = await service.original(auth, sourceId);
     expect(await sharp(preview).metadata()).toMatchObject({ width: 450, height: 600 });
-    expect(isRed(await pixel(preview, 225, 60))).toBe(true);
-    expect(isBlue(await pixel(preview, 225, 540))).toBe(true);
+    expect(isRed(await pixel(preview, 60))).toBe(true);
+    expect(isBlue(await pixel(preview, 540))).toBe(true);
   });
 
   it('renders a cropped photo without the pixels removed by its crop', async () => {

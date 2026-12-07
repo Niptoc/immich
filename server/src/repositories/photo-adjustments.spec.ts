@@ -9,10 +9,10 @@ import { LoggingRepository } from 'src/repositories/logging.repository.js';
 import { MediaRepository } from 'src/repositories/media.repository.js';
 import { automock } from 'test/utils.js';
 
-describe('saved photo adjustment pixels', () => {
-  const repository = () =>
-    new MediaRepository(automock(LoggingRepository, { args: [, { getEnv: () => ({}) }], strict: false }));
+const repository = () =>
+  new MediaRepository(automock(LoggingRepository, { args: [undefined, { getEnv: () => ({}) }], strict: false }));
 
+describe('saved photo adjustment pixels', () => {
   it('matches the shared preview kernel for copies and saved thumbnails, including alpha', async () => {
     using directory = mkdtempDisposableSync(join(tmpdir(), 'photo-adjust-'));
     const input = join(directory.path, 'source.png'),
@@ -43,6 +43,7 @@ describe('saved photo adjustment pixels', () => {
         edits: [...edits],
         colorspace: Colorspace.Srgb,
         processInvalidImages: false,
+        decodingTier: 0,
         format: ImageFormat.Webp,
         quality: 100,
       },
@@ -90,7 +91,8 @@ describe('saved photo adjustment pixels', () => {
     expect(info.channels).toBe(4);
     expect(data[0]).toBeGreaterThan(119);
     for (let i = 3; i < data.length; i += 4) expect(data[i]).toBe(255);
-    expect((await sharp(input).metadata()).width).toBe(240);
+    const metadata = await sharp(input).metadata();
+    expect(metadata.width).toBe(240);
   });
   it('keeps the exact selected pixels when a crop is mirrored and rotated with adjustments', async () => {
     using directory = mkdtempDisposableSync(join(tmpdir(), 'photo-adjust-'));

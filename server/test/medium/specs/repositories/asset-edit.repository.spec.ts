@@ -77,7 +77,8 @@ describe(AssetEditRepository.name, () => {
           .execute();
       });
       await expect(pending!).rejects.toThrow('Use the web editor');
-      expect((await sut.getAll(asset.id)).map(({ action, parameters }) => ({ action, parameters }))).toEqual([
+      const remaining = await sut.getAll(asset.id);
+      expect(remaining.map(({ action, parameters }) => ({ action, parameters }))).toEqual([
         { action: 'straighten', parameters: { angle: 1.5 } },
       ]);
     });

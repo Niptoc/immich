@@ -36,7 +36,8 @@ describe('collage background image loading', () => {
     expect(response.headers['content-type']).toContain('image/webp');
     expect(response.headers['cache-control']).toBe('private, no-store');
     expect(response.body).toEqual(webp);
-    expect((await sharp(response.body).metadata()).format).toBe('webp');
+    const metadata = await sharp(response.body).metadata();
+    expect(metadata.format).toBe('webp');
     expect(service.backgroundPreview).toHaveBeenCalledWith(auth, id);
   });
   it.each([

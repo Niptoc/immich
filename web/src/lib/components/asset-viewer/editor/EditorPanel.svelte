@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { shortcuts } from '#lib/actions/shortcut.ts';
   import { EditToolType, editManager } from '#lib/managers/edit/edit-manager.svelte.ts';
   import { transformManager } from '#lib/managers/edit/transform-manager.svelte.ts';
   import { websocketEvents } from '#lib/stores/websocket.ts';
