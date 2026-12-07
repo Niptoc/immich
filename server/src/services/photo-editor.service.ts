@@ -4,7 +4,7 @@ import { extname } from 'node:path';
 import { StorageCore } from 'src/cores/storage.core.js';
 import { AssetMediaStatus } from 'src/dtos/asset-media-response.dto.js';
 import { AuthDto } from 'src/dtos/auth.dto.js';
-import { type AssetEditActionItem, AssetEditsCopyDto } from 'src/dtos/editing.dto.js';
+import { AssetEditsCopyDto, type AssetEditActionItem } from 'src/dtos/editing.dto.js';
 import { AssetFileType, Permission, StorageFolder } from 'src/enum.js';
 import { AccessRepository } from 'src/repositories/access.repository.js';
 import { AssetRepository } from 'src/repositories/asset.repository.js';

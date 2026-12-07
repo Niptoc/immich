@@ -3,6 +3,9 @@ import { ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import type { AuthDto } from 'src/dtos/auth.dto.js';
 import {
+  CollageBackgroundImageParamDto,
+  CollageBackgroundNameDto,
+  CollageBackgroundResponseDto,
   CollageCatalogResponseDto,
   CollageImportDto,
   CollageOpenDto,
@@ -14,9 +17,6 @@ import {
   CollageStartDto,
   CollageThemeResponseDto,
   CollageThemeSaveDto,
-  CollageBackgroundNameDto,
-  CollageBackgroundResponseDto,
-  CollageBackgroundImageParamDto,
 } from 'src/dtos/collage.dto.js';
 import { Permission } from 'src/enum.js';
 import { Auth, Authenticated } from 'src/middleware/auth.guard.js';

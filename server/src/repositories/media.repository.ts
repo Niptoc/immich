@@ -1,4 +1,9 @@
-import { applyPhotoAdjustments, isNeutralPhotoAdjustments, straightenGeometry } from '@immich/sdk';
+import {
+  applyPhotoAdjustments,
+  isNeutralPhotoAdjustments,
+  straightenGeometry,
+  type PhotoAdjustments,
+} from '@immich/sdk';
 import { Injectable } from '@nestjs/common';
 import { ExifDateTime, WriteTags, exiftool } from 'exiftool-vendored';
 import ffmpeg, { FfprobeData, FfprobeStream } from 'fluent-ffmpeg';
@@ -266,7 +271,9 @@ export class MediaRepository {
       // Materialize the crop first: Sharp applies flips before rotation regardless of call order.
       image = await this.raw(image).flip(reflected).rotate(angle).raw().toBuffer({ resolveWithObject: true });
     }
-    const adjust = edits.find((edit) => edit.action === 'adjust');
+    const adjustEdit = edits.find((edit) => edit.action === 'adjust');
+    // The DTO validates `filter` against the PhotoFilter names.
+    const adjust = adjustEdit && { parameters: adjustEdit.parameters as PhotoAdjustments };
     if (adjust && !isNeutralPhotoAdjustments(adjust.parameters)) {
       const rgba = await this.raw(image)
         .toColourspace('srgb')

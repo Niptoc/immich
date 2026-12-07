@@ -44,26 +44,36 @@ const RotateParametersSchema = z
   .meta({ id: 'RotateParameters' });
 
 const StraightenParametersSchema = z
-  .object({ angle: z.number().min(-45).max(45).describe('Fine rotation in degrees, applied before crop') })
+  .object({
+    angle: z
+      .number()
+      .min(-45)
+      .max(45)
+      .meta({ format: 'double' })
+      .describe('Fine rotation in degrees, applied before crop'),
+  })
   .meta({ id: 'StraightenParameters' });
 
 export const PhotoAdjustmentsSchema = z
   .object({
-    version: z.literal(1),
-    brightness: z.number().min(-100).max(100),
-    contrast: z.number().min(-100).max(100),
-    highlights: z.number().min(-100).max(100),
-    shadows: z.number().min(-100).max(100),
-    whitePoint: z.number().min(-100).max(100),
-    blackPoint: z.number().min(-100).max(100),
-    saturation: z.number().min(-100).max(100),
-    temperature: z.number().min(-100).max(100),
-    tint: z.number().min(-100).max(100),
-    filter: z.enum(['original', 'monochrome', 'warm', 'cool', 'soft']),
-    intensity: z.number().min(0).max(100),
+    version: z.literal(1).meta({ format: 'int32' }).describe('Adjustment format version (1)'),
+    brightness: z.number().min(-100).max(100).meta({ format: 'double' }),
+    contrast: z.number().min(-100).max(100).meta({ format: 'double' }),
+    highlights: z.number().min(-100).max(100).meta({ format: 'double' }),
+    shadows: z.number().min(-100).max(100).meta({ format: 'double' }),
+    whitePoint: z.number().min(-100).max(100).meta({ format: 'double' }),
+    blackPoint: z.number().min(-100).max(100).meta({ format: 'double' }),
+    saturation: z.number().min(-100).max(100).meta({ format: 'double' }),
+    temperature: z.number().min(-100).max(100).meta({ format: 'double' }),
+    tint: z.number().min(-100).max(100).meta({ format: 'double' }),
+    filter: z
+      .string()
+      .regex(/^(original|monochrome|warm|cool|soft)$/)
+      .describe('Filter: original, monochrome, warm, cool or soft'),
+    intensity: z.number().min(0).max(100).meta({ format: 'double' }),
   })
   .strict()
-  .meta({ id: 'PhotoAdjustments' });
+  .meta({ id: 'AdjustParameters' });
 
 export class PhotoRetouchPreviewDto extends createZodDto(
   z.strictObject({ preview: z.base64().min(1).max(380_000).describe('Base64 PNG of the visible crop') }),

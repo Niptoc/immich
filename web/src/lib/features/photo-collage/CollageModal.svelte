@@ -1,45 +1,45 @@
 <script lang="ts">
   import { authManager } from '#lib/managers/auth-manager.svelte.ts';
-  import { goto, invalidateAll } from '$app/navigation';
   import { Route } from '#lib/route.ts';
   import {
-    collageApi,
-    collageFrames,
-    adaptCollageTheme,
     adaptCollageDocument,
-    newCollagePhoto,
-    collageSvg,
-    collageStickers,
-    collageWarnings,
-    newCollageTheme,
+    adaptCollageTheme,
     boundCollageFrame,
+    collageApi,
+    collageBuiltInBackgrounds,
+    collageFrames,
+    collageLayoutIds,
+    collageStickers,
+    collageSvg,
+    collageWarnings,
+    newCollagePhoto,
+    newCollageTheme,
+    type CollageBackgroundItem,
+    type CollageBorder,
     type CollageCatalog,
     type CollageDocument,
     type CollageLayer,
+    type CollageLayout,
     type CollageOperation,
     type CollageTheme,
     type CollageThemeItem,
-    type CollageLayout,
-    type CollageBorder,
-    type CollageBackgroundItem,
-    collageBuiltInBackgrounds,
-    collageLayoutIds,
   } from '@immich/sdk';
   import { Button, Icon, IconButton, Modal, ModalBody, toastManager } from '@immich/ui';
   import {
-    mdiUndo,
+    mdiArrowDown,
+    mdiArrowUp,
+    mdiDelete,
+    mdiMinus,
+    mdiPlus,
     mdiRotateLeft,
     mdiRotateRight,
-    mdiPlus,
-    mdiMinus,
     mdiStar,
     mdiStarOutline,
-    mdiDelete,
-    mdiArrowUp,
-    mdiArrowDown,
+    mdiUndo,
   } from '@mdi/js';
-  import { onMount, onDestroy } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
   import { t, type Translations } from 'svelte-i18n';
+  import { goto, invalidateAll } from '$app/navigation';
   import CollageCanvas from './CollageCanvas.svelte';
 
   let { ids, onClose }: { ids: string[]; onClose: () => void } = $props();

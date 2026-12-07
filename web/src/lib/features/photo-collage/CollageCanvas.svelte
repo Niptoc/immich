@@ -2,15 +2,16 @@
   import {
     boundCollageFrame,
     collageImageTransform,
-    collageSvg,
     collageStickers,
+    collageSvg,
     type CollageDocument,
     type CollageFrame,
     type CollageSource,
   } from '@immich/sdk';
   import { Icon } from '@immich/ui';
-  import { mdiRotateRight, mdiResizeBottomRight, mdiDelete } from '@mdi/js';
+  import { mdiDelete, mdiResizeBottomRight, mdiRotateRight } from '@mdi/js';
   import { t } from 'svelte-i18n';
+
   let {
     doc = $bindable(),
     selected = $bindable(''),

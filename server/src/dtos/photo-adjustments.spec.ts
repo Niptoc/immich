@@ -1,5 +1,5 @@
-import { defaultPhotoAdjustments, PHOTO_ADJUSTMENT_KEYS } from '@immich/sdk';
-import { AssetEditsCreateDto, AssetEditsCopyDto } from 'src/dtos/editing.dto.js';
+import { PHOTO_ADJUSTMENT_KEYS, defaultPhotoAdjustments } from '@immich/sdk';
+import { AssetEditsCopyDto, AssetEditsCreateDto } from 'src/dtos/editing.dto.js';
 
 describe('photo adjustment input', () => {
   const request = (settings = {}) => ({

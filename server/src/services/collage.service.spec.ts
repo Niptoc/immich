@@ -1,12 +1,12 @@
 import {
-  type CollageDocument,
-  type CollageThemeItem,
   boundCollageFrame,
   collageFrames,
   collageImageTransform,
   collageSvg,
   collageWarnings,
   newCollageTheme,
+  type CollageDocument,
+  type CollageThemeItem,
 } from '@immich/sdk';
 import { randomFillSync, randomUUID } from 'node:crypto';
 import sharp from 'sharp';
