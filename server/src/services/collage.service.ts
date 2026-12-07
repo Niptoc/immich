@@ -1,18 +1,18 @@
 import {
+  airyCollageLayouts,
+  collageBuiltInBackgrounds,
+  collageFrames,
+  collageImageTransform,
+  collageStickers,
+  collageSvg,
+  collageWarnings,
+  newCollageTheme,
+  type CollageBackgroundItem,
   type CollageCatalog,
   type CollageDocument,
   type CollageSource,
   type CollageThemeItem,
-  collageFrames,
-  collageImageTransform,
-  collageSvg,
-  collageWarnings,
-  newCollageTheme,
-  airyCollageLayouts,
-  collageBuiltInBackgrounds,
-  type CollageBackgroundItem,
 } from '@immich/sdk';
-import { collageStickers } from '@immich/sdk';
 import {
   BadRequestException,
   ConflictException,
@@ -21,11 +21,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { createHash, randomUUID } from 'node:crypto';
-import { join, relative, dirname } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import type { AuthDto } from 'src/dtos/auth.dto.js';
 import { StorageCore } from 'src/cores/storage.core.js';
+import { OnEvent } from 'src/decorators.js';
+import type { AuthDto } from 'src/dtos/auth.dto.js';
 import {
   CollageDocumentSchema,
   CollageImportDto,
@@ -45,7 +46,6 @@ import { AssetMediaService } from 'src/services/asset-media.service.js';
 import { TagService } from 'src/services/tag.service.js';
 import { requireAccess } from 'src/utils/access.js';
 import { getOutputDimensions, transformFaceBoundingBox } from 'src/utils/transform.js';
-import { OnEvent } from 'src/decorators.js';
 
 const INPUT_PIXELS = 100_000_000;
 const sha = (input: string | Buffer) => createHash('sha256').update(input).digest('hex');
@@ -314,7 +314,9 @@ export class CollageService {
       const { revisions, operations } = await this.repository.cleanupState(auth.user.id);
       // Only the current revision's files are read (its preview). Earlier revisions keep their
       // database rows for operations and usage history, but their files are reclaimable.
-      const revisionIds = new Set(revisions.filter((r) => !r.deletedAt && r.id === r.currentRevisionId).map((r) => r.id));
+      const revisionIds = new Set(
+        revisions.filter((r) => !r.deletedAt && r.id === r.currentRevisionId).map((r) => r.id),
+      );
       const liveOperations = operations.filter((o) => !['complete', 'cancelled'].includes(o.status));
       const operationIds = new Set(liveOperations.map((o) => o.id));
       const resources = new Set([
@@ -324,7 +326,10 @@ export class CollageService {
       ]);
       let total = bytes,
         count = files;
-      for (const scanRoot of [root, join(StorageCore.getBaseFolder(StorageFolder.CollageBackgrounds), 'users', auth.user.id)])
+      for (const scanRoot of [
+        root,
+        join(StorageCore.getBaseFolder(StorageFolder.CollageBackgrounds), 'users', auth.user.id),
+      ])
         for await (const path of this.storage.walkAllFiles(scanRoot)) {
           const stat = await this.storage.stat(path).catch((error: NodeJS.ErrnoException) => {
             if (error.code === 'ENOENT') return;
@@ -444,7 +449,10 @@ export class CollageService {
           .filter((f) => f.imageWidth > 0 && f.imageHeight > 0)
           .map((f) =>
             source.edits.length > 0
-              ? transformFaceBoundingBox(f, source.edits, { width: source.originalWidth, height: source.originalHeight })
+              ? transformFaceBoundingBox(f, source.edits, {
+                  width: source.originalWidth,
+                  height: source.originalHeight,
+                })
               : f,
           )
           .filter(
@@ -605,58 +613,48 @@ export class CollageService {
       folder = join(this.folder(auth.user.id, themeId), 'revisions', revisionId);
     const manifest = JSON.stringify(definition),
       checksum = sha(manifest);
-    return this.writeWithinBudget(
-      auth,
-      Buffer.byteLength(manifest) + 512 * 1024,
-      2,
-      async () => {
-        let committed = false;
-        try {
-          this.storage.mkdirSync(folder);
-          await this.storage.createFile(join(folder, 'theme.json'), Buffer.from(manifest));
-          let background: string | undefined;
-          // The background stays in its shared resource file; only the preview embeds it.
-          if (definition.background.resourceId)
-            background = dataUrl(await this.resourceBytes(auth, definition.background.resourceId));
-          const preview = await collageScene(
-            { themeId, revisionId, theme: definition, photos: [] },
-            [],
-            background,
-            true,
-          )
-            .resize({ width: 320, height: 320, fit: 'inside' })
-            .webp()
-            .toBuffer();
-          await this.storage.createFile(join(folder, 'preview.webp'), preview);
-          const saved = await this.repository.save(
-            { id: themeId, ownerId: auth.user.id, revisionId, builtin: builtin ?? null },
-            definition,
-            checksum,
-            input.expectedRevision,
-          );
-          if (!saved) {
-            if (builtin) return;
-            throw new ConflictException('Ce thème a été modifié. Rechargez-le avant de sauvegarder.');
-          }
-          committed = true;
-          const savedTheme = await this.theme(auth, themeId);
-          return {
-            id: themeId,
-            ownerId: auth.user.id,
-            revisionId,
-            published: savedTheme.published,
-            definition,
-            rating: 0,
-            uses: 0,
-            weeklyUses: 0,
-            group: 'other' as const,
-          };
-        } finally {
-          // Generated UUID paths only; incomplete revisions are never made active.
-          if (!committed) await this.storage.unlinkDir(folder, { recursive: true, force: true });
+    return this.writeWithinBudget(auth, Buffer.byteLength(manifest) + 512 * 1024, 2, async () => {
+      let committed = false;
+      try {
+        this.storage.mkdirSync(folder);
+        await this.storage.createFile(join(folder, 'theme.json'), Buffer.from(manifest));
+        let background: string | undefined;
+        // The background stays in its shared resource file; only the preview embeds it.
+        if (definition.background.resourceId)
+          background = dataUrl(await this.resourceBytes(auth, definition.background.resourceId));
+        const preview = await collageScene({ themeId, revisionId, theme: definition, photos: [] }, [], background, true)
+          .resize({ width: 320, height: 320, fit: 'inside' })
+          .webp()
+          .toBuffer();
+        await this.storage.createFile(join(folder, 'preview.webp'), preview);
+        const saved = await this.repository.save(
+          { id: themeId, ownerId: auth.user.id, revisionId, builtin: builtin ?? null },
+          definition,
+          checksum,
+          input.expectedRevision,
+        );
+        if (!saved) {
+          if (builtin) return;
+          throw new ConflictException('Ce thème a été modifié. Rechargez-le avant de sauvegarder.');
         }
-      },
-    );
+        committed = true;
+        const savedTheme = await this.theme(auth, themeId);
+        return {
+          id: themeId,
+          ownerId: auth.user.id,
+          revisionId,
+          published: savedTheme.published,
+          definition,
+          rating: 0,
+          uses: 0,
+          weeklyUses: 0,
+          group: 'other' as const,
+        };
+      } finally {
+        // Generated UUID paths only; incomplete revisions are never made active.
+        if (!committed) await this.storage.unlinkDir(folder, { recursive: true, force: true });
+      }
+    });
   }
   async preview(auth: AuthDto, id: string) {
     const t = await this.theme(auth, id);
@@ -804,7 +802,10 @@ export class CollageService {
             ? dataUrl(await this.resourceBytes(auth, doc.theme.background.resourceId))
             : undefined;
           // Raw RGBA canvas: each layer is composited without re-encoding the whole collage.
-          let canvas = await collageScene(blank, [], background).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+          let canvas = await collageScene(blank, [], background)
+            .ensureAlpha()
+            .raw()
+            .toBuffer({ resolveWithObject: true });
           const entries = [
             ...doc.theme.frames.map((f) => ({ z: f.z, frame: f })),
             ...doc.theme.layers.map((l) => ({ z: l.z, layer: l })),
@@ -830,13 +831,18 @@ export class CollageService {
                 scale = Math.hypot(t.a, t.b);
               const width = Math.max(1, Math.min(source.width, Math.ceil(source.width * scale) + 2)),
                 height = Math.max(1, Math.min(source.height, Math.ceil(source.height * scale) + 2));
-              const normalized = await (await this.decodeSource(source))
+              const normalized = await (
+                await this.decodeSource(source)
+              )
                 .resize(width, height, { fit: 'fill' })
                 .png({ compressionLevel: 1 })
                 .toBuffer();
               needed.push({ ...source, url: dataUrl(normalized) });
             }
-            const overlay = await collageScene(transparent, needed).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+            const overlay = await collageScene(transparent, needed)
+              .ensureAlpha()
+              .raw()
+              .toBuffer({ resolveWithObject: true });
             canvas = await sharp(canvas.data, { raw: rawInput(canvas.info) })
               .composite([{ input: overlay.data, raw: rawInput(overlay.info) }])
               .raw()

@@ -1,7 +1,7 @@
+import type { CollageTheme } from '@immich/sdk';
 import { Injectable } from '@nestjs/common';
 import { Insertable, Kysely, Selectable, sql } from 'kysely';
 import { InjectKysely } from 'nestjs-kysely';
-import type { CollageTheme } from '@immich/sdk';
 import { DB } from 'src/schema/index.js';
 import { CollageOperationTable, CollageThemeTable } from 'src/schema/tables/collage.table.js';
 

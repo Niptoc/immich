@@ -1,6 +1,6 @@
+import { collageLayoutIds } from '@immich/sdk';
 import { createZodDto } from 'nestjs-zod';
 import z from 'zod';
-import { collageLayoutIds } from '@immich/sdk';
 
 const finite = z.number().finite().meta({ format: 'double' });
 const id = z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/);

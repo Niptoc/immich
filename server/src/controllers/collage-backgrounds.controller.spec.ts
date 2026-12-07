@@ -1,5 +1,5 @@
-import request from 'supertest';
 import { ForbiddenException } from '@nestjs/common';
+import request from 'supertest';
 import { CollageController } from 'src/controllers/collage.controller.js';
 import { CollageService } from 'src/services/collage.service.js';
 import { factory } from 'test/small.factory.js';

@@ -209,12 +209,13 @@ export const transformFaceBoundingBox = (
   const scaleX = imageDimensions.width / box.imageWidth;
   const scaleY = imageDimensions.height / box.imageHeight;
 
-  const points: Point[] = [
-    { x: box.boundingBoxX1 * scaleX, y: box.boundingBoxY1 * scaleY },
-    { x: box.boundingBoxX2 * scaleX, y: box.boundingBoxY1 * scaleY },
-    { x: box.boundingBoxX2 * scaleX, y: box.boundingBoxY2 * scaleY },
-    { x: box.boundingBoxX1 * scaleX, y: box.boundingBoxY2 * scaleY },
-  ];
+  const topLeft = { x: box.boundingBoxX1 * scaleX, y: box.boundingBoxY1 * scaleY };
+  const bottomRight = { x: box.boundingBoxX2 * scaleX, y: box.boundingBoxY2 * scaleY };
+  // Two opposite corners describe the box under crop, quarter turns and mirrors (same rounding as upstream);
+  // a fine rotation (straighten) needs all four corners to bound the rotated box.
+  const points: Point[] = edits.some((edit) => edit.action === AssetEditAction.Straighten)
+    ? [topLeft, { x: bottomRight.x, y: topLeft.y }, bottomRight, { x: topLeft.x, y: bottomRight.y }]
+    : [topLeft, bottomRight];
 
   const { points: transformedPoints, currentWidth, currentHeight } = transformPoints(points, edits, imageDimensions);
 

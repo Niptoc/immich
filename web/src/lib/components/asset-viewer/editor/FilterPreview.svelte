@@ -1,7 +1,8 @@
 <script lang="ts">
   import { transformManager } from '#lib/managers/edit/transform-manager.svelte.ts';
-  import { photoBase, photoVisibleRegion, drawPhotoAdjustments } from '#lib/utils/photo-canvas.ts';
+  import { drawPhotoAdjustments, photoBase, photoVisibleRegion } from '#lib/utils/photo-canvas.ts';
   import type { PhotoFilter } from '@immich/sdk';
+
   let { filter, label }: { filter: PhotoFilter; label: string } = $props();
   let canvas = $state<HTMLCanvasElement>();
   $effect(() => {

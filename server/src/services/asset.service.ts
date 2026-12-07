@@ -40,6 +40,7 @@ import {
 import { BaseService } from 'src/services/base.service.js';
 import type { JobItem, JobOf } from 'src/types.js';
 import { requireElevatedPermission } from 'src/utils/access.js';
+import { isSyncAssetEditV1 } from 'src/utils/asset-edit-sync.js';
 import {
   getAssetFiles,
   getDimensions,
@@ -48,7 +49,6 @@ import {
   onBeforeLink,
   onBeforeUnlink,
 } from 'src/utils/asset.util.js';
-import { isSyncAssetEditV1 } from 'src/utils/asset-edit-sync.js';
 import { updateLockedColumns } from 'src/utils/database.js';
 import { extractTimeZone } from 'src/utils/date.js';
 import { batched, findOrFail } from 'src/utils/misc.js';

@@ -1,4 +1,4 @@
-import { applyPhotoAdjustments, defaultPhotoAdjustments, PHOTO_ADJUSTMENT_KEYS, suggestPhotoLight } from '@immich/sdk';
+import { PHOTO_ADJUSTMENT_KEYS, applyPhotoAdjustments, defaultPhotoAdjustments, suggestPhotoLight } from '@immich/sdk';
 
 const render = (pixels: number[], settings = {}) => {
   const output = new Uint8ClampedArray(pixels);

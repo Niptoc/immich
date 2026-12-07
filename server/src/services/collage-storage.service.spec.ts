@@ -93,9 +93,11 @@ describe('collage storage maintenance', () => {
         cleanupState: vi.fn().mockResolvedValue({ revisions: [], operations: [] }),
         resources: vi.fn().mockResolvedValue([]),
         save: vi.fn().mockResolvedValue(true),
-        get: vi.fn().mockImplementation((id: string) =>
-          Promise.resolve({ id, ownerId: auth.user.id, published: false, revisionId: randomUUID(), definition }),
-        ),
+        get: vi
+          .fn()
+          .mockImplementation((id: string) =>
+            Promise.resolve({ id, ownerId: auth.user.id, published: false, revisionId: randomUUID(), definition }),
+          ),
       },
       storage,
     );

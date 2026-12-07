@@ -1,8 +1,8 @@
+import { newCollageTheme } from '@immich/sdk';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { newCollageTheme } from '@immich/sdk';
 import { StorageCore } from 'src/cores/storage.core.js';
 import type { AuthDto } from 'src/dtos/auth.dto.js';
 import { CollageService } from 'src/services/collage.service.js';
