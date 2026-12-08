@@ -1,10 +1,11 @@
-import { defaultPhotoAdjustments, PHOTO_ADJUSTMENT_KEYS } from '@immich/sdk';
-import { AssetEditsCreateDto, AssetEditsCopyDto } from 'src/dtos/editing.dto.js';
+import { PHOTO_ADJUSTMENT_KEYS, defaultPhotoAdjustments } from '@immich/sdk';
+import { AssetEditsCopyDto, AssetEditsCreateDto } from 'src/dtos/editing.dto.js';
+
+const request = (settings = {}) => ({
+  edits: [{ action: 'adjust', parameters: { ...defaultPhotoAdjustments(), ...settings } }],
+});
 
 describe('photo adjustment input', () => {
-  const request = (settings = {}) => ({
-    edits: [{ action: 'adjust', parameters: { ...defaultPhotoAdjustments(), ...settings } }],
-  });
   it('accepts adjustments in both save modes and rejects duplicate actions', () => {
     expect(AssetEditsCreateDto.schema.safeParse(request()).success).toBe(true);
     expect(AssetEditsCopyDto.schema.safeParse(request()).success).toBe(true);

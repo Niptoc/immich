@@ -1,8 +1,9 @@
-import { AssetType, ImmichWorker, JobName, JobStatus, QueueName } from 'src/enum.js';
 import { AssetEditAction } from 'src/dtos/editing.dto.js';
+import { AssetType, ImmichWorker, JobName, JobStatus, QueueName } from 'src/enum.js';
 import { JobService } from 'src/services/job.service.js';
 import type { JobItem } from 'src/types.js';
 import { AssetFactory } from 'test/factories/asset.factory.js';
+import { getForAsset } from 'test/mappers.js';
 import { newUuid } from 'test/small.factory.js';
 import { ServiceMocks, newTestService } from 'test/utils.js';
 
@@ -38,7 +39,7 @@ describe(JobService.name, () => {
         parameters: { angle: 90 },
       };
       mocks.job.run.mockResolvedValue(JobStatus.Success);
-      mocks.asset.getById.mockResolvedValue(asset);
+      mocks.asset.getById.mockResolvedValue(getForAsset(asset));
       mocks.assetEdit.getWithSyncInfo.mockResolvedValue([fine, rotate]);
       await sut.onJobRun(QueueName.ThumbnailGeneration, {
         name: JobName.AssetEditThumbnailGeneration,

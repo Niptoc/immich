@@ -11,6 +11,19 @@ import { CollageService } from 'src/services/collage.service.js';
 
 const BUILT_INS = ['hero', 'grid', 'columns', 'portrait', 'blank', ...airyCollageLayouts];
 
+function service(repository: object, storage: object = {}) {
+  return new CollageService(
+    { locked: vi.fn((_id: string, run: () => Promise<unknown>) => run()), ...repository } as never,
+    {} as never,
+    {} as never,
+    storage as never,
+    { get: vi.fn().mockResolvedValue({ quotaSizeInBytes: null, quotaUsageInBytes: 0 }) } as never,
+    {} as never,
+    {} as never,
+    {} as never,
+  );
+}
+
 describe('collage storage maintenance', () => {
   const media = '/media';
   const auth = { user: { id: randomUUID(), isAdmin: false } } as AuthDto;
@@ -18,19 +31,6 @@ describe('collage storage maintenance', () => {
     vi.spyOn(StorageCore, 'getMediaLocation').mockReturnValue(media);
   });
   afterEach(() => vi.restoreAllMocks());
-
-  function service(repository: object, storage: object = {}) {
-    return new CollageService(
-      { locked: vi.fn((_id: string, run: () => Promise<unknown>) => run()), ...repository } as never,
-      {} as never,
-      {} as never,
-      storage as never,
-      { get: vi.fn().mockResolvedValue({ quotaSizeInBytes: null, quotaUsageInBytes: 0 }) } as never,
-      {} as never,
-      {} as never,
-      {} as never,
-    );
-  }
 
   it('declares collage backgrounds as a storage folder, so backups and mount checks include it', () => {
     expect(Object.values(StorageFolder)).toContain('collage-backgrounds');
@@ -81,7 +81,7 @@ describe('collage storage maintenance', () => {
         created.push(path.replaceAll('\\', '/'));
         return Promise.resolve();
       }),
-      walkAllFiles: async function* () {
+      async *walkAllFiles() {
         /* Empty storage. */
       },
       removeEmptyDirs: vi.fn(),
@@ -93,9 +93,11 @@ describe('collage storage maintenance', () => {
         cleanupState: vi.fn().mockResolvedValue({ revisions: [], operations: [] }),
         resources: vi.fn().mockResolvedValue([]),
         save: vi.fn().mockResolvedValue(true),
-        get: vi.fn().mockImplementation((id: string) =>
-          Promise.resolve({ id, ownerId: auth.user.id, published: false, revisionId: randomUUID(), definition }),
-        ),
+        get: vi
+          .fn()
+          .mockImplementation((id: string) =>
+            Promise.resolve({ id, ownerId: auth.user.id, published: false, revisionId: randomUUID(), definition }),
+          ),
       },
       storage,
     );
@@ -134,7 +136,8 @@ describe('collage storage maintenance', () => {
         addResource: vi.fn(),
       },
       {
-        walkAllFiles: async function* (scanRoot: string) {
+        async *walkAllFiles(scanRoot: string) {
+          await Promise.resolve();
           if (scanRoot === root) yield* files;
         },
         stat: vi.fn().mockResolvedValue({ mtimeMs: Date.now() - 2 * 86_400_000, size: 7 * 1024 * 1024 }),

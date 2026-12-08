@@ -1,8 +1,8 @@
+import type { AutoOrientOptions, AutoOrientResult } from '@immich/plugin-sdk';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import AsyncLock from 'async-lock';
 import sharp from 'sharp';
 import z from 'zod';
-import type { AutoOrientOptions, AutoOrientResult } from '@immich/plugin-sdk';
 import { AuthDto } from 'src/dtos/auth.dto.js';
 import { AssetEditAction } from 'src/dtos/editing.dto.js';
 import { AssetType, JobName, Permission } from 'src/enum.js';

@@ -1,31 +1,32 @@
-import {
-  defaultPhotoAdjustments,
-  hasPhotoAdjustments,
-  suggestPhotoLight,
-  suggestPhotoRetouch,
-  PHOTO_RETOUCH_PREVIEW_EDGE,
-  PHOTO_LIGHT_KEYS,
-  PHOTO_COLOR_KEYS,
-  type PhotoAdjustments,
-  type PhotoAdjustmentKey,
-  type PhotoLightAdjustments,
-  type PhotoFilter,
-  AssetEditAction,
-  AssetMediaSize,
-  MirrorAxis,
-  PhotoEditHistory,
-  type AssetResponseDto,
-  type CropParameters,
-  type RotateParameters,
-} from '@immich/sdk';
-import { clamp } from 'lodash-es';
-import { tick } from 'svelte';
 import { type EditActions, type EditToolManager } from '#lib/managers/edit/edit-manager.svelte.ts';
 import { getAssetMediaUrl } from '#lib/utils.ts';
 import { getDimensions } from '#lib/utils/asset-utils.ts';
 import { normalizeTransformEdits } from '#lib/utils/editor.ts';
 import { handleError } from '#lib/utils/handle-error.ts';
 import { photoBase, photoContext, photoVisibleRegion } from '#lib/utils/photo-canvas.ts';
+import {
+  AssetEditAction,
+  AssetMediaSize,
+  MirrorAxis,
+  PHOTO_COLOR_KEYS,
+  PHOTO_LIGHT_KEYS,
+  PHOTO_RETOUCH_PREVIEW_EDGE,
+  PhotoEditHistory,
+  defaultPhotoAdjustments,
+  hasPhotoAdjustments,
+  suggestPhotoLight,
+  suggestPhotoRetouch,
+  type AssetResponseDto,
+  type CropParameters,
+  type PhotoAdjustmentKey,
+  type PhotoAdjustments,
+  type PhotoFilter,
+  type PhotoRetouchScene,
+  type PhotoRetouchSettings,
+  type RotateParameters,
+} from '@immich/sdk';
+import { clamp } from 'lodash-es';
+import { tick } from 'svelte';
 
 type Region = {
   x: number;
@@ -73,21 +74,24 @@ export class TransformManager implements EditToolManager {
   previewError = $state(false);
   private autoRequest = 0;
   private retouchRequest?: AbortController;
-  private retouchDraft = $state<{ fingerprint: string; light: PhotoLightAdjustments }>();
-  retouchStatus = $state<'idle' | 'loading' | 'unavailable' | 'uncertain'>('idle');
+  private retouchDraft = $state<{ fingerprint: string; scene: PhotoRetouchScene; settings: PhotoRetouchSettings }>();
+  retouchStatus = $state<'idle' | 'loading' | 'unavailable' | 'uncertain' | 'busy'>('idle');
   retouchIntensity = $state(100);
   retouchBefore = $state(false);
 
   retouchSuggestion = $derived.by(() => {
     const draft = this.retouchDraft;
-    return draft && draft.fingerprint === this.retouchFingerprint() ? draft.light : undefined;
+    return draft && draft.fingerprint === this.retouchFingerprint() ? draft.settings : undefined;
   });
+  retouchScene = $derived(this.retouchSuggestion ? this.retouchDraft?.scene : undefined);
   previewAdjustments = $derived.by(() => {
-    const light = this.retouchSuggestion;
-    if (!light || this.retouchBefore) return this.adjustments;
+    const suggestion = this.retouchSuggestion;
+    if (!suggestion || this.retouchBefore) return this.adjustments;
     const settings = { ...this.adjustments };
-    for (const key of PHOTO_LIGHT_KEYS) {
-      settings[key] = Math.round(settings[key] + (light[key] - settings[key]) * (this.retouchIntensity / 100));
+    for (const key of [...PHOTO_LIGHT_KEYS, ...PHOTO_COLOR_KEYS]) {
+      const target = suggestion[key];
+      if (!Number.isFinite(target)) continue;
+      settings[key] = Math.round(settings[key] + (target - settings[key]) * (this.retouchIntensity / 100));
     }
     return settings;
   });
@@ -130,7 +134,7 @@ export class TransformManager implements EditToolManager {
         return;
       }
       this.retouchIntensity = 100;
-      this.retouchDraft = { fingerprint, light: result.light };
+      this.retouchDraft = { fingerprint, scene: result.scene, settings: result.settings };
     } catch {
       if (!request.signal.aborted && fingerprint === this.retouchFingerprint()) this.retouchStatus = 'unavailable';
     } finally {

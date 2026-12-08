@@ -1,9 +1,9 @@
 import { collageBuiltInBackgrounds, newCollageTheme, type CollageBackgroundItem } from '@immich/sdk';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { addMessages, init } from 'svelte-i18n';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import fr from '../../../../../i18n/fr.json';
 import CollageModal from './CollageModal.svelte';
+import { cleanup, fireEvent, render, screen, waitFor, within } from './test-dom.ts';
 
 const { api, user } = vi.hoisted(() => ({
   api: {
@@ -23,7 +23,11 @@ const { api, user } = vi.hoisted(() => ({
 }));
 vi.mock('@immich/sdk', async (original) => ({ ...(await original<object>()), collageApi: api }));
 vi.mock('#lib/managers/auth-manager.svelte.ts', () => ({ authManager: { user } }));
-vi.mock('$app/navigation', () => ({ goto: vi.fn(), invalidateAll: vi.fn() }));
+vi.mock('$app/navigation', async () => ({
+  ...(await import('#test/unit/mocks/app-navigation.ts')),
+  goto: vi.fn(),
+  invalidateAll: vi.fn(),
+}));
 let items: CollageBackgroundItem[];
 const privateItem = (id: string, inUse = false): CollageBackgroundItem => ({
   id,
@@ -100,7 +104,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 async function openLibrary() {
-  const result = render(CollageModal, { ids: ['photo'], onClose: vi.fn() });
+  const result = await render(CollageModal, { ids: ['photo'], onClose: vi.fn() });
   const button = await screen.findByRole('button', { name: 'Fonds', exact: true });
   await waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false));
   await fireEvent.click(button);
@@ -234,7 +238,7 @@ describe('new server-backed background library', () => {
     const definition = structuredClone(catalog.themes[0].definition);
     definition.background.resourceId = 'shared-copy';
     api.publish.mockResolvedValue({ ...catalog.themes[0], published: true, revisionId: 'public-revision', definition });
-    render(CollageModal, { ids: ['photo'], onClose: vi.fn() });
+    await render(CollageModal, { ids: ['photo'], onClose: vi.fn() });
     const publish = await screen.findByRole('button', { name: 'Publier pour tous', exact: true });
     await waitFor(() => expect((publish as HTMLButtonElement).disabled).toBe(false));
     await fireEvent.click(publish);
@@ -247,7 +251,7 @@ describe('new server-backed background library', () => {
     });
   });
   it('selects a new airy arrangement and retains it in the generated document', async () => {
-    render(CollageModal, { ids: ['photo'], onClose: vi.fn() });
+    await render(CollageModal, { ids: ['photo'], onClose: vi.fn() });
     const layout = await screen.findByRole('combobox', { name: 'Disposition', exact: true });
     await waitFor(() => expect((layout as HTMLSelectElement).disabled).toBe(false));
     await fireEvent.change(layout, { target: { value: 'spiral' } });

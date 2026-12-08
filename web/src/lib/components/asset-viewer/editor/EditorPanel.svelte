@@ -1,15 +1,14 @@
 <script lang="ts">
-  import { shortcuts } from '#lib/actions/shortcut.ts';
   import { EditToolType, editManager } from '#lib/managers/edit/edit-manager.svelte.ts';
-  import { websocketEvents } from '#lib/stores/websocket.ts';
-  import AdjustmentsTool from './AdjustmentsTool.svelte';
-  import FiltersTool from './FiltersTool.svelte';
   import { transformManager } from '#lib/managers/edit/transform-manager.svelte.ts';
+  import { websocketEvents } from '#lib/stores/websocket.ts';
   import { getAssetEdits, type AssetResponseDto } from '@immich/sdk';
   import { Button, HStack, IconButton } from '@immich/ui';
   import { mdiClose } from '@mdi/js';
   import { onDestroy, onMount } from 'svelte';
   import { t } from 'svelte-i18n';
+  import AdjustmentsTool from './AdjustmentsTool.svelte';
+  import FiltersTool from './FiltersTool.svelte';
 
   onMount(() => {
     return websocketEvents.on('on_asset_update', (assetUpdate) => {
@@ -57,7 +56,11 @@
   let saveMode = $state<'original' | 'copy'>('original');
 
   async function applyEdits(mode: 'original' | 'copy' = 'original') {
-    if (editManager.isApplyingEdits || transformManager.retouchStatus === 'loading' || transformManager.retouchSuggestion)
+    if (
+      editManager.isApplyingEdits ||
+      transformManager.retouchStatus === 'loading' ||
+      transformManager.retouchSuggestion
+    )
       return;
     saveMode = mode;
     const success = await editManager.applyEdits(mode);

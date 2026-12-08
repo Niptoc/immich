@@ -4,6 +4,7 @@
   import { mdiCollage } from '@mdi/js';
   import { t } from 'svelte-i18n';
   import { collageSelectionError } from './selection';
+
   let { assets }: { assets: Array<{ id: string; isImage: boolean; isTrashed: boolean; isOffline?: boolean }> } =
     $props();
   async function open() {

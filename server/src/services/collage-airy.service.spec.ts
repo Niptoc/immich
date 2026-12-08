@@ -1,4 +1,4 @@
-import { airyCollageLayouts, adaptCollageDocument, newCollageTheme, collageSvg, type CollageLayout } from '@immich/sdk';
+import { adaptCollageDocument, airyCollageLayouts, collageSvg, newCollageTheme, type CollageLayout } from '@immich/sdk';
 import { randomUUID } from 'node:crypto';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';

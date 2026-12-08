@@ -1,7 +1,7 @@
 import { Body, Controller, Param, Post } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import type { AuthDto } from 'src/dtos/auth.dto.js';
 import { AssetMediaResponseDto } from 'src/dtos/asset-media-response.dto.js';
+import type { AuthDto } from 'src/dtos/auth.dto.js';
 import { AssetEditsCopyDto, PhotoRetouchPreviewDto } from 'src/dtos/editing.dto.js';
 import { ApiTag, Permission, RouteKey } from 'src/enum.js';
 import { Auth, Authenticated } from 'src/middleware/auth.guard.js';

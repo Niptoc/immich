@@ -333,6 +333,61 @@
         "x-immich-state": "Stable"
       }
     },
+    "/admin/collages/themes/{id}/publication": {
+      "put": {
+        "operationId": "publishCollageTheme",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollagePublishDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollageThemeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "tags": [
+          "Collage"
+        ],
+        "x-immich-admin-only": true,
+        "x-immich-permission": "admin.collage.publish"
+      }
+    },
     "/admin/config": {
       "get": {
         "description": "Retrieve admin configuration.",
@@ -4443,8 +4498,8 @@
           },
           {
             "name": "supportsAdjustments",
-            "in": "query",
             "required": false,
+            "in": "query",
             "schema": {
               "type": "string",
               "enum": [
@@ -4503,8 +4558,8 @@
           },
           {
             "name": "supportsAdjustments",
-            "in": "query",
             "required": false,
+            "in": "query",
             "schema": {
               "type": "string",
               "enum": [
@@ -4618,6 +4673,114 @@
         ],
         "x-immich-permission": "asset.edit.create",
         "x-immich-state": "Beta"
+      }
+    },
+    "/assets/{id}/edits/copy": {
+      "post": {
+        "operationId": "saveEditedCopy",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetEditsCopyDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetMediaResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "tags": [
+          "Assets"
+        ],
+        "x-immich-permission": "asset.upload"
+      }
+    },
+    "/assets/{id}/edits/suggest": {
+      "post": {
+        "operationId": "suggestRetouch",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhotoRetouchPreviewDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "tags": [
+          "Assets"
+        ],
+        "x-immich-permission": "asset.edit.create"
       }
     },
     "/assets/{id}/metadata": {
@@ -6528,6 +6691,837 @@
           }
         ],
         "x-immich-permission": "clusterGroup.read"
+      }
+    },
+    "/collages/backgrounds": {
+      "get": {
+        "operationId": "listCollageBackgrounds",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CollageBackgroundResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "tags": [
+          "Collage"
+        ],
+        "x-immich-permission": "asset.read"
+      }
+    },
+    "/collages/backgrounds/{id}": {
+      "delete": {
+        "operationId": "removeCollageBackground",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "tags": [
+          "Collage"
+        ],
+        "x-immich-permission": "asset.upload"
+      },
+      "put": {
+        "operationId": "renameCollageBackground",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollageBackgroundNameDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "tags": [
+          "Collage"
+        ],
+        "x-immich-permission": "asset.upload"
+      }
+    },
+    "/collages/backgrounds/{id}/preview": {
+      "get": {
+        "operationId": "previewCollageBackground",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "tags": [
+          "Collage"
+        ],
+        "x-immich-permission": "asset.read"
+      }
+    },
+    "/collages/backgrounds/{id}/publication": {
+      "post": {
+        "operationId": "publishCollageBackground",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollageBackgroundResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "tags": [
+          "Collage"
+        ],
+        "x-immich-admin-only": true,
+        "x-immich-permission": "admin.collage.publish"
+      }
+    },
+    "/collages/open": {
+      "post": {
+        "operationId": "openCollage",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollageOpenDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollageCatalogResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "tags": [
+          "Collage"
+        ],
+        "x-immich-permission": "asset.read"
+      }
+    },
+    "/collages/operations": {
+      "post": {
+        "operationId": "createCollageOperation",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollageStartDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollageOperationResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "tags": [
+          "Collage"
+        ],
+        "x-immich-permission": "asset.upload"
+      }
+    },
+    "/collages/operations/{id}": {
+      "get": {
+        "operationId": "getCollageOperation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollageOperationResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "tags": [
+          "Collage"
+        ],
+        "x-immich-permission": "asset.upload"
+      }
+    },
+    "/collages/operations/{id}/cancel": {
+      "post": {
+        "operationId": "cancelCollageOperation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollageOperationResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "tags": [
+          "Collage"
+        ],
+        "x-immich-permission": "asset.upload"
+      }
+    },
+    "/collages/operations/{id}/run": {
+      "post": {
+        "operationId": "runCollageOperation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollageOperationResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "tags": [
+          "Collage"
+        ],
+        "x-immich-permission": "asset.upload"
+      }
+    },
+    "/collages/originals/{id}": {
+      "get": {
+        "operationId": "getCollageOriginal",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "tags": [
+          "Collage"
+        ],
+        "x-immich-permission": "asset.download"
+      }
+    },
+    "/collages/resources": {
+      "post": {
+        "operationId": "addCollageResource",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollageResourceDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollageResourceResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "tags": [
+          "Collage"
+        ],
+        "x-immich-permission": "asset.upload"
+      }
+    },
+    "/collages/resources/{id}": {
+      "get": {
+        "operationId": "getCollageResource",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "tags": [
+          "Collage"
+        ],
+        "x-immich-permission": "asset.read"
+      }
+    },
+    "/collages/themes": {
+      "post": {
+        "operationId": "createCollageTheme",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollageThemeSaveDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollageThemeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "tags": [
+          "Collage"
+        ],
+        "x-immich-permission": "asset.upload"
+      }
+    },
+    "/collages/themes/import": {
+      "post": {
+        "operationId": "importCollageTheme",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollageImportDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollageThemeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "tags": [
+          "Collage"
+        ],
+        "x-immich-permission": "asset.upload"
+      }
+    },
+    "/collages/themes/{id}": {
+      "delete": {
+        "operationId": "deleteCollageTheme",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "tags": [
+          "Collage"
+        ],
+        "x-immich-permission": "asset.upload"
+      },
+      "put": {
+        "operationId": "updateCollageTheme",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollageThemeSaveDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollageThemeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "tags": [
+          "Collage"
+        ],
+        "x-immich-permission": "asset.upload"
+      }
+    },
+    "/collages/themes/{id}/export": {
+      "get": {
+        "operationId": "exportCollageTheme",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "tags": [
+          "Collage"
+        ],
+        "x-immich-permission": "asset.read"
+      }
+    },
+    "/collages/themes/{id}/preview": {
+      "get": {
+        "operationId": "previewCollageTheme",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "tags": [
+          "Collage"
+        ],
+        "x-immich-permission": "asset.read"
+      }
+    },
+    "/collages/themes/{id}/rating": {
+      "put": {
+        "operationId": "rateCollageTheme",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollageRatingDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "tags": [
+          "Collage"
+        ],
+        "x-immich-permission": "asset.read"
       }
     },
     "/config": {
@@ -18613,947 +19607,6 @@
         ],
         "x-immich-permission": "workflow.read"
       }
-    },
-    "/admin/collages/themes/{id}/publication": {
-      "put": {
-        "operationId": "publishCollageTheme",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CollagePublishDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CollageThemeResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "tags": [
-          "Collage"
-        ],
-        "x-immich-admin-only": true,
-        "x-immich-permission": "admin.collage.publish"
-      }
-    },
-    "/collages/open": {
-      "post": {
-        "operationId": "openCollage",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CollageOpenDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CollageCatalogResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "tags": [
-          "Collage"
-        ],
-        "x-immich-permission": "asset.read"
-      }
-    },
-    "/collages/operations": {
-      "post": {
-        "operationId": "createCollageOperation",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CollageStartDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CollageOperationResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "tags": [
-          "Collage"
-        ],
-        "x-immich-permission": "asset.upload"
-      }
-    },
-    "/collages/operations/{id}": {
-      "get": {
-        "operationId": "getCollageOperation",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CollageOperationResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "tags": [
-          "Collage"
-        ],
-        "x-immich-permission": "asset.upload"
-      }
-    },
-    "/collages/operations/{id}/cancel": {
-      "post": {
-        "operationId": "cancelCollageOperation",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CollageOperationResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "tags": [
-          "Collage"
-        ],
-        "x-immich-permission": "asset.upload"
-      }
-    },
-    "/collages/operations/{id}/run": {
-      "post": {
-        "operationId": "runCollageOperation",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CollageOperationResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "tags": [
-          "Collage"
-        ],
-        "x-immich-permission": "asset.upload"
-      }
-    },
-    "/collages/originals/{id}": {
-      "get": {
-        "operationId": "getCollageOriginal",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "tags": [
-          "Collage"
-        ],
-        "x-immich-permission": "asset.download"
-      }
-    },
-    "/collages/resources": {
-      "post": {
-        "operationId": "addCollageResource",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CollageResourceDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CollageResourceResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "tags": [
-          "Collage"
-        ],
-        "x-immich-permission": "asset.upload"
-      }
-    },
-    "/collages/resources/{id}": {
-      "get": {
-        "operationId": "getCollageResource",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "tags": [
-          "Collage"
-        ],
-        "x-immich-permission": "asset.read"
-      }
-    },
-    "/collages/themes": {
-      "post": {
-        "operationId": "createCollageTheme",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CollageThemeSaveDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CollageThemeResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "tags": [
-          "Collage"
-        ],
-        "x-immich-permission": "asset.upload"
-      }
-    },
-    "/collages/themes/import": {
-      "post": {
-        "operationId": "importCollageTheme",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CollageImportDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CollageThemeResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "tags": [
-          "Collage"
-        ],
-        "x-immich-permission": "asset.upload"
-      }
-    },
-    "/collages/themes/{id}": {
-      "delete": {
-        "operationId": "deleteCollageTheme",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "tags": [
-          "Collage"
-        ],
-        "x-immich-permission": "asset.upload"
-      },
-      "put": {
-        "operationId": "updateCollageTheme",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CollageThemeSaveDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CollageThemeResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "tags": [
-          "Collage"
-        ],
-        "x-immich-permission": "asset.upload"
-      }
-    },
-    "/collages/themes/{id}/export": {
-      "get": {
-        "operationId": "exportCollageTheme",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "tags": [
-          "Collage"
-        ],
-        "x-immich-permission": "asset.read"
-      }
-    },
-    "/collages/themes/{id}/preview": {
-      "get": {
-        "operationId": "previewCollageTheme",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "tags": [
-          "Collage"
-        ],
-        "x-immich-permission": "asset.read"
-      }
-    },
-    "/collages/themes/{id}/rating": {
-      "put": {
-        "operationId": "rateCollageTheme",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CollageRatingDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "tags": [
-          "Collage"
-        ],
-        "x-immich-permission": "asset.read"
-      }
-    },
-    "/collages/backgrounds": {
-      "get": {
-        "operationId": "listCollageBackgrounds",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/CollageBackgroundResponseDto"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "tags": [
-          "Collage"
-        ],
-        "x-immich-permission": "asset.read"
-      }
-    },
-    "/collages/backgrounds/{id}": {
-      "put": {
-        "operationId": "renameCollageBackground",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CollageBackgroundNameDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "tags": [
-          "Collage"
-        ],
-        "x-immich-permission": "asset.upload"
-      },
-      "delete": {
-        "operationId": "removeCollageBackground",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "tags": [
-          "Collage"
-        ],
-        "x-immich-permission": "asset.upload"
-      }
-    },
-    "/collages/backgrounds/{id}/publication": {
-      "post": {
-        "operationId": "publishCollageBackground",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CollageBackgroundResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "tags": [
-          "Collage"
-        ],
-        "x-immich-admin-only": true,
-        "x-immich-permission": "admin.collage.publish"
-      }
-    },
-    "/collages/backgrounds/{id}/preview": {
-      "get": {
-        "operationId": "previewCollageBackground",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "tags": [
-          "Collage"
-        ],
-        "x-immich-permission": "asset.read"
-      }
-    },
-    "/assets/{id}/edits/copy": {
-      "post": {
-        "operationId": "saveEditedCopy",
-        "summary": "Save edits as an independent photo, retaining source metadata",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AssetEditsCopyDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Edited photo created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AssetMediaResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Assets"
-        ],
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "x-immich-permission": "asset.upload",
-        "description": "Requires source editing permission and upload permission. Saves an independent image with source metadata."
-      }
     }
   },
   "info": {
@@ -19871,6 +19924,97 @@
         },
         "required": [
           "albumUsers"
+        ],
+        "type": "object"
+      },
+      "AdjustParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "blackPoint": {
+            "format": "double",
+            "maximum": 100,
+            "minimum": -100,
+            "type": "number"
+          },
+          "brightness": {
+            "format": "double",
+            "maximum": 100,
+            "minimum": -100,
+            "type": "number"
+          },
+          "contrast": {
+            "format": "double",
+            "maximum": 100,
+            "minimum": -100,
+            "type": "number"
+          },
+          "filter": {
+            "description": "Filter: original, monochrome, warm, cool or soft",
+            "pattern": "^(original|monochrome|warm|cool|soft)$",
+            "type": "string"
+          },
+          "highlights": {
+            "format": "double",
+            "maximum": 100,
+            "minimum": -100,
+            "type": "number"
+          },
+          "intensity": {
+            "format": "double",
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          "saturation": {
+            "format": "double",
+            "maximum": 100,
+            "minimum": -100,
+            "type": "number"
+          },
+          "shadows": {
+            "format": "double",
+            "maximum": 100,
+            "minimum": -100,
+            "type": "number"
+          },
+          "temperature": {
+            "format": "double",
+            "maximum": 100,
+            "minimum": -100,
+            "type": "number"
+          },
+          "tint": {
+            "format": "double",
+            "maximum": 100,
+            "minimum": -100,
+            "type": "number"
+          },
+          "version": {
+            "description": "Adjustment format version (1)",
+            "maximum": 1,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "whitePoint": {
+            "format": "double",
+            "maximum": 100,
+            "minimum": -100,
+            "type": "number"
+          }
+        },
+        "required": [
+          "blackPoint",
+          "brightness",
+          "contrast",
+          "filter",
+          "highlights",
+          "intensity",
+          "saturation",
+          "shadows",
+          "temperature",
+          "tint",
+          "version",
+          "whitePoint"
         ],
         "type": "object"
       },
@@ -21767,10 +21911,10 @@
         "description": "Type of edit action to perform",
         "enum": [
           "crop",
-          "rotate",
-          "mirror",
+          "adjust",
           "straighten",
-          "adjust"
+          "rotate",
+          "mirror"
         ],
         "type": "string"
       },
@@ -21794,7 +21938,7 @@
                 "$ref": "#/components/schemas/StraightenParameters"
               },
               {
-                "$ref": "#/components/schemas/PhotoAdjustments"
+                "$ref": "#/components/schemas/AdjustParameters"
               }
             ],
             "description": "List of edit actions to apply (crop, rotate, mirror, or straighten)"
@@ -21832,7 +21976,7 @@
                 "$ref": "#/components/schemas/StraightenParameters"
               },
               {
-                "$ref": "#/components/schemas/PhotoAdjustments"
+                "$ref": "#/components/schemas/AdjustParameters"
               }
             ],
             "description": "List of edit actions to apply (crop, rotate, mirror, or straighten)"
@@ -21842,6 +21986,28 @@
           "action",
           "id",
           "parameters"
+        ],
+        "type": "object"
+      },
+      "AssetEditsCopyDto": {
+        "properties": {
+          "edits": {
+            "items": {
+              "$ref": "#/components/schemas/AssetEditActionItemDto"
+            },
+            "type": "array"
+          },
+          "supportsAdjustments": {
+            "description": "Client supports versioned photo adjustments",
+            "type": "boolean"
+          },
+          "supportsStraighten": {
+            "description": "Client can preserve and edit fine straightening",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "edits"
         ],
         "type": "object"
       },
@@ -21855,13 +22021,13 @@
             "minItems": 1,
             "type": "array"
           },
-          "supportsStraighten": {
-            "type": "boolean",
-            "description": "Client can preserve and edit fine straightening"
-          },
           "supportsAdjustments": {
-            "type": "boolean",
-            "description": "Client supports versioned photo adjustments"
+            "description": "Client supports versioned photo adjustments",
+            "type": "boolean"
+          },
+          "supportsStraighten": {
+            "description": "Client can preserve and edit fine straightening",
+            "type": "boolean"
           }
         },
         "required": [
@@ -23177,6 +23343,905 @@
           "createdAt",
           "id",
           "userId"
+        ],
+        "type": "object"
+      },
+      "CollageBackgroundNameDto": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "CollageBackgroundResponseDto": {
+        "properties": {
+          "builtin": {
+            "nullable": true,
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "inUse": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "scope": {
+            "enum": [
+              "shared",
+              "private"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "builtin",
+          "category",
+          "id",
+          "inUse",
+          "name",
+          "scope"
+        ],
+        "type": "object"
+      },
+      "CollageCatalogResponseDto": {
+        "properties": {
+          "generatedAt": {
+            "type": "string"
+          },
+          "periodStart": {
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "properties": {
+                "focus": {
+                  "properties": {
+                    "height": {
+                      "format": "double",
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "width": {
+                      "format": "double",
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "x": {
+                      "format": "double",
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "y": {
+                      "format": "double",
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "y",
+                    "width",
+                    "height"
+                  ],
+                  "type": "object"
+                },
+                "height": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "type": "integer"
+                },
+                "id": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "width": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "width",
+                "height"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "themes": {
+            "items": {
+              "properties": {
+                "definition": {
+                  "$ref": "#/components/schemas/CollageThemeDefinition"
+                },
+                "group": {
+                  "enum": [
+                    "personal",
+                    "weekly",
+                    "other"
+                  ],
+                  "type": "string"
+                },
+                "id": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "ownerId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "published": {
+                  "type": "boolean"
+                },
+                "rating": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "type": "integer"
+                },
+                "revisionId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "uses": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "type": "integer"
+                },
+                "weeklyUses": {
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "ownerId",
+                "revisionId",
+                "published",
+                "definition",
+                "rating",
+                "uses",
+                "weeklyUses",
+                "group"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "generatedAt",
+          "periodStart",
+          "sources",
+          "themes"
+        ],
+        "type": "object"
+      },
+      "CollageImportDto": {
+        "additionalProperties": false,
+        "properties": {
+          "definition": {
+            "$ref": "#/components/schemas/CollageThemeDefinition"
+          },
+          "resources": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "data": {
+                  "maxLength": 11200000,
+                  "pattern": "^data:image\\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$",
+                  "type": "string"
+                },
+                "id": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "data"
+              ],
+              "type": "object"
+            },
+            "maxItems": 1,
+            "type": "array"
+          },
+          "version": {
+            "enum": [
+              1
+            ],
+            "type": "integer"
+          }
+        },
+        "required": [
+          "definition",
+          "resources",
+          "version"
+        ],
+        "type": "object"
+      },
+      "CollageOpenDto": {
+        "additionalProperties": false,
+        "properties": {
+          "assetIds": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "assetIds"
+        ],
+        "type": "object"
+      },
+      "CollageOperationResponseDto": {
+        "properties": {
+          "assetId": {
+            "format": "uuid",
+            "nullable": true,
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "error": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "progress": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "rendering",
+              "tagging",
+              "complete",
+              "cancelled",
+              "failed"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "assetId",
+          "error",
+          "id",
+          "progress",
+          "status"
+        ],
+        "type": "object"
+      },
+      "CollagePublishDto": {
+        "additionalProperties": false,
+        "properties": {
+          "published": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "published"
+        ],
+        "type": "object"
+      },
+      "CollageRatingDto": {
+        "additionalProperties": false,
+        "properties": {
+          "rating": {
+            "maximum": 5,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rating"
+        ],
+        "type": "object"
+      },
+      "CollageResourceDto": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "maxLength": 11200000,
+            "pattern": "^data:image\\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "CollageResourceResponseDto": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "CollageStartDto": {
+        "additionalProperties": false,
+        "properties": {
+          "acceptedWarnings": {
+            "type": "boolean"
+          },
+          "checkedCrops": {
+            "type": "boolean"
+          },
+          "document": {
+            "additionalProperties": false,
+            "properties": {
+              "photos": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "assetId": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "fit": {
+                      "enum": [
+                        "contain",
+                        "cover"
+                      ],
+                      "type": "string"
+                    },
+                    "frameId": {
+                      "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+                      "type": "string"
+                    },
+                    "positionX": {
+                      "format": "double",
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "positionY": {
+                      "format": "double",
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "rotation": {
+                      "format": "double",
+                      "maximum": 180,
+                      "minimum": -180,
+                      "type": "number"
+                    },
+                    "zoom": {
+                      "format": "double",
+                      "maximum": 8,
+                      "minimum": 1,
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "frameId",
+                    "assetId",
+                    "zoom",
+                    "rotation",
+                    "positionX",
+                    "positionY"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 10,
+                "minItems": 1,
+                "type": "array"
+              },
+              "revisionId": {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "theme": {
+                "$ref": "#/components/schemas/CollageThemeDefinition"
+              },
+              "themeId": {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "themeId",
+              "revisionId",
+              "theme",
+              "photos"
+            ],
+            "type": "object"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "acceptedWarnings",
+          "document",
+          "id"
+        ],
+        "type": "object"
+      },
+      "CollageThemeDefinition": {
+        "additionalProperties": false,
+        "properties": {
+          "adaptation": {
+            "additionalProperties": false,
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "layout": {
+                "enum": [
+                  "grid",
+                  "hero",
+                  "columns",
+                  "strip",
+                  "constellation",
+                  "corona",
+                  "cascade",
+                  "wave",
+                  "gallery",
+                  "fan",
+                  "islands",
+                  "corner",
+                  "horizons",
+                  "spiral"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "enabled",
+              "layout"
+            ],
+            "type": "object"
+          },
+          "background": {
+            "additionalProperties": false,
+            "properties": {
+              "color": {
+                "pattern": "^#[\\da-f]{6}$",
+                "type": "string"
+              },
+              "fit": {
+                "enum": [
+                  "cover",
+                  "contain",
+                  "repeat"
+                ],
+                "type": "string"
+              },
+              "resourceId": {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "color",
+              "fit"
+            ],
+            "type": "object"
+          },
+          "format": {
+            "enum": [
+              "jpeg",
+              "png"
+            ],
+            "type": "string"
+          },
+          "frames": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "border": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "color": {
+                      "pattern": "^#[\\da-f]{6}$",
+                      "type": "string"
+                    },
+                    "width": {
+                      "format": "double",
+                      "maximum": 100,
+                      "minimum": 0,
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "color",
+                    "width"
+                  ],
+                  "type": "object"
+                },
+                "height": {
+                  "format": "double",
+                  "maximum": 1,
+                  "minimum": 0.04,
+                  "type": "number"
+                },
+                "id": {
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+                  "type": "string"
+                },
+                "rotation": {
+                  "format": "double",
+                  "maximum": 180,
+                  "minimum": -180,
+                  "type": "number"
+                },
+                "width": {
+                  "format": "double",
+                  "maximum": 1,
+                  "minimum": 0.04,
+                  "type": "number"
+                },
+                "x": {
+                  "format": "double",
+                  "maximum": 1,
+                  "minimum": -1,
+                  "type": "number"
+                },
+                "y": {
+                  "format": "double",
+                  "maximum": 1,
+                  "minimum": -1,
+                  "type": "number"
+                },
+                "z": {
+                  "maximum": 1000,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "x",
+                "y",
+                "width",
+                "height",
+                "rotation",
+                "z"
+              ],
+              "type": "object"
+            },
+            "maxItems": 10,
+            "type": "array"
+          },
+          "gapMm": {
+            "format": "double",
+            "maximum": 8,
+            "minimum": 0,
+            "type": "number"
+          },
+          "height": {
+            "maximum": 8000,
+            "minimum": 600,
+            "type": "integer"
+          },
+          "layers": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "align": {
+                  "enum": [
+                    "left",
+                    "center",
+                    "right"
+                  ],
+                  "type": "string"
+                },
+                "bold": {
+                  "type": "boolean"
+                },
+                "color": {
+                  "pattern": "^#[\\da-f]{6}$",
+                  "type": "string"
+                },
+                "font": {
+                  "enum": [
+                    "DejaVu Sans",
+                    "DejaVu Serif",
+                    "DejaVu Sans Mono"
+                  ],
+                  "type": "string"
+                },
+                "height": {
+                  "format": "double",
+                  "maximum": 1,
+                  "minimum": 0.01,
+                  "type": "number"
+                },
+                "id": {
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+                  "type": "string"
+                },
+                "italic": {
+                  "type": "boolean"
+                },
+                "rotation": {
+                  "format": "double",
+                  "maximum": 180,
+                  "minimum": -180,
+                  "type": "number"
+                },
+                "size": {
+                  "format": "double",
+                  "maximum": 1200,
+                  "minimum": 12,
+                  "type": "number"
+                },
+                "stickerId": {
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+                  "type": "string"
+                },
+                "text": {
+                  "maxLength": 2000,
+                  "type": "string"
+                },
+                "type": {
+                  "enum": [
+                    "text",
+                    "sticker"
+                  ],
+                  "type": "string"
+                },
+                "underline": {
+                  "type": "boolean"
+                },
+                "width": {
+                  "format": "double",
+                  "maximum": 1,
+                  "minimum": 0.01,
+                  "type": "number"
+                },
+                "x": {
+                  "format": "double",
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "y": {
+                  "format": "double",
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "z": {
+                  "maximum": 1000,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "x",
+                "y",
+                "width",
+                "height",
+                "rotation",
+                "z",
+                "text",
+                "font",
+                "size",
+                "color",
+                "bold",
+                "italic",
+                "underline",
+                "align"
+              ],
+              "type": "object"
+            },
+            "maxItems": 40,
+            "type": "array"
+          },
+          "layout": {
+            "enum": [
+              "grid",
+              "hero",
+              "columns",
+              "strip",
+              "constellation",
+              "corona",
+              "cascade",
+              "wave",
+              "gallery",
+              "fan",
+              "islands",
+              "corner",
+              "horizons",
+              "spiral",
+              "free"
+            ],
+            "type": "string"
+          },
+          "marginMm": {
+            "format": "double",
+            "maximum": 20,
+            "minimum": 0,
+            "type": "number"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "photoBorder": {
+            "additionalProperties": false,
+            "properties": {
+              "color": {
+                "pattern": "^#[\\da-f]{6}$",
+                "type": "string"
+              },
+              "width": {
+                "format": "double",
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "color",
+              "width"
+            ],
+            "type": "object"
+          },
+          "version": {
+            "enum": [
+              1
+            ],
+            "type": "integer"
+          },
+          "width": {
+            "maximum": 8000,
+            "minimum": 600,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "background",
+          "format",
+          "frames",
+          "gapMm",
+          "height",
+          "layers",
+          "layout",
+          "marginMm",
+          "name",
+          "version",
+          "width"
+        ],
+        "type": "object"
+      },
+      "CollageThemeResponseDto": {
+        "properties": {
+          "definition": {
+            "$ref": "#/components/schemas/CollageThemeDefinition"
+          },
+          "group": {
+            "enum": [
+              "personal",
+              "weekly",
+              "other"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "ownerId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "published": {
+            "type": "boolean"
+          },
+          "rating": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "revisionId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "uses": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          "weeklyUses": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "definition",
+          "group",
+          "id",
+          "ownerId",
+          "published",
+          "rating",
+          "revisionId",
+          "uses",
+          "weeklyUses"
+        ],
+        "type": "object"
+      },
+      "CollageThemeSaveDto": {
+        "additionalProperties": false,
+        "properties": {
+          "definition": {
+            "$ref": "#/components/schemas/CollageThemeDefinition"
+          },
+          "expectedRevision": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "definition"
         ],
         "type": "object"
       },
@@ -26731,6 +27796,7 @@
         "description": "List of permissions",
         "enum": [
           "all",
+          "admin.collage.publish",
           "activity.create",
           "activity.read",
           "activity.update",
@@ -26901,8 +27967,7 @@
           "adminUser.update",
           "adminUser.delete",
           "adminSession.read",
-          "adminAuth.unlinkAll",
-          "admin.collage.publish"
+          "adminAuth.unlinkAll"
         ],
         "type": "string"
       },
@@ -27233,6 +28298,23 @@
           "type": "object"
         },
         "type": "array"
+      },
+      "PhotoRetouchPreviewDto": {
+        "additionalProperties": false,
+        "properties": {
+          "preview": {
+            "description": "Base64 PNG of the visible crop",
+            "format": "base64",
+            "maxLength": 380000,
+            "minLength": 1,
+            "pattern": "^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "preview"
+        ],
+        "type": "object"
       },
       "PinCodeChangeDto": {
         "properties": {
@@ -31606,16 +32688,31 @@
       "StorageFolder": {
         "description": "Storage folder",
         "enum": [
+          "collage-themes",
+          "collage-backgrounds",
           "encoded-video",
           "library",
           "upload",
           "profile",
           "thumbs",
-          "backups",
-          "collage-themes",
-          "collage-backgrounds"
+          "backups"
         ],
         "type": "string"
+      },
+      "StraightenParameters": {
+        "properties": {
+          "angle": {
+            "description": "Fine rotation in degrees, applied before crop",
+            "format": "double",
+            "maximum": 45,
+            "minimum": -45,
+            "type": "number"
+          }
+        },
+        "required": [
+          "angle"
+        ],
+        "type": "object"
       },
       "StringFilter": {
         "properties": {
@@ -32022,12 +33119,12 @@
       "SyncAssetEditV1": {
         "properties": {
           "action": {
-            "type": "string",
             "enum": [
               "crop",
               "rotate",
               "mirror"
-            ]
+            ],
+            "type": "string"
           },
           "assetId": {
             "description": "Asset ID",
@@ -32519,42 +33616,42 @@
             "type": "number"
           },
           "x1": {
-            "description": "Top-left X coordinate (normalized 0â€“1)",
+            "description": "Top-left X coordinate (normalized 0–1)",
             "format": "double",
             "type": "number"
           },
           "x2": {
-            "description": "Top-right X coordinate (normalized 0â€“1)",
+            "description": "Top-right X coordinate (normalized 0–1)",
             "format": "double",
             "type": "number"
           },
           "x3": {
-            "description": "Bottom-right X coordinate (normalized 0â€“1)",
+            "description": "Bottom-right X coordinate (normalized 0–1)",
             "format": "double",
             "type": "number"
           },
           "x4": {
-            "description": "Bottom-left X coordinate (normalized 0â€“1)",
+            "description": "Bottom-left X coordinate (normalized 0–1)",
             "format": "double",
             "type": "number"
           },
           "y1": {
-            "description": "Top-left Y coordinate (normalized 0â€“1)",
+            "description": "Top-left Y coordinate (normalized 0–1)",
             "format": "double",
             "type": "number"
           },
           "y2": {
-            "description": "Top-right Y coordinate (normalized 0â€“1)",
+            "description": "Top-right Y coordinate (normalized 0–1)",
             "format": "double",
             "type": "number"
           },
           "y3": {
-            "description": "Bottom-right Y coordinate (normalized 0â€“1)",
+            "description": "Bottom-right Y coordinate (normalized 0–1)",
             "format": "double",
             "type": "number"
           },
           "y4": {
-            "description": "Bottom-left Y coordinate (normalized 0â€“1)",
+            "description": "Bottom-left Y coordinate (normalized 0–1)",
             "format": "double",
             "type": "number"
           }
@@ -34121,7 +35218,7 @@
             "type": "array"
           },
           "projectionType": {
-            "description": "Array of projection types for 360Â° content (e.g., \"EQUIRECTANGULAR\", \"CUBEFACE\", \"CYLINDRICAL\")",
+            "description": "Array of projection types for 360° content (e.g., \"EQUIRECTANGULAR\", \"CUBEFACE\", \"CYLINDRICAL\")",
             "items": {
               "nullable": true,
               "type": "string"
@@ -35731,1024 +36828,6 @@
           }
         },
         "type": "object"
-      },
-      "CollageCatalogResponseDto": {
-        "properties": {
-          "generatedAt": {
-            "type": "string"
-          },
-          "periodStart": {
-            "type": "string"
-          },
-          "sources": {
-            "items": {
-              "properties": {
-                "focus": {
-                  "type": "object",
-                  "properties": {
-                    "x": {
-                      "type": "number",
-                      "format": "double",
-                      "minimum": 0,
-                      "maximum": 1
-                    },
-                    "y": {
-                      "type": "number",
-                      "format": "double",
-                      "minimum": 0,
-                      "maximum": 1
-                    },
-                    "width": {
-                      "type": "number",
-                      "format": "double",
-                      "minimum": 0,
-                      "maximum": 1
-                    },
-                    "height": {
-                      "type": "number",
-                      "format": "double",
-                      "minimum": 0,
-                      "maximum": 1
-                    }
-                  },
-                  "required": [
-                    "x",
-                    "y",
-                    "width",
-                    "height"
-                  ]
-                },
-                "height": {
-                  "maximum": 9007199254740991,
-                  "minimum": -9007199254740991,
-                  "type": "integer"
-                },
-                "id": {
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                  "type": "string"
-                },
-                "name": {
-                  "type": "string"
-                },
-                "width": {
-                  "maximum": 9007199254740991,
-                  "minimum": -9007199254740991,
-                  "type": "integer"
-                }
-              },
-              "required": [
-                "id",
-                "name",
-                "width",
-                "height"
-              ],
-              "type": "object"
-            },
-            "type": "array"
-          },
-          "themes": {
-            "items": {
-              "properties": {
-                "definition": {
-                  "$ref": "#/components/schemas/CollageThemeDefinition"
-                },
-                "group": {
-                  "enum": [
-                    "personal",
-                    "weekly",
-                    "other"
-                  ],
-                  "type": "string"
-                },
-                "id": {
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                  "type": "string"
-                },
-                "ownerId": {
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                  "type": "string"
-                },
-                "published": {
-                  "type": "boolean"
-                },
-                "rating": {
-                  "maximum": 9007199254740991,
-                  "minimum": -9007199254740991,
-                  "type": "integer"
-                },
-                "revisionId": {
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                  "type": "string"
-                },
-                "uses": {
-                  "maximum": 9007199254740991,
-                  "minimum": -9007199254740991,
-                  "type": "integer"
-                },
-                "weeklyUses": {
-                  "maximum": 9007199254740991,
-                  "minimum": -9007199254740991,
-                  "type": "integer"
-                }
-              },
-              "required": [
-                "id",
-                "ownerId",
-                "revisionId",
-                "published",
-                "definition",
-                "rating",
-                "uses",
-                "weeklyUses",
-                "group"
-              ],
-              "type": "object"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "generatedAt",
-          "periodStart",
-          "sources",
-          "themes"
-        ],
-        "type": "object"
-      },
-      "CollageImportDto": {
-        "additionalProperties": false,
-        "properties": {
-          "definition": {
-            "$ref": "#/components/schemas/CollageThemeDefinition"
-          },
-          "resources": {
-            "items": {
-              "additionalProperties": false,
-              "properties": {
-                "data": {
-                  "maxLength": 11200000,
-                  "pattern": "^data:image\\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$",
-                  "type": "string"
-                },
-                "id": {
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "id",
-                "data"
-              ],
-              "type": "object"
-            },
-            "maxItems": 1,
-            "type": "array"
-          },
-          "version": {
-            "enum": [
-              1
-            ],
-            "type": "integer"
-          }
-        },
-        "required": [
-          "definition",
-          "resources",
-          "version"
-        ],
-        "type": "object"
-      },
-      "CollageOpenDto": {
-        "additionalProperties": false,
-        "properties": {
-          "assetIds": {
-            "items": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "type": "string"
-            },
-            "maxItems": 10,
-            "minItems": 1,
-            "type": "array"
-          }
-        },
-        "required": [
-          "assetIds"
-        ],
-        "type": "object"
-      },
-      "CollageOperationResponseDto": {
-        "properties": {
-          "assetId": {
-            "format": "uuid",
-            "nullable": true,
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "type": "string"
-          },
-          "error": {
-            "nullable": true,
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "type": "string"
-          },
-          "progress": {
-            "maximum": 9007199254740991,
-            "minimum": -9007199254740991,
-            "type": "integer"
-          },
-          "status": {
-            "enum": [
-              "pending",
-              "rendering",
-              "tagging",
-              "complete",
-              "cancelled",
-              "failed"
-            ],
-            "type": "string"
-          }
-        },
-        "required": [
-          "assetId",
-          "error",
-          "id",
-          "progress",
-          "status"
-        ],
-        "type": "object"
-      },
-      "CollagePublishDto": {
-        "additionalProperties": false,
-        "properties": {
-          "published": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "published"
-        ],
-        "type": "object"
-      },
-      "CollageRatingDto": {
-        "additionalProperties": false,
-        "properties": {
-          "rating": {
-            "maximum": 5,
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "rating"
-        ],
-        "type": "object"
-      },
-      "CollageResourceDto": {
-        "additionalProperties": false,
-        "properties": {
-          "data": {
-            "maxLength": 11200000,
-            "pattern": "^data:image\\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$",
-            "type": "string"
-          },
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 100
-          }
-        },
-        "required": [
-          "data"
-        ],
-        "type": "object"
-      },
-      "CollageResourceResponseDto": {
-        "properties": {
-          "id": {
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id"
-        ],
-        "type": "object"
-      },
-      "CollageStartDto": {
-        "additionalProperties": false,
-        "properties": {
-          "acceptedWarnings": {
-            "type": "boolean"
-          },
-          "checkedCrops": {
-            "type": "boolean"
-          },
-          "document": {
-            "additionalProperties": false,
-            "properties": {
-              "photos": {
-                "items": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "assetId": {
-                      "format": "uuid",
-                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                      "type": "string"
-                    },
-                    "fit": {
-                      "enum": [
-                        "contain",
-                        "cover"
-                      ],
-                      "type": "string"
-                    },
-                    "frameId": {
-                      "pattern": "^[a-zA-Z0-9_-]{1,64}$",
-                      "type": "string"
-                    },
-                    "positionX": {
-                      "format": "double",
-                      "maximum": 1,
-                      "minimum": 0,
-                      "type": "number"
-                    },
-                    "positionY": {
-                      "format": "double",
-                      "maximum": 1,
-                      "minimum": 0,
-                      "type": "number"
-                    },
-                    "rotation": {
-                      "format": "double",
-                      "maximum": 180,
-                      "minimum": -180,
-                      "type": "number"
-                    },
-                    "zoom": {
-                      "format": "double",
-                      "maximum": 8,
-                      "minimum": 1,
-                      "type": "number"
-                    }
-                  },
-                  "required": [
-                    "frameId",
-                    "assetId",
-                    "zoom",
-                    "rotation",
-                    "positionX",
-                    "positionY"
-                  ],
-                  "type": "object"
-                },
-                "maxItems": 10,
-                "minItems": 1,
-                "type": "array"
-              },
-              "revisionId": {
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                "type": "string"
-              },
-              "theme": {
-                "$ref": "#/components/schemas/CollageThemeDefinition"
-              },
-              "themeId": {
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                "type": "string"
-              }
-            },
-            "required": [
-              "themeId",
-              "revisionId",
-              "theme",
-              "photos"
-            ],
-            "type": "object"
-          },
-          "id": {
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "type": "string"
-          }
-        },
-        "required": [
-          "acceptedWarnings",
-          "document",
-          "id"
-        ],
-        "type": "object"
-      },
-      "CollageThemeDefinition": {
-        "additionalProperties": false,
-        "properties": {
-          "adaptation": {
-            "type": "object",
-            "properties": {
-              "enabled": {
-                "type": "boolean"
-              },
-              "layout": {
-                "type": "string",
-                "enum": [
-                  "grid",
-                  "hero",
-                  "columns",
-                  "strip",
-                  "constellation",
-                  "corona",
-                  "cascade",
-                  "wave",
-                  "gallery",
-                  "fan",
-                  "islands",
-                  "corner",
-                  "horizons",
-                  "spiral"
-                ]
-              }
-            },
-            "required": [
-              "enabled",
-              "layout"
-            ],
-            "additionalProperties": false
-          },
-          "background": {
-            "additionalProperties": false,
-            "properties": {
-              "color": {
-                "pattern": "^#[\\da-f]{6}$",
-                "type": "string"
-              },
-              "fit": {
-                "enum": [
-                  "cover",
-                  "contain",
-                  "repeat"
-                ],
-                "type": "string"
-              },
-              "resourceId": {
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                "type": "string"
-              }
-            },
-            "required": [
-              "color",
-              "fit"
-            ],
-            "type": "object"
-          },
-          "format": {
-            "enum": [
-              "jpeg",
-              "png"
-            ],
-            "type": "string"
-          },
-          "frames": {
-            "items": {
-              "additionalProperties": false,
-              "properties": {
-                "border": {
-                  "additionalProperties": false,
-                  "type": "object",
-                  "properties": {
-                    "color": {
-                      "type": "string",
-                      "pattern": "^#[\\da-f]{6}$"
-                    },
-                    "width": {
-                      "type": "number",
-                      "format": "double",
-                      "minimum": 0,
-                      "maximum": 100
-                    }
-                  },
-                  "required": [
-                    "color",
-                    "width"
-                  ]
-                },
-                "height": {
-                  "format": "double",
-                  "maximum": 1,
-                  "minimum": 0.04,
-                  "type": "number"
-                },
-                "id": {
-                  "pattern": "^[a-zA-Z0-9_-]{1,64}$",
-                  "type": "string"
-                },
-                "rotation": {
-                  "format": "double",
-                  "maximum": 180,
-                  "minimum": -180,
-                  "type": "number"
-                },
-                "width": {
-                  "format": "double",
-                  "maximum": 1,
-                  "minimum": 0.04,
-                  "type": "number"
-                },
-                "x": {
-                  "format": "double",
-                  "maximum": 1,
-                  "minimum": -1,
-                  "type": "number"
-                },
-                "y": {
-                  "format": "double",
-                  "maximum": 1,
-                  "minimum": -1,
-                  "type": "number"
-                },
-                "z": {
-                  "maximum": 1000,
-                  "minimum": 0,
-                  "type": "integer"
-                }
-              },
-              "required": [
-                "id",
-                "x",
-                "y",
-                "width",
-                "height",
-                "rotation",
-                "z"
-              ],
-              "type": "object"
-            },
-            "maxItems": 10,
-            "type": "array"
-          },
-          "gapMm": {
-            "format": "double",
-            "maximum": 8,
-            "minimum": 0,
-            "type": "number"
-          },
-          "height": {
-            "maximum": 8000,
-            "minimum": 600,
-            "type": "integer"
-          },
-          "layers": {
-            "items": {
-              "additionalProperties": false,
-              "properties": {
-                "align": {
-                  "enum": [
-                    "left",
-                    "center",
-                    "right"
-                  ],
-                  "type": "string"
-                },
-                "bold": {
-                  "type": "boolean"
-                },
-                "color": {
-                  "pattern": "^#[\\da-f]{6}$",
-                  "type": "string"
-                },
-                "font": {
-                  "enum": [
-                    "DejaVu Sans",
-                    "DejaVu Serif",
-                    "DejaVu Sans Mono"
-                  ],
-                  "type": "string"
-                },
-                "height": {
-                  "format": "double",
-                  "maximum": 1,
-                  "minimum": 0.01,
-                  "type": "number"
-                },
-                "id": {
-                  "pattern": "^[a-zA-Z0-9_-]{1,64}$",
-                  "type": "string"
-                },
-                "italic": {
-                  "type": "boolean"
-                },
-                "rotation": {
-                  "format": "double",
-                  "maximum": 180,
-                  "minimum": -180,
-                  "type": "number"
-                },
-                "size": {
-                  "format": "double",
-                  "maximum": 1200,
-                  "minimum": 12,
-                  "type": "number"
-                },
-                "stickerId": {
-                  "pattern": "^[a-zA-Z0-9_-]{1,64}$",
-                  "type": "string"
-                },
-                "text": {
-                  "maxLength": 2000,
-                  "type": "string"
-                },
-                "type": {
-                  "enum": [
-                    "text",
-                    "sticker"
-                  ],
-                  "type": "string"
-                },
-                "underline": {
-                  "type": "boolean"
-                },
-                "width": {
-                  "format": "double",
-                  "maximum": 1,
-                  "minimum": 0.01,
-                  "type": "number"
-                },
-                "x": {
-                  "format": "double",
-                  "maximum": 1,
-                  "minimum": 0,
-                  "type": "number"
-                },
-                "y": {
-                  "format": "double",
-                  "maximum": 1,
-                  "minimum": 0,
-                  "type": "number"
-                },
-                "z": {
-                  "maximum": 1000,
-                  "minimum": 0,
-                  "type": "integer"
-                }
-              },
-              "required": [
-                "id",
-                "type",
-                "x",
-                "y",
-                "width",
-                "height",
-                "rotation",
-                "z",
-                "text",
-                "font",
-                "size",
-                "color",
-                "bold",
-                "italic",
-                "underline",
-                "align"
-              ],
-              "type": "object"
-            },
-            "maxItems": 40,
-            "type": "array"
-          },
-          "layout": {
-            "type": "string",
-            "enum": [
-              "grid",
-              "hero",
-              "columns",
-              "strip",
-              "constellation",
-              "corona",
-              "cascade",
-              "wave",
-              "gallery",
-              "fan",
-              "islands",
-              "corner",
-              "horizons",
-              "spiral",
-              "free"
-            ]
-          },
-          "marginMm": {
-            "format": "double",
-            "maximum": 20,
-            "minimum": 0,
-            "type": "number"
-          },
-          "name": {
-            "maxLength": 100,
-            "minLength": 1,
-            "type": "string"
-          },
-          "photoBorder": {
-            "additionalProperties": false,
-            "type": "object",
-            "properties": {
-              "color": {
-                "type": "string",
-                "pattern": "^#[\\da-f]{6}$"
-              },
-              "width": {
-                "type": "number",
-                "format": "double",
-                "minimum": 0,
-                "maximum": 100
-              }
-            },
-            "required": [
-              "color",
-              "width"
-            ]
-          },
-          "version": {
-            "enum": [
-              1
-            ],
-            "type": "integer"
-          },
-          "width": {
-            "maximum": 8000,
-            "minimum": 600,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "background",
-          "format",
-          "frames",
-          "gapMm",
-          "height",
-          "layers",
-          "layout",
-          "marginMm",
-          "name",
-          "version",
-          "width"
-        ],
-        "type": "object"
-      },
-      "CollageThemeResponseDto": {
-        "properties": {
-          "definition": {
-            "$ref": "#/components/schemas/CollageThemeDefinition"
-          },
-          "group": {
-            "enum": [
-              "personal",
-              "weekly",
-              "other"
-            ],
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "type": "string"
-          },
-          "ownerId": {
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "type": "string"
-          },
-          "published": {
-            "type": "boolean"
-          },
-          "rating": {
-            "maximum": 9007199254740991,
-            "minimum": -9007199254740991,
-            "type": "integer"
-          },
-          "revisionId": {
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "type": "string"
-          },
-          "uses": {
-            "maximum": 9007199254740991,
-            "minimum": -9007199254740991,
-            "type": "integer"
-          },
-          "weeklyUses": {
-            "maximum": 9007199254740991,
-            "minimum": -9007199254740991,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "definition",
-          "group",
-          "id",
-          "ownerId",
-          "published",
-          "rating",
-          "revisionId",
-          "uses",
-          "weeklyUses"
-        ],
-        "type": "object"
-      },
-      "CollageThemeSaveDto": {
-        "additionalProperties": false,
-        "properties": {
-          "definition": {
-            "$ref": "#/components/schemas/CollageThemeDefinition"
-          },
-          "expectedRevision": {
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "type": "string"
-          }
-        },
-        "required": [
-          "definition"
-        ],
-        "type": "object"
-      },
-      "CollageBackgroundNameDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 100
-          }
-        },
-        "required": [
-          "name"
-        ],
-        "additionalProperties": false
-      },
-      "CollageBackgroundResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "name": {
-            "type": "string"
-          },
-          "category": {
-            "type": "string"
-          },
-          "scope": {
-            "type": "string",
-            "enum": [
-              "shared",
-              "private"
-            ]
-          },
-          "builtin": {
-            "type": "string",
-            "nullable": true
-          },
-          "inUse": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "category",
-          "scope",
-          "builtin",
-          "inUse"
-        ]
-      },
-      "StraightenParameters": {
-        "type": "object",
-        "properties": {
-          "angle": {
-            "type": "number",
-            "minimum": -45,
-            "maximum": 45,
-            "description": "Fine rotation in degrees, applied before crop"
-          }
-        },
-        "required": [
-          "angle"
-        ]
-      },
-      "AssetEditsCopyDto": {
-        "properties": {
-          "edits": {
-            "description": "List of edit actions to apply (crop, rotate, mirror, or straighten)",
-            "items": {
-              "$ref": "#/components/schemas/AssetEditActionItemDto"
-            },
-            "type": "array"
-          },
-          "supportsAdjustments": {
-            "type": "boolean",
-            "description": "Client supports versioned photo adjustments"
-          }
-        },
-        "required": [
-          "edits"
-        ],
-        "type": "object"
-      },
-      "PhotoAdjustments": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "brightness",
-          "contrast",
-          "highlights",
-          "shadows",
-          "whitePoint",
-          "blackPoint",
-          "saturation",
-          "temperature",
-          "tint",
-          "version",
-          "filter",
-          "intensity"
-        ],
-        "properties": {
-          "brightness": {
-            "type": "number",
-            "minimum": -100,
-            "maximum": 100
-          },
-          "contrast": {
-            "type": "number",
-            "minimum": -100,
-            "maximum": 100
-          },
-          "highlights": {
-            "type": "number",
-            "minimum": -100,
-            "maximum": 100
-          },
-          "shadows": {
-            "type": "number",
-            "minimum": -100,
-            "maximum": 100
-          },
-          "whitePoint": {
-            "type": "number",
-            "minimum": -100,
-            "maximum": 100
-          },
-          "blackPoint": {
-            "type": "number",
-            "minimum": -100,
-            "maximum": 100
-          },
-          "saturation": {
-            "type": "number",
-            "minimum": -100,
-            "maximum": 100
-          },
-          "temperature": {
-            "type": "number",
-            "minimum": -100,
-            "maximum": 100
-          },
-          "tint": {
-            "type": "number",
-            "minimum": -100,
-            "maximum": 100
-          },
-          "version": {
-            "type": "number",
-            "enum": [
-              1
-            ]
-          },
-          "filter": {
-            "type": "string",
-            "enum": [
-              "original",
-              "monochrome",
-              "warm",
-              "cool",
-              "soft"
-            ]
-          },
-          "intensity": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 100
-          }
-        }
       }
     }
   }

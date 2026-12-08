@@ -1,16 +1,16 @@
+import type { CollageDocument, CollageTheme } from '@immich/sdk';
 import {
   Check,
   Column,
   CreateDateColumn,
   ForeignKeyColumn,
-  type Generated,
   Index,
   PrimaryGeneratedColumn,
   Table,
-  type Timestamp,
   Unique,
+  type Generated,
+  type Timestamp,
 } from '@immich/sql-tools';
-import type { CollageDocument, CollageTheme } from '@immich/sdk';
 import { UserTable } from 'src/schema/tables/user.table.js';
 
 @Table('collage_theme')

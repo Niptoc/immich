@@ -17,8 +17,8 @@ import { SyncQueryOptions } from 'src/repositories/sync.repository.js';
 import { SessionSyncCheckpointTable } from 'src/schema/tables/sync-checkpoint.table.js';
 import { BaseService } from 'src/services/base.service.js';
 import type { SyncAck } from 'src/types.js';
-import { hexOrBufferToBase64 } from 'src/utils/bytes.js';
 import { isSyncAssetEditV1 } from 'src/utils/asset-edit-sync.js';
+import { hexOrBufferToBase64 } from 'src/utils/bytes.js';
 import { ClientDisconnectedError, waitForDrain } from 'src/utils/response.js';
 import { SerializeOptions, fromAck, serialize, toAck } from 'src/utils/sync.js';
 

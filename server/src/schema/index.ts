@@ -53,6 +53,14 @@ import { AssetTable } from 'src/schema/tables/asset.table.js';
 import { AuthChallengeTable } from 'src/schema/tables/auth-challenge.table.js';
 import { ClusterGroupRequestTable } from 'src/schema/tables/cluster-group-request.table.js';
 import { ClusterGroupTable } from 'src/schema/tables/cluster-group.table.js';
+import {
+  CollageOperationTable,
+  CollageRatingTable,
+  CollageResourceTable,
+  CollageRevisionTable,
+  CollageThemeTable,
+  CollageUsageTable,
+} from 'src/schema/tables/collage.table.js';
 import { FaceSearchTable } from 'src/schema/tables/face-search.table.js';
 import { GeodataPlacesTable } from 'src/schema/tables/geodata-places.table.js';
 import { IntegrityReportTable } from 'src/schema/tables/integrity-report.table.js';
@@ -90,14 +98,6 @@ import { UserAuditTable } from 'src/schema/tables/user-audit.table.js';
 import { UserMetadataAuditTable } from 'src/schema/tables/user-metadata-audit.table.js';
 import { UserMetadataTable } from 'src/schema/tables/user-metadata.table.js';
 import { UserTable } from 'src/schema/tables/user.table.js';
-import {
-  CollageThemeTable,
-  CollageRevisionTable,
-  CollageResourceTable,
-  CollageRatingTable,
-  CollageOperationTable,
-  CollageUsageTable,
-} from 'src/schema/tables/collage.table.js';
 import { VersionHistoryTable } from 'src/schema/tables/version-history.table.js';
 import {
   VideoStreamSegmentTable,

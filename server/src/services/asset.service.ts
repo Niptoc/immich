@@ -40,6 +40,7 @@ import {
 import { BaseService } from 'src/services/base.service.js';
 import type { JobItem, JobOf } from 'src/types.js';
 import { requireElevatedPermission } from 'src/utils/access.js';
+import { isSyncAssetEditV1 } from 'src/utils/asset-edit-sync.js';
 import {
   getAssetFiles,
   getDimensions,
@@ -48,7 +49,6 @@ import {
   onBeforeLink,
   onBeforeUnlink,
 } from 'src/utils/asset.util.js';
-import { isSyncAssetEditV1 } from 'src/utils/asset-edit-sync.js';
 import { updateLockedColumns } from 'src/utils/database.js';
 import { extractTimeZone } from 'src/utils/date.js';
 import { batched, findOrFail } from 'src/utils/misc.js';
@@ -548,9 +548,9 @@ export class AssetService extends BaseService {
     await this.validateEdits(auth, id, dto);
     const edits = dto.edits as AssetEditActionItem[];
     const preserveFineEdits =
-      !dto.supportsStraighten && !edits.some((edit) => edit.action === AssetEditAction.Straighten);
+      !dto.supportsStraighten && edits.every((edit) => edit.action !== AssetEditAction.Straighten);
     const preserveAdjustments =
-      !dto.supportsAdjustments && !edits.some((edit) => edit.action === AssetEditAction.Adjust);
+      !dto.supportsAdjustments && edits.every((edit) => edit.action !== AssetEditAction.Adjust);
     if (preserveFineEdits || preserveAdjustments) {
       const previous = await this.assetEditRepository.getAll(id);
       if (preserveFineEdits && previous.some((edit) => edit.action === AssetEditAction.Straighten)) {
@@ -563,8 +563,8 @@ export class AssetService extends BaseService {
       }
     }
     const options = {
-      ...(preserveFineEdits ? { preserveFineEdits: true } : {}),
-      ...(preserveAdjustments ? { preserveAdjustments: true } : {}),
+      ...(preserveFineEdits && { preserveFineEdits: true }),
+      ...(preserveAdjustments && { preserveAdjustments: true }),
     };
     const newEdits =
       preserveFineEdits || preserveAdjustments

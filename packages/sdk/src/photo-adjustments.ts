@@ -10,9 +10,14 @@ export const PHOTO_LIGHT_KEYS = [
 export const PHOTO_COLOR_KEYS = ["saturation", "temperature", "tint"] as const;
 export const PHOTO_RETOUCH_PREVIEW_EDGE = 256;
 export type PhotoLightAdjustments = Record<(typeof PHOTO_LIGHT_KEYS)[number], number>;
+export type PhotoColorAdjustments = Record<(typeof PHOTO_COLOR_KEYS)[number], number>;
+/** Absolute light and colour values; filter and filter intensity are never suggested. */
+export type PhotoRetouchSettings = PhotoLightAdjustments & PhotoColorAdjustments;
+export const PHOTO_RETOUCH_SCENES = ["night", "backlit", "daylight", "indoor"] as const;
+export type PhotoRetouchScene = (typeof PHOTO_RETOUCH_SCENES)[number];
 export type PhotoRetouchResult =
-  | { status: "ready"; light: PhotoLightAdjustments }
-  | { status: "unavailable" | "uncertain" };
+  | { status: "ready"; scene: PhotoRetouchScene; settings: PhotoRetouchSettings }
+  | { status: "unavailable" | "uncertain" | "busy" };
 export const PHOTO_ADJUSTMENT_KEYS = [
   ...PHOTO_LIGHT_KEYS,
   ...PHOTO_COLOR_KEYS,
@@ -185,5 +190,48 @@ export function suggestPhotoLight(
   result.highlights = Math.round(clamp((0.78 - percentile(0.85)) * 45, -15, 0));
   result.whitePoint = Math.round(clamp((0.96 - high) * 25, 0, 12));
   result.blackPoint = Math.round(clamp(-low * 25, -10, 0));
+  return result;
+}
+
+/**
+ * Grey-world white balance on mid-tone, weakly coloured pixels of unadjusted RGBA pixels.
+ * Returns the full neutralising temperature/tint (callers decide how much of it to apply)
+ * and a gentle saturation boost for dull images. Values are absolute, never incremental.
+ */
+export function suggestPhotoColor(
+  pixels: Uint8Array | Uint8ClampedArray,
+): PhotoColorAdjustments {
+  let opaque = 0,
+    chroma = 0,
+    neutral = 0,
+    red = 0,
+    green = 0,
+    blue = 0;
+  for (let i = 0; i < pixels.length; i += 4) {
+    if (pixels[i + 3] < 128) continue;
+    const r = pixels[i] / 255,
+      g = pixels[i + 1] / 255,
+      b = pixels[i + 2] / 255;
+    const spread = Math.max(r, g, b) - Math.min(r, g, b);
+    opaque++;
+    chroma += spread;
+    const luma = luminance(r, g, b);
+    // Strongly coloured objects (sky, foliage, clothes) would bias a grey-world estimate.
+    if (luma < 0.15 || luma > 0.9 || spread > 0.35) continue;
+    neutral++;
+    red += r;
+    green += g;
+    blue += b;
+  }
+  const result = { saturation: 0, temperature: 0, tint: 0 };
+  if (opaque === 0) return result;
+  result.saturation = Math.round(clamp((0.14 - chroma / opaque) * 100, 0, 12));
+  if (neutral < opaque * 0.05 || red === 0 || green === 0 || blue === 0) return result;
+  // Inverse of the gains used by applyPhotoAdjustments:
+  // log2(R/G) + 0.35 T + 0.36 Ti = 0 and log2(B/G) - 0.35 T + 0.36 Ti = 0 (T, Ti in -1..1).
+  const redRatio = Math.log2(red / green),
+    blueRatio = Math.log2(blue / green);
+  result.temperature = Math.round(clamp(((blueRatio - redRatio) / 0.7) * 100, -40, 40)) || 0;
+  result.tint = Math.round(clamp((-(redRatio + blueRatio) / 0.72) * 100, -25, 25)) || 0;
   return result;
 }
