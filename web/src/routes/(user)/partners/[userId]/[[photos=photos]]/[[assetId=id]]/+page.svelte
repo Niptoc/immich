@@ -3,6 +3,7 @@
   import AssetSelectControlBar from '#lib/components/timeline/AssetSelectControlBar.svelte';
   import Timeline from '#lib/components/timeline/Timeline.svelte';
   import DownloadAction from '#lib/components/timeline/actions/DownloadAction.svelte';
+  import CollageAction from '#lib/features/photo-collage/CollageAction.svelte';
   import { assetMultiSelectManager } from '#lib/managers/asset-multi-select-manager.svelte.ts';
   import { createPreloadedQuery } from '#lib/queries/client.ts';
   import { getUserQuery } from '#lib/queries/user.query.ts';
@@ -38,6 +39,7 @@
 
     <ActionButton action={Actions.CreateSharedLink} />
     <ActionButton action={Actions.AddToAlbum} />
+    <CollageAction assets={assetMultiSelectManager.assets} />
     <DownloadAction />
   </AssetSelectControlBar>
 {:else}

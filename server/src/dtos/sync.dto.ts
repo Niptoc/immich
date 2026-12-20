@@ -165,7 +165,7 @@ class SyncAssetMetadataDeleteV1 extends createZodDto({
 export class SyncAssetEditV1 extends createZodDto({
   id: z.uuidv4().describe('Edit ID'),
   assetId: z.uuidv4().describe('Asset ID'),
-  action: AssetEditActionSchema,
+  action: AssetEditActionSchema.extract(['Crop', 'Rotate', 'Mirror']),
   parameters: z.record(z.string(), z.unknown()).describe('Edit parameters'),
   sequence: z.int().describe('Edit sequence'),
 }) {}

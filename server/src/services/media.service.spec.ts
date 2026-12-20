@@ -1564,6 +1564,27 @@ describe(MediaService.name, () => {
       );
     });
 
+    it('should decode in sRGB when the edits include straightening', async () => {
+      const asset = AssetFactory.from()
+        .exif({ profileDescription: 'Display P3' })
+        .edit({ action: AssetEditAction.Straighten, parameters: { angle: 4.5 } })
+        .build();
+      mocks.assetJob.getForGenerateThumbnailJob.mockResolvedValue(getForGenerateThumbnail(asset));
+      mocks.systemMetadata.get.mockResolvedValue({ image: { colorspace: Colorspace.P3 } });
+
+      await sut.handleAssetEditThumbnailGeneration({ id: asset.id });
+
+      expect(mocks.media.decodeImage).toHaveBeenCalledWith(
+        asset.originalPath,
+        expect.objectContaining({ profile: Colorspace.Srgb }),
+      );
+      expect(mocks.media.generateThumbnail).toHaveBeenCalledWith(
+        rawBuffer,
+        expect.objectContaining({ edits: [expect.objectContaining({ action: AssetEditAction.Straighten })] }),
+        expect.any(String),
+      );
+    });
+
     it('should decode the embedded image at full size for edited raw images', async () => {
       const asset = AssetFactory.from({ originalFileName: 'file.dng' })
         .exif({ orientation: '6' })

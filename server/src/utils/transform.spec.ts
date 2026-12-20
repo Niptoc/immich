@@ -7,6 +7,7 @@ import {
   inverseTransformFaceBoundingBox,
   transformFaceBoundingBox,
   transformOcrBoundingBox,
+  transformPoints,
 } from 'src/utils/transform.js';
 
 describe('inverseTransformFaceBoundingBox', () => {
@@ -444,5 +445,64 @@ describe('transformOcrBoundingBox', () => {
       expect(result.textScore).toBe(baseOcr.textScore);
       expect(result.text).toBe(baseOcr.text);
     });
+  });
+});
+
+describe('fine rotation geometry', () => {
+  it('inverts straightening combined with crop, mirror and quarter turns', () => {
+    const dimensions = { width: 4000, height: 3000 };
+    const source = [
+      { x: 1700, y: 1100 },
+      { x: 2100, y: 1700 },
+    ];
+    const edits: AssetEditActionItem[] = [
+      { action: AssetEditAction.Crop, parameters: { x: 500, y: 200, width: 3000, height: 2400 } },
+      { action: AssetEditAction.Mirror, parameters: { axis: MirrorAxis.Horizontal } },
+      { action: AssetEditAction.Rotate, parameters: { angle: 90 } },
+      { action: AssetEditAction.Straighten, parameters: { angle: -12.3 } },
+    ];
+    const forward = transformPoints(source, edits, dimensions);
+    const inverse = transformPoints(
+      forward.points,
+      edits,
+      { width: forward.currentWidth, height: forward.currentHeight },
+      { inverse: true, originalDimensions: dimensions },
+    );
+    for (const [index, point] of source.entries()) {
+      expect(inverse.points[index].x).toBeCloseTo(point.x, 8);
+      expect(inverse.points[index].y).toBeCloseTo(point.y, 8);
+    }
+  });
+});
+
+describe('inverseTransformFaceBoundingBox with straighten', () => {
+  it('maps a face drawn on a straightened photo back to a box that contains the original face', () => {
+    const originalDimensions = { width: 4000, height: 3000 };
+    const edits: AssetEditActionItem[] = [
+      { action: AssetEditAction.Crop, parameters: { x: 400, y: 300, width: 3200, height: 2400 } },
+      { action: AssetEditAction.Straighten, parameters: { angle: 8 } },
+    ];
+    const original = {
+      boundingBoxX1: 1800,
+      boundingBoxY1: 1200,
+      boundingBoxX2: 2200,
+      boundingBoxY2: 1700,
+      imageWidth: 4000,
+      imageHeight: 3000,
+    };
+    const edited = transformFaceBoundingBox(original, edits, originalDimensions);
+    const restored = inverseTransformFaceBoundingBox(edited, edits, {
+      editedDimensions: { width: edited.imageWidth, height: edited.imageHeight },
+      originalDimensions,
+    });
+
+    expect(restored.imageWidth).toBe(4000);
+    expect(restored.imageHeight).toBe(3000);
+    expect(restored.boundingBoxX1).toBeLessThanOrEqual(original.boundingBoxX1);
+    expect(restored.boundingBoxY1).toBeLessThanOrEqual(original.boundingBoxY1);
+    expect(restored.boundingBoxX2).toBeGreaterThanOrEqual(original.boundingBoxX2);
+    expect(restored.boundingBoxY2).toBeGreaterThanOrEqual(original.boundingBoxY2);
+    // The rotated box adds a margin, but stays close to the original face.
+    expect(restored.boundingBoxX2 - restored.boundingBoxX1).toBeLessThan(700);
   });
 });

@@ -1,4 +1,10 @@
-import { decodeImage, imageDimensions, type Decode, type Step, type Transform } from '@immich/native-core';
+import { decodeImage, imageDimensions, type Decode, type Encode, type Step, type Transform } from '@immich/native-core';
+import {
+  applyPhotoAdjustments,
+  isNeutralPhotoAdjustments,
+  straightenGeometry,
+  type PhotoAdjustments,
+} from '@immich/sdk';
 import { Injectable } from '@nestjs/common';
 import { ExifDateTime, WriteTags, exiftool } from 'exiftool-vendored';
 import ffmpeg, { FfprobeData, FfprobeStream } from 'fluent-ffmpeg';
@@ -7,7 +13,9 @@ import { Duration } from 'luxon';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import { Writable } from 'node:stream';
+import sharp, { type Sharp } from 'sharp';
 import { Exif } from 'src/database.js';
+import { AssetEditActionItem } from 'src/dtos/editing.dto.js';
 import {
   AacProfile,
   Av1Profile,
@@ -33,6 +41,7 @@ import type {
   VideoPacketInfo,
 } from 'src/types.js';
 import { handlePromiseError } from 'src/utils/misc.js';
+import { createAffineMatrix } from 'src/utils/transform.js';
 
 const probe = (input: string, options: string[]): Promise<FfprobeData> =>
   new Promise((resolve, reject) =>
@@ -42,6 +51,18 @@ const probe = (input: string, options: string[]): Promise<FfprobeData> =>
 const pascalCase = (str: string) => upperFirst(camelCase(str.toLowerCase()));
 
 const ROTATIONS: Record<number, Step | undefined> = { 90: 'rotate90', 180: 'rotate180', 270: 'rotate270' };
+
+/** An 8-bit sRGB bitmap held by Sharp, used for edits the native pipeline does not provide. */
+export type RawImage = { data: Buffer; info: { width: number; height: number; channels: 1 | 2 | 3 | 4 } };
+
+/** Straightening and non-neutral light/colour adjustments are rendered with Sharp instead of natively. */
+export const hasFineEdits = (edits?: AssetEditActionItem[]): edits is AssetEditActionItem[] =>
+  !!edits &&
+  edits.some(
+    (edit) =>
+      (edit.action === 'straighten' && edit.parameters.angle !== 0) ||
+      (edit.action === 'adjust' && !isNeutralPhotoAdjustments(edit.parameters as PhotoAdjustments)),
+  );
 
 type ProgressEvent = {
   frames: number;
@@ -60,6 +81,8 @@ export type EmbeddedImage = {
 
 @Injectable()
 export class MediaRepository {
+  private fineRenders = new WeakMap<Bitmap, Map<string, Promise<RawImage>>>();
+
   constructor(private logger: LoggingRepository) {
     this.logger.setContext(MediaRepository.name);
   }
@@ -94,15 +117,25 @@ export class MediaRepository {
 
   async writeExif(tags: Partial<Exif>, output: string): Promise<boolean> {
     try {
+      const originalDateTime =
+        tags.dateTimeOriginal &&
+        ExifDateTime.fromMillis(tags.dateTimeOriginal.getTime(), { zone: tags.timeZone ?? 'UTC' });
+      const modifiedDateTime =
+        tags.modifyDate && ExifDateTime.fromMillis(tags.modifyDate.getTime(), { zone: tags.timeZone ?? 'UTC' });
       const tagsToWrite: WriteTags = {
         ExifImageWidth: tags.exifImageWidth,
         ExifImageHeight: tags.exifImageHeight,
-        DateTimeOriginal: tags.dateTimeOriginal && ExifDateTime.fromMillis(tags.dateTimeOriginal.getTime()),
-        ModifyDate: tags.modifyDate && ExifDateTime.fromMillis(tags.modifyDate.getTime()),
+        DateTimeOriginal: originalDateTime,
+        OffsetTimeOriginal: originalDateTime?.toDateTime().toFormat('ZZ'),
+        ModifyDate: modifiedDateTime,
+        OffsetTime: modifiedDateTime?.toDateTime().toFormat('ZZ'),
         TimeZone: tags.timeZone,
         GPSLatitude: tags.latitude,
         GPSLongitude: tags.longitude,
         ProjectionType: tags.projectionType,
+        ImageDescription: tags.description,
+        Description: tags.description,
+        Subject: tags.tags,
         City: tags.city,
         Country: tags.country,
         Make: tags.make,
@@ -119,7 +152,8 @@ export class MediaRepository {
         'Orientation#': tags.orientation ? Number(tags.orientation) : undefined,
       };
 
-      await exiftool.write(output, tagsToWrite, {
+      const definedTags = Object.fromEntries(Object.entries(tagsToWrite).filter(([, value]) => value !== undefined));
+      await exiftool.write(output, definedTags, {
         ignoreMinorErrors: true,
         writeArgs: ['-overwrite_original'],
       });
@@ -170,9 +204,217 @@ export class MediaRepository {
     return { crop: crop && { left: crop.x, top: crop.y, width: crop.width, height: crop.height }, steps, size, fit };
   }
 
-  generateThumbnail(image: Bitmap, options: GenerateThumbnailOptions, output: string): Promise<void> {
+  async generateThumbnail(image: Bitmap, options: GenerateThumbnailOptions, output: string): Promise<void> {
     const { size, fit, edits, ...encode } = options;
-    return image.save(output, encode, this.transform({ size, fit, edits }));
+    if (!hasFineEdits(edits)) {
+      return image.save(output, encode, this.transform({ size, fit, edits }));
+    }
+
+    // Straightening and light/colour adjustments are not native steps: render them once in sRGB, then encode.
+    const edited = await this.renderFineEdits(image, edits);
+    await this.encodeRaw(this.resize(edited, size, fit), encode).toFile(output);
+  }
+
+  async generateThumbhash(image: Bitmap, options: GenerateThumbhashOptions): Promise<Buffer> {
+    const { rgbaToThumbHash } = await import('thumbhash');
+    if (hasFineEdits(options.edits)) {
+      const edited = await this.renderFineEdits(image, options.edits);
+      const { data, info } = await this.resize(edited, 100, 'inside')
+        .toColourspace('srgb')
+        .ensureAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      return Buffer.from(rgbaToThumbHash(info.width, info.height, data));
+    }
+    const { data, width, height } = await image.pixels(this.transform({ ...options, fit: 'inside', size: 100 }));
+    return Buffer.from(rgbaToThumbHash(width, height, data));
+  }
+
+  /** One sRGB render per bitmap and edit list, shared by the thumbhash, thumbnail, preview and full-size outputs. */
+  private renderFineEdits(image: Bitmap, edits: AssetEditActionItem[]): Promise<RawImage> {
+    let renders = this.fineRenders.get(image);
+    if (!renders) {
+      renders = new Map();
+      this.fineRenders.set(image, renders);
+    }
+    const key = JSON.stringify(edits);
+    let render = renders.get(key);
+    if (!render) {
+      render = image
+        .pixels({ steps: [], fit: 'outside' })
+        .then(({ data, width, height }) => this.applyEdits({ data, info: { width, height, channels: 4 } }, edits));
+      renders.set(key, render);
+    }
+    return render;
+  }
+
+  /* Resamples in linear light; averaging gamma-encoded values darkens the result and loses detail. */
+  private resize(image: RawImage, size?: number, fit: 'inside' | 'outside' = 'outside'): Sharp {
+    const pipeline = this.raw(image);
+    return size ? pipeline.pipelineColorspace('scrgb').resize(size, size, { fit, withoutEnlargement: true }) : pipeline;
+  }
+
+  private encodeRaw(pipeline: Sharp, { format, quality, progressive, effort }: Encode): Sharp {
+    const encoder = pipeline.toColourspace('srgb').withIccProfile('srgb');
+    switch (format) {
+      case 'webp': {
+        return encoder.webp({ quality, effort: { low: 2, medium: 4, high: 5, max: 6 }[effort] });
+      }
+      case 'jxl': {
+        return encoder.jxl({ quality, effort: { low: 3, medium: 5, high: 7, max: 9 }[effort] });
+      }
+      default: {
+        // this is default in libvips (except the threshold is 90), but we need to set it manually in sharp
+        return encoder.jpeg({ quality, progressive, chromaSubsampling: quality >= 80 ? '4:4:4' : '4:2:0' });
+      }
+    }
+  }
+
+  private edit(pipeline: Sharp, edits: AssetEditActionItem[]): Sharp {
+    const crop = edits.find((edit) => edit.action === 'crop');
+    if (crop) {
+      pipeline = pipeline.extract({
+        left: Math.round(crop.parameters.x),
+        top: Math.round(crop.parameters.y),
+        width: Math.round(crop.parameters.width),
+        height: Math.round(crop.parameters.height),
+      });
+    }
+
+    const affineEditOperations = edits.filter((edit) => edit.action === 'rotate' || edit.action === 'mirror');
+    if (affineEditOperations.length > 0) {
+      const { a, b, c, d } = createAffineMatrix(affineEditOperations);
+      pipeline = pipeline.affine([
+        [a, b],
+        [c, d],
+      ]);
+    }
+
+    return pipeline;
+  }
+
+  /** Applies every edit, including straightening and light/colour adjustments, to an sRGB bitmap. */
+  async applyEdits(image: RawImage, edits: AssetEditActionItem[]): Promise<RawImage> {
+    if (edits.length === 0) {
+      return image;
+    }
+
+    const straighten = edits.find((edit) => edit.action === 'straighten');
+    if (straighten && straighten.parameters.angle !== 0) {
+      const { width, height } = image.info;
+      const { cropWidth, cropHeight } = straightenGeometry(width, height, straighten.parameters.angle);
+      const rotated = await this.raw(image)
+        .rotate(straighten.parameters.angle)
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      // Crop inside the rotated source, then resample once to retain the original coordinate space.
+      // Two pixels of margin keep the interpolation boundary out of the saved photograph.
+      image = await this.raw(rotated)
+        .extract({
+          left: Math.floor((rotated.info.width - cropWidth) / 2),
+          top: Math.floor((rotated.info.height - cropHeight) / 2),
+          width: cropWidth,
+          height: cropHeight,
+        })
+        .resize(width, height, { fit: 'fill' })
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+    }
+
+    const crop = edits.find((edit) => edit.action === 'crop');
+    if (crop) image = await this.edit(this.raw(image), [crop]).raw().toBuffer({ resolveWithObject: true });
+    const affineEdits = edits.filter((edit) => edit.action === 'rotate' || edit.action === 'mirror');
+    if (affineEdits.length > 0) {
+      const { a, b, c, d } = createAffineMatrix(affineEdits);
+      const reflected = a * d < b * c;
+      const angle = ((Math.round((Math.atan2(reflected ? c : -b, a) * 180) / Math.PI) % 360) + 360) % 360;
+      // Orthogonal permutations must not interpolate a black border into the photograph.
+      // Materialize the crop first: Sharp applies flips before rotation regardless of call order.
+      image = await this.raw(image).flip(reflected).rotate(angle).raw().toBuffer({ resolveWithObject: true });
+    }
+    const adjustEdit = edits.find((edit) => edit.action === 'adjust');
+    // The DTO validates `filter` against the PhotoFilter names.
+    const adjust = adjustEdit && { parameters: adjustEdit.parameters as PhotoAdjustments };
+    if (adjust && !isNeutralPhotoAdjustments(adjust.parameters)) {
+      const rgba = await this.raw(image)
+        .toColourspace('srgb')
+        .ensureAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      applyPhotoAdjustments(rgba.data, adjust.parameters);
+      image = rgba;
+    }
+    return image;
+  }
+
+  /** Decodes an original in its displayed orientation (sRGB) and applies its saved edits. */
+  async renderEdited(input: string, edits: AssetEditActionItem[], limitInputPixels?: number): Promise<RawImage> {
+    const image = await sharp(input, limitInputPixels ? { limitInputPixels } : undefined)
+      .autoOrient()
+      .toColourspace('srgb')
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    return this.applyEdits(image, edits);
+  }
+
+  async renderEditedCopy(input: string, edits: AssetEditActionItem[], output: string): Promise<ImageDimensions> {
+    const result = await this.renderEdited(input, edits);
+    const encoder = this.raw(result).withIccProfile('srgb');
+    if (/\.jpe?g$/i.test(output)) encoder.jpeg({ quality: 95, chromaSubsampling: '4:4:4' });
+    if (/\.webp$/i.test(output)) encoder.webp({ quality: 95 });
+    await encoder.toFile(output);
+    return { width: result.info.width, height: result.info.height };
+  }
+
+  async identifyEditedCopy(output: string, uuid: string, description: string): Promise<void> {
+    await exiftool.write(
+      output,
+      { DocumentID: `uuid:${uuid}`, ImageDescription: description, Description: description },
+      {
+        ignoreMinorErrors: true,
+        writeArgs: ['-overwrite_original'],
+      },
+    );
+  }
+
+  async copyPhotoMetadata(source: string, output: string, sidecar?: string): Promise<void> {
+    for (const input of [source, sidecar]) {
+      if (!input) continue;
+      await exiftool.write(
+        output,
+        {},
+        {
+          ignoreMinorErrors: true,
+          writeArgs: ['-TagsFromFile', input, '-all:all', '--ICC_Profile:all', '-overwrite_original'],
+        },
+      );
+    }
+    // Embedded previews and face regions describe the source pixels, not the new image.
+    await exiftool.write(
+      output,
+      { 'Orientation#': 1 },
+      {
+        ignoreMinorErrors: true,
+        writeArgs: [
+          '-ThumbnailImage=',
+          '-PreviewImage=',
+          '-JpgFromRaw=',
+          '-XMP-mwg-rs:RegionInfo=',
+          '-XMP-MP:Regions=',
+          '-overwrite_original',
+        ],
+      },
+    );
+  }
+
+  private raw({ data, info }: RawImage): Sharp {
+    const { width, height, channels } = info;
+    return sharp(data, {
+      raw: { width, height, channels },
+      limitInputChannels: false,
+      limitInputPixels: false,
+      unlimited: true,
+    });
   }
 
   async generateThumbhash(image: Bitmap, options: GenerateThumbhashOptions): Promise<Buffer> {

@@ -55,6 +55,14 @@ import { AssetTable } from 'src/schema/tables/asset.table.js';
 import { AuthChallengeTable } from 'src/schema/tables/auth-challenge.table.js';
 import { ClusterGroupRequestTable } from 'src/schema/tables/cluster-group-request.table.js';
 import { ClusterGroupTable } from 'src/schema/tables/cluster-group.table.js';
+import {
+  CollageOperationTable,
+  CollageRatingTable,
+  CollageResourceTable,
+  CollageRevisionTable,
+  CollageThemeTable,
+  CollageUsageTable,
+} from 'src/schema/tables/collage.table.js';
 import { FaceSearchTable } from 'src/schema/tables/face-search.table.js';
 import { GeodataPlacesTable } from 'src/schema/tables/geodata-places.table.js';
 import { IntegrityReportTable } from 'src/schema/tables/integrity-report.table.js';
@@ -106,6 +114,12 @@ import { WorkflowTable } from 'src/schema/tables/workflow.table.js';
 @Database({ name: 'immich' })
 export class ImmichDatabase {
   tables = [
+    CollageThemeTable,
+    CollageRevisionTable,
+    CollageResourceTable,
+    CollageRatingTable,
+    CollageOperationTable,
+    CollageUsageTable,
     ActivityTable,
     AlbumAssetTable,
     AlbumAssetAuditTable,
@@ -216,6 +230,12 @@ export interface Migrations {
 }
 
 export interface DB {
+  collage_theme: CollageThemeTable;
+  collage_revision: CollageRevisionTable;
+  collage_resource: CollageResourceTable;
+  collage_rating: CollageRatingTable;
+  collage_operation: CollageOperationTable;
+  collage_usage: CollageUsageTable;
   kysely_migrations: { timestamp: string; name: string };
 
   activity: ActivityTable;

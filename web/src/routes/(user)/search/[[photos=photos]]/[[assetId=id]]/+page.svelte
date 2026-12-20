@@ -10,6 +10,7 @@
   import DownloadAction from '#lib/components/timeline/actions/DownloadAction.svelte';
   import SetVisibilityAction from '#lib/components/timeline/actions/SetVisibilityAction.svelte';
   import { QueryParameter } from '#lib/constants.ts';
+  import CollageAction from '#lib/features/photo-collage/CollageAction.svelte';
   import { assetMultiSelectManager } from '#lib/managers/asset-multi-select-manager.svelte.ts';
   import { searchManager } from '#lib/managers/search-manager.svelte.ts';
   import type { TimelineAsset, Viewport } from '#lib/managers/timeline-manager/types.ts';
@@ -346,6 +347,7 @@
             onclick={handleSelectAll}
           />
           <ActionButton action={Actions.AddToAlbum} />
+          <CollageAction assets={assetMultiSelectManager.assets} />
           {#if assetMultiSelectManager.isAllUserOwned}
             <ActionButton action={Actions.Favorite} />
             <ActionButton action={Actions.Unfavorite} />

@@ -9,6 +9,7 @@
   import AssetSelectControlBar from '#lib/components/timeline/AssetSelectControlBar.svelte';
   import DeleteAssetsAction from '#lib/components/timeline/actions/DeleteAssetsAction.svelte';
   import DownloadAction from '#lib/components/timeline/actions/DownloadAction.svelte';
+  import CollageAction from '#lib/features/photo-collage/CollageAction.svelte';
   import { assetMultiSelectManager } from '#lib/managers/asset-multi-select-manager.svelte.ts';
   import { assetViewerManager } from '#lib/managers/asset-viewer-manager.svelte.ts';
   import { authManager } from '#lib/managers/auth-manager.svelte.ts';
@@ -304,6 +305,8 @@
       />
 
       <ActionButton action={Actions.AddToAlbum} />
+      
+      <CollageAction assets={assetMultiSelectManager.assets} />
 
       <ActionButton action={Actions.Favorite} />
       <ActionButton action={Actions.Unfavorite} />

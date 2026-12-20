@@ -42,6 +42,7 @@ import { Resource } from 'src/resource-paths.js';
 import { BaseService } from 'src/services/base.service.js';
 import type { JobItem, JobOf } from 'src/types.js';
 import { requireElevatedPermission } from 'src/utils/access.js';
+import { isSyncAssetEditV1 } from 'src/utils/asset-edit-sync.js';
 import {
   getAssetFiles,
   getDimensions,
@@ -576,17 +577,50 @@ export class AssetService extends BaseService {
     return true;
   }
 
-  async getAssetEdits(auth: AuthDto, id: string): Promise<AssetEditsResponseDto> {
+  async getAssetEdits(auth: AuthDto, id: string, supportsAdjustments = false): Promise<AssetEditsResponseDto> {
     await this.requireAccess({ auth, permission: Permission.AssetRead, ids: [id] });
     const edits = await this.assetEditRepository.getAll(id);
 
     return {
       assetId: id,
-      edits,
+      // Only the extended web editor announces this capability; it also handles straightening.
+      // Other clients receive the V1 actions their generated models can decode, as in sync.
+      edits: supportsAdjustments ? edits : edits.filter((edit) => isSyncAssetEditV1(edit)),
     };
   }
 
   async editAsset(auth: AuthDto, id: string, dto: AssetEditsCreateDto): Promise<AssetEditsResponseDto> {
+    await this.validateEdits(auth, id, dto);
+    const edits = dto.edits as AssetEditActionItem[];
+    const preserveFineEdits =
+      !dto.supportsStraighten && edits.every((edit) => edit.action !== AssetEditAction.Straighten);
+    const preserveAdjustments =
+      !dto.supportsAdjustments && edits.every((edit) => edit.action !== AssetEditAction.Adjust);
+    if (preserveFineEdits || preserveAdjustments) {
+      const previous = await this.assetEditRepository.getAll(id);
+      if (preserveFineEdits && previous.some((edit) => edit.action === AssetEditAction.Straighten)) {
+        throw new BadRequestException('This photo contains fine straightening. Use the web editor to preserve it.');
+      }
+      if (preserveAdjustments && previous.some((edit) => edit.action === AssetEditAction.Adjust)) {
+        throw new BadRequestException(
+          'This photo contains light or colour adjustments. Use the web editor to preserve them.',
+        );
+      }
+    }
+    const options = {
+      ...(preserveFineEdits && { preserveFineEdits: true }),
+      ...(preserveAdjustments && { preserveAdjustments: true }),
+    };
+    const newEdits =
+      preserveFineEdits || preserveAdjustments
+        ? await this.assetEditRepository.replaceAll(id, edits, options)
+        : await this.assetEditRepository.replaceAll(id, edits);
+    this.resourceRepository.send({ userIds: [auth.user.id], changed: [Resource.asset({ id })] });
+    await this.jobRepository.queue({ name: JobName.AssetEditThumbnailGeneration, data: { id } });
+    return { assetId: id, edits: newEdits };
+  }
+
+  async validateEdits(auth: AuthDto, id: string, dto: { edits: AssetEditsCreateDto['edits'] }) {
     await this.requireAccess({ auth, permission: Permission.AssetEditCreate, ids: [id] });
 
     const asset = await this.assetRepository.getForEdit(id);
@@ -641,18 +675,10 @@ export class AssetService extends BaseService {
       }
     }
 
-    const newEdits = await this.assetEditRepository.replaceAll(id, edits);
-    this.resourceRepository.send({ userIds: [auth.user.id], changed: [Resource.asset({ id })] });
-    await this.jobRepository.queue({ name: JobName.AssetEditThumbnailGeneration, data: { id } });
-
-    // Return the asset and its applied edits
-    return {
-      assetId: id,
-      edits: newEdits,
-    };
+    return asset;
   }
 
-  async removeAssetEdits(auth: AuthDto, id: string): Promise<void> {
+  async removeAssetEdits(auth: AuthDto, id: string, supportsAdjustments = false): Promise<void> {
     await this.requireAccess({ auth, permission: Permission.AssetEditDelete, ids: [id] });
 
     const asset = await this.assetRepository.getById(id);
@@ -660,7 +686,8 @@ export class AssetService extends BaseService {
       throw new BadRequestException('Asset not found');
     }
 
-    await this.assetEditRepository.replaceAll(id, []);
+    if (supportsAdjustments) await this.assetEditRepository.replaceAll(id, []);
+    else await this.assetEditRepository.replaceAll(id, [], { preserveAdjustments: true });
     this.resourceRepository.send({ userIds: [auth.user.id], changed: [Resource.asset({ id })] });
     await this.jobRepository.queue({ name: JobName.AssetEditThumbnailGeneration, data: { id } });
   }

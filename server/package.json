@@ -39,6 +39,7 @@
     "email:dev": "email dev -p 3050 --dir src/emails"
   },
   "dependencies": {
+    "@immich/sdk": "workspace:*",
     "@extism/extism": "2.0.0-rc13",
     "@futo-org/backups-orchestrator-api": "1.39.1",
     "@immich/native-core": "workspace:*",
@@ -109,6 +110,7 @@
     "rxjs": "^7.8.1",
     "sanitize-filename": "^1.6.3",
     "semver": "^7.8.1",
+    "sharp": "^0.35.3",
     "sirv": "^3.0.0",
     "socket.io": "^4.8.1",
     "structured-headers": "^2.0.2",

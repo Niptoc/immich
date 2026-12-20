@@ -72,6 +72,7 @@ export const newStorageRepositoryMock = (): Mocked<RepositoryInterface<StorageRe
     createMatcher: vitest.fn().mockImplementation(StorageRepository.prototype.createMatcher),
     walk: vitest.fn().mockImplementation(async function* () {}),
     walkOrdered: vitest.fn().mockImplementation(async function* () {}),
+    walkAllFiles: vitest.fn().mockImplementation(async function* () {}),
     rename: vitest.fn(),
     copyFile: vitest.fn(),
     utimes: vitest.fn(),

@@ -5,7 +5,13 @@ import { queryClient } from '#lib/queries/client.ts';
 import { QueryKeys } from '#lib/queries/query-keys.ts';
 import { waitForWebsocketEvent } from '#lib/stores/websocket.ts';
 import { getFormatter } from '#lib/utils/i18n.ts';
-import type { AssetEditsCreateDto, AssetResponseDto } from '@immich/sdk';
+import {
+  editAsset,
+  removeAssetEdits,
+  savePhotoEditorCopy,
+  type AssetEditsCreateDto,
+  type AssetResponseDto,
+} from '@immich/sdk';
 import { ConfirmModal, modalManager, toastManager } from '@immich/ui';
 import { mdiCropRotate } from '@mdi/js';
 import type { Component } from 'svelte';
@@ -38,8 +44,12 @@ class EditManager {
     {
       type: EditToolType.Transform,
       icon: mdiCropRotate,
-      component: TransformTool,
-      manager: transformManager,
+      get component() {
+        return TransformTool;
+      },
+      get manager() {
+        return transformManager;
+      },
     },
   ];
 
@@ -116,24 +126,45 @@ class EditManager {
     }
   }
 
-  async applyEdits(save: (id: string, edits: EditActions) => Promise<unknown>): Promise<boolean> {
+  async applyEdits(mode: 'original' | 'copy' = 'original'): Promise<boolean> {
+    if (
+      this.isApplyingEdits ||
+      !this.currentAsset ||
+      !transformManager.isReady ||
+      transformManager.isAutoEnhancing ||
+      transformManager.previewError
+    )
+      return false;
     this.isApplyingEdits = true;
+    transformManager.isSaving = true;
 
     const edits = this.tools.flatMap((tool) => tool.manager.edits);
-    if (!this.currentAsset) {
-      return false;
-    }
-
     const assetId = this.currentAsset.id;
     const t = await getFormatter();
 
     try {
+      if (mode === 'copy') {
+        await savePhotoEditorCopy(assetId, edits);
+        toastManager.primary(t('editor_copy_saved'));
+        this.hasAppliedEdits = true;
+        return true;
+      }
       // Setup the websocket listener before sending the edit request
       const editCompleted = waitForWebsocketEvent('AssetEditReadyV2', (event) => event.asset.id === assetId, 10_000);
 
-      await save(assetId, edits);
+      const request =
+        edits.length === 0
+          ? removeAssetEdits({ id: assetId, supportsAdjustments: 'true' })
+          : editAsset({
+              id: assetId,
+              assetEditsCreateDto: {
+                edits,
+                supportsStraighten: true,
+                supportsAdjustments: true,
+              },
+            });
 
-      await editCompleted;
+      await Promise.all([request, editCompleted]);
 
       eventManager.emit('AssetEditsApplied', assetId);
       void queryClient.invalidateQueries({ queryKey: QueryKeys.assetOcr({ id: assetId }) });
@@ -148,6 +179,7 @@ class EditManager {
       return false;
     } finally {
       this.isApplyingEdits = false;
+      transformManager.isSaving = false;
     }
   }
 }

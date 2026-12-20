@@ -1,4 +1,5 @@
-import { Matrix, applyToPoint, compose, flipX, flipY, identity, rotate, translate } from 'transformation-matrix';
+import { straightenGeometry } from '@immich/sdk';
+import { Matrix, applyToPoint, compose, flipX, flipY, identity, rotate, scale, translate } from 'transformation-matrix';
 import { AssetEditAction, AssetEditActionItem } from 'src/dtos/editing.dto.js';
 import { AssetOcrResponseDto } from 'src/dtos/ocr.dto.js';
 import type { ImageDimensions } from 'src/types.js';
@@ -29,7 +30,68 @@ export const getOutputDimensions = (
   return { width, height };
 };
 
+/** Rotations and mirrors as one matrix; the Sharp-rendered straighten/adjust pipeline uses it. */
+export const createAffineMatrix = (
+  edits: AssetEditActionItem[],
+  scalingParameters?: {
+    pointSpace: ImageDimensions;
+    targetSpace: ImageDimensions;
+  },
+): Matrix => {
+  let scalingMatrix: Matrix = identity();
+
+  if (scalingParameters) {
+    const { pointSpace, targetSpace } = scalingParameters;
+    const scaleX = targetSpace.width / pointSpace.width;
+    scalingMatrix = scale(scaleX);
+  }
+
+  return compose(
+    scalingMatrix,
+    ...edits.map((edit) => {
+      switch (edit.action) {
+        case 'rotate': {
+          const angleInRadians = (-edit.parameters.angle * Math.PI) / 180;
+          return rotate(angleInRadians);
+        }
+        case 'mirror': {
+          return edit.parameters.axis === 'horizontal' ? flipY() : flipX();
+        }
+        default: {
+          return identity();
+        }
+      }
+    }),
+  );
+};
+
 export type Point = { x: number; y: number };
+
+/** Fine rotation preserves the source coordinate space before the legacy crop/orientation edits. */
+export const transformStraightenPoints = (
+  points: Point[],
+  dimensions: ImageDimensions,
+  angle: number,
+  inverse = false,
+): Point[] => {
+  if (angle === 0) return points;
+  const { width, height } = dimensions;
+  const { scaleX, scaleY } = straightenGeometry(width, height, angle);
+  const radians = (angle * Math.PI) / 180;
+  const cos = Math.cos(radians),
+    sin = Math.sin(radians);
+  return points.map((point) => {
+    let x = point.x - width / 2,
+      y = point.y - height / 2;
+    if (inverse) {
+      x /= scaleX;
+      y /= scaleY;
+    }
+    const rotatedX = inverse ? cos * x + sin * y : cos * x - sin * y;
+    const rotatedY = inverse ? -sin * x + cos * y : sin * x + cos * y;
+    return { x: width / 2 + rotatedX * (inverse ? 1 : scaleX), y: height / 2 + rotatedY * (inverse ? 1 : scaleY) };
+  });
+};
 
 type TransformState = {
   points: Point[];
@@ -45,11 +107,14 @@ export const transformPoints = (
   points: Point[],
   edits: AssetEditActionItem[],
   startingDimensions: ImageDimensions,
-  { inverse = false } = {},
+  { inverse = false, originalDimensions }: { inverse?: boolean; originalDimensions?: ImageDimensions } = {},
 ): TransformState => {
   let currentWidth = startingDimensions.width;
   let currentHeight = startingDimensions.height;
   let transformedPoints = [...points];
+  const straighten = edits.find((edit) => edit.action === 'straighten');
+  if (!inverse && straighten)
+    transformedPoints = transformStraightenPoints(transformedPoints, startingDimensions, straighten.parameters.angle);
 
   // Handle crop first if not inverting
   if (!inverse) {
@@ -109,6 +174,14 @@ export const transformPoints = (
     }
   }
 
+  if (inverse && straighten) {
+    transformedPoints = transformStraightenPoints(
+      transformedPoints,
+      originalDimensions ?? { width: currentWidth, height: currentHeight },
+      straighten.parameters.angle,
+      true,
+    );
+  }
   return {
     points: transformedPoints,
     currentWidth,
@@ -137,20 +210,24 @@ export const transformFaceBoundingBox = (
   const scaleX = imageDimensions.width / box.imageWidth;
   const scaleY = imageDimensions.height / box.imageHeight;
 
-  const points: Point[] = [
-    { x: box.boundingBoxX1 * scaleX, y: box.boundingBoxY1 * scaleY },
-    { x: box.boundingBoxX2 * scaleX, y: box.boundingBoxY2 * scaleY },
-  ];
+  const topLeft = { x: box.boundingBoxX1 * scaleX, y: box.boundingBoxY1 * scaleY };
+  const bottomRight = { x: box.boundingBoxX2 * scaleX, y: box.boundingBoxY2 * scaleY };
+  // Two opposite corners describe the box under crop, quarter turns and mirrors (same rounding as upstream);
+  // a fine rotation (straighten) needs all four corners to bound the rotated box.
+  const points: Point[] = edits.some((edit) => edit.action === AssetEditAction.Straighten)
+    ? [topLeft, { x: bottomRight.x, y: topLeft.y }, bottomRight, { x: topLeft.x, y: bottomRight.y }]
+    : [topLeft, bottomRight];
 
   const { points: transformedPoints, currentWidth, currentHeight } = transformPoints(points, edits, imageDimensions);
 
   // Ensure x1,y1 is top-left and x2,y2 is bottom-right
-  const [p1, p2] = transformedPoints;
+  const xs = transformedPoints.map((point) => point.x);
+  const ys = transformedPoints.map((point) => point.y);
   return {
-    boundingBoxX1: Math.trunc(Math.min(p1.x, p2.x)),
-    boundingBoxY1: Math.trunc(Math.min(p1.y, p2.y)),
-    boundingBoxX2: Math.trunc(Math.max(p1.x, p2.x)),
-    boundingBoxY2: Math.trunc(Math.max(p1.y, p2.y)),
+    boundingBoxX1: Math.trunc(Math.min(...xs)),
+    boundingBoxY1: Math.trunc(Math.min(...ys)),
+    boundingBoxX2: Math.trunc(Math.max(...xs)),
+    boundingBoxY2: Math.trunc(Math.max(...ys)),
     imageWidth: currentWidth,
     imageHeight: currentHeight,
   };
@@ -166,17 +243,21 @@ export const inverseTransformFaceBoundingBox = (
   }
 
   const scale = editedDimensions.width / box.imageWidth;
-  const points: Point[] = [
-    { x: box.boundingBoxX1 * scale, y: box.boundingBoxY1 * scale },
-    { x: box.boundingBoxX2 * scale, y: box.boundingBoxY2 * scale },
-  ];
+  const topLeft = { x: box.boundingBoxX1 * scale, y: box.boundingBoxY1 * scale };
+  const bottomRight = { x: box.boundingBoxX2 * scale, y: box.boundingBoxY2 * scale };
+  // A fine rotation (straighten) needs all four corners to bound the box in the original image.
+  const points: Point[] = edits.some((edit) => edit.action === AssetEditAction.Straighten)
+    ? [topLeft, { x: bottomRight.x, y: topLeft.y }, bottomRight, { x: topLeft.x, y: bottomRight.y }]
+    : [topLeft, bottomRight];
 
-  const [p1, p2] = transformPoints(points, edits, editedDimensions, { inverse: true }).points;
+  const transformed = transformPoints(points, edits, editedDimensions, { inverse: true, originalDimensions }).points;
+  const xs = transformed.map((point) => point.x);
+  const ys = transformed.map((point) => point.y);
   return {
-    boundingBoxX1: Math.round(Math.min(p1.x, p2.x)),
-    boundingBoxY1: Math.round(Math.min(p1.y, p2.y)),
-    boundingBoxX2: Math.round(Math.max(p1.x, p2.x)),
-    boundingBoxY2: Math.round(Math.max(p1.y, p2.y)),
+    boundingBoxX1: Math.round(Math.min(...xs)),
+    boundingBoxY1: Math.round(Math.min(...ys)),
+    boundingBoxX2: Math.round(Math.max(...xs)),
+    boundingBoxY2: Math.round(Math.max(...ys)),
     imageWidth: originalDimensions.width,
     imageHeight: originalDimensions.height,
   };

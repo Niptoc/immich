@@ -13,6 +13,7 @@
   import SelectAllAction from '#lib/components/timeline/actions/SelectAllAction.svelte';
   import SetVisibilityAction from '#lib/components/timeline/actions/SetVisibilityAction.svelte';
   import SkipLink from '#lib/elements/SkipLink.svelte';
+  import CollageAction from '#lib/features/photo-collage/CollageAction.svelte';
   import { assetMultiSelectManager } from '#lib/managers/asset-multi-select-manager.svelte.ts';
   import { TimelineManager } from '#lib/managers/timeline-manager/timeline-manager.svelte.ts';
   import { createPreloadedQuery } from '#lib/queries/client.ts';
@@ -88,6 +89,7 @@
         <ActionButton action={Actions.CreateSharedLink} />
         <SelectAllAction {timelineManager} assetInteraction={assetMultiSelectManager} />
         <ActionButton action={Actions.AddToAlbum} />
+        <CollageAction assets={assetMultiSelectManager.assets} />
         <ActionButton action={Actions.Favorite} />
         <ActionButton action={Actions.Unfavorite} />
         <ButtonContextMenu icon={mdiDotsVertical} title={$t('menu')}>

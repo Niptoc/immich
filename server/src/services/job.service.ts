@@ -6,6 +6,7 @@ import { AssetType, AssetVisibility, IntegrityReport, JobName, JobStatus, Manual
 import { ArgsOf } from 'src/repositories/event.repository.js';
 import { BaseService } from 'src/services/base.service.js';
 import type { JobItem } from 'src/types.js';
+import { isSyncAssetEditV1 } from 'src/utils/asset-edit-sync.js';
 import { hexOrBufferToBase64 } from 'src/utils/bytes.js';
 
 const asJobItem = (dto: JobCreateDto): JobItem => {
@@ -156,7 +157,7 @@ export class JobService extends BaseService {
               height: asset.height,
               isEdited: asset.isEdited,
             },
-            edit: edits,
+            edit: edits.filter(isSyncAssetEditV1),
           });
         }
 

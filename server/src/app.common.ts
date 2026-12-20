@@ -53,6 +53,7 @@ export async function configureExpress(
   }
 
   app.use(cookieParser());
+  app.use('/api/collages', json({ limit: '24mb' }));
   app.use(json({ limit: '10mb' }));
 
   if (configRepository.isDev()) {

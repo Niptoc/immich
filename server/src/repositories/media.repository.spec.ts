@@ -1,8 +1,11 @@
 import type { Pixels } from '@immich/native-core';
+import { ExifDateTime, exiftool } from 'exiftool-vendored';
 import ffmpeg, { FfprobeData } from 'fluent-ffmpeg';
 import { mkdtempDisposableSync, statSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import sharp from 'sharp';
 import { AssetEditAction, AssetEditActionItem, MirrorAxis } from 'src/dtos/editing.dto.js';
 import { Colorspace, ImageEffort, ImageFormat } from 'src/enum.js';
 import { LoggingRepository } from 'src/repositories/logging.repository.js';
@@ -285,6 +288,165 @@ describe(MediaRepository.name, () => {
   });
 
   describe('generateThumbnail', () => {
+    it('preserves EXIF, IPTC and XMP, normalizes orientation and gives each copy a distinct identity', async () => {
+      const dir = mkdtempDisposableSync(join(tmpdir(), 'photo-editor-metadata-'));
+      const source = join(dir.path, 'source.jpg');
+      const output = join(dir.path, 'result.jpg');
+      await sharp({ create: { width: 240, height: 160, channels: 3, background: '#ffffff' } })
+        .jpeg()
+        .toFile(source);
+      await exiftool.write(
+        source,
+        {
+          Make: 'Test camera',
+          GPSLatitude: 48.8,
+          GPSLongitude: 2.3,
+          DateTimeOriginal: '2020:07:14 12:30:00',
+          OffsetTimeOriginal: '+02:00',
+          Copyright: 'Photographer',
+          Keywords: ['vacances'],
+          Title: 'Summer',
+          'Orientation#': 6,
+        },
+        { writeArgs: ['-overwrite_original'] },
+      );
+      const original = await readFile(source);
+      const dimensions = await sut.renderEditedCopy(
+        source,
+        [{ action: AssetEditAction.Straighten, parameters: { angle: 12.3 } }],
+        output,
+      );
+      await sut.copyPhotoMetadata(source, output);
+      await sut.writeExif(
+        {
+          orientation: '1',
+          exifImageWidth: dimensions.width,
+          exifImageHeight: dimensions.height,
+          dateTimeOriginal: new Date('2020-07-14T10:30:00Z'),
+          timeZone: 'Europe/Paris',
+        },
+        output,
+      );
+      await sut.identifyEditedCopy(output, 'first-copy', 'My caption');
+      const tags = await exiftool.read(output);
+      expect(tags.Make).toBe('Test camera');
+      expect(tags.GPSLatitude).toBeCloseTo(48.8);
+      expect(tags.GPSLongitude).toBeCloseTo(2.3);
+      expect(String(tags.DateTimeOriginal)).toContain('2020');
+      expect((tags.DateTimeOriginal as ExifDateTime).toDate().toISOString()).toBe('2020-07-14T10:30:00.000Z');
+      expect(tags.Copyright).toBe('Photographer');
+      expect(tags.Title).toBe('Summer');
+      expect(tags.Keywords).toContain('vacances');
+      expect(tags.Orientation).toBe(1);
+      expect(tags.ExifImageWidth).toBe(160);
+      expect(tags.ExifImageHeight).toBe(240);
+      expect(tags.ImageDescription).toBe('My caption');
+      const firstCopy = await readFile(output);
+      await sut.identifyEditedCopy(output, 'second-copy', 'My caption');
+      expect(await readFile(output)).not.toEqual(firstCopy);
+      expect(await readFile(source)).toEqual(original);
+      await sut.writeExif({ dateTimeOriginal: new Date('2020-11-14T11:30:00Z'), timeZone: 'Europe/Paris' }, output);
+      const winterTags = await exiftool.read(output);
+      expect((winterTags.DateTimeOriginal as ExifDateTime).toDate().toISOString()).toBe('2020-11-14T11:30:00.000Z');
+    });
+
+    it.each([-45, -12.3, 0.1, 23.7, 45])('renders %s degree straightening without empty edge pixels', async (angle) => {
+      const dir = mkdtempDisposableSync(join(tmpdir(), 'photo-editor-'));
+      const source = join(dir.path, 'source.png');
+      const output = join(dir.path, 'result.png');
+      await sharp({ create: { width: 240, height: 160, channels: 4, background: '#ffffff' } })
+        .png()
+        .toFile(source);
+      await sut.renderEditedCopy(source, [{ action: AssetEditAction.Straighten, parameters: { angle } }], output);
+      const { data, info } = await sharp(output).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+      expect(info.width).toBe(240);
+      expect(info.height).toBe(160);
+      expect(data.reduce((minimum, value) => Math.min(minimum, value), 255)).toBeGreaterThanOrEqual(250);
+    });
+
+    it('combines straightening, crop, flip and quarter turns with the expected output size', async () => {
+      const dir = mkdtempDisposableSync(join(tmpdir(), 'photo-editor-'));
+      const source = join(dir.path, 'source.png');
+      const output = join(dir.path, 'result.png');
+      await sharp({ create: { width: 240, height: 160, channels: 3, background: '#ffffff' } })
+        .png()
+        .toFile(source);
+      const dimensions = await sut.renderEditedCopy(
+        source,
+        [
+          { action: AssetEditAction.Crop, parameters: { x: 20, y: 10, width: 100, height: 80 } },
+          { action: AssetEditAction.Mirror, parameters: { axis: MirrorAxis.Horizontal } },
+          { action: AssetEditAction.Rotate, parameters: { angle: 90 } },
+          { action: AssetEditAction.Straighten, parameters: { angle: -12.3 } },
+        ],
+        output,
+      );
+      expect(dimensions).toEqual({ width: 80, height: 100 });
+    });
+
+    it('renders straightening and adjustments from a native bitmap into the requested size', async () => {
+      const dir = mkdtempDisposableSync(join(tmpdir(), 'media-repository-'));
+      const file = join(dir.path, 'edited.jpeg');
+      using decoded = await sut.decodeImage(
+        buildTestImage(400, 300, () => [128, 128, 128]),
+        { profile: Colorspace.Srgb, strict: true },
+      );
+      const edits: AssetEditActionItem[] = [
+        { action: AssetEditAction.Crop, parameters: { x: 50, y: 30, width: 300, height: 200 } },
+        { action: AssetEditAction.Rotate, parameters: { angle: 90 } },
+        { action: AssetEditAction.Straighten, parameters: { angle: 7.5 } },
+        {
+          action: AssetEditAction.Adjust,
+          parameters: {
+            version: 1,
+            brightness: 60,
+            contrast: 0,
+            highlights: 0,
+            shadows: 0,
+            whitePoint: 0,
+            blackPoint: 0,
+            saturation: 0,
+            temperature: 0,
+            tint: 0,
+            filter: 'original',
+            intensity: 100,
+          },
+        },
+      ];
+
+      await sut.generateThumbnail(
+        decoded,
+        {
+          edits,
+          size: 100,
+          quality: 90,
+          format: ImageFormat.Jpeg,
+          effort: ImageEffort.Medium,
+          progressive: false,
+          decodingTier: 0,
+        },
+        file,
+      );
+      const { data, info } = await sharp(file).raw().toBuffer({ resolveWithObject: true });
+      // Rotated 90°, then the shorter side is reduced to the requested size.
+      expect([info.width, info.height]).toEqual([100, 150]);
+      const minimum = data.reduce((value, channel) => Math.min(value, channel), 255);
+      // Brighter than the grey source, without black borders from the fine rotation.
+      expect(minimum).toBeGreaterThan(140);
+
+      const thumbhash = await sut.generateThumbhash(decoded, { edits });
+      expect(thumbhash.length).toBeGreaterThan(0);
+    });
+
+    it('keeps the native pipeline for neutral adjustments', async () => {
+      using decoded = await sut.decodeImage(buildTestQuadImage(), { profile: Colorspace.Srgb, strict: true });
+      const pixels = vi.spyOn(decoded, 'pixels');
+      await sut.generateThumbhash(decoded, {
+        edits: [{ action: AssetEditAction.Straighten, parameters: { angle: 0 } }],
+      });
+      expect(pixels).toHaveBeenCalledWith(expect.objectContaining({ size: 100, fit: 'inside' }));
+    });
+
     it('should process random Authentik thumbnail image', async () => {
       const response = await fetch(
         'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NHB4IiBoZWlnaHQ9IjY0cHgiIHZpZXdCb3g9IjAgMCA2NCA2NCIgdmVyc2lvbj0iMS4xIj48cmVjdCBmaWxsPSIjMzc3YjM3IiBjeD0iMzIiIGN5PSIzMiIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByPSIzMiIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBzdHlsZT0iY29sb3I6ICNmZmY7IGxpbmUtaGVpZ2h0OiAxOyBmb250LWZhbWlseTogJ1JlZEhhdFRleHQnLCdPdmVycGFzcycsb3ZlcnBhc3MsaGVsdmV0aWNhLGFyaWFsLHNhbnMtc2VyaWY7ICIgZmlsbD0iI2ZmZiIgYWxpZ25tZW50LWJhc2VsaW5lPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMjgiIGZvbnQtd2VpZ2h0PSI0MDAiIGR5PSIuMWVtIj5BQTwvdGV4dD48L3N2Zz4=',

@@ -70,6 +70,10 @@ COPY --from=native /usr/src/app/native/crates/native_core_node/dist ./native/cra
 RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store \
   pnpm --filter immich build && \
   pnpm --filter immich --prod --no-optional deploy /output/server-pruned
+# The photo features (collages, straightening, adjustments, retouch, orientation) render with Sharp,
+# built against the base image's libvips like the official image did up to v3.4.
+RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store \
+  SHARP_FORCE_GLOBAL_LIBVIPS=true pnpm --config.verify-deps-before-run=false --dir /output/server-pruned/node_modules/sharp exec npm run build
 
 FROM sdk AS web
 
@@ -125,6 +129,8 @@ ENV NODE_ENV=production \
 
 COPY --from=server /output/server-pruned ./server
 COPY --from=web /usr/src/app/web/build /build/www
+COPY --from=web /usr/src/app/web/static/collage-backgrounds /usr/src/app/server/resources/collage-backgrounds
+COPY --from=web /usr/src/app/web/static/collage-fonts /usr/local/share/fonts/collage
 COPY --from=cli /output/cli-pruned ./cli
 COPY --from=plugins /usr/src/app/packages/plugin-core/dist /build/plugins/immich-plugin-core/dist
 COPY --from=plugins /usr/src/app/packages/plugin-core/manifest.json /build/plugins/immich-plugin-core/manifest.json

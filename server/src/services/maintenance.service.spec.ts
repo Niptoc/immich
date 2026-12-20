@@ -65,6 +65,18 @@ describe(MaintenanceService.name, () => {
           "storage": [
             {
               "files": 2,
+              "folder": "collage-themes",
+              "readable": true,
+              "writable": false,
+            },
+            {
+              "files": 2,
+              "folder": "collage-backgrounds",
+              "readable": true,
+              "writable": false,
+            },
+            {
+              "files": 2,
               "folder": "encoded-video",
               "readable": true,
               "writable": false,

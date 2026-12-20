@@ -373,7 +373,14 @@ export class DatabaseRepository {
   async runMigrations(): Promise<number> {
     this.logger.log('Running migrations');
 
-    const migrator = this.createMigrator();
+    const orderedMigrator = this.createMigrator();
+    const migrations = await orderedMigrator.getMigrations();
+    const firstCollage = migrations.find((migration) => migration.name === '1793145600000-AddPhotoCollage');
+    const passkeys = migrations.find((migration) => migration.name === '1792511451454-AddPasskeyTable');
+    // The previous photo release shipped the collage migration before upstream added passkeys.
+    const legacyCollageOrder =
+      firstCollage?.executedAt && (!passkeys?.executedAt || firstCollage.executedAt < passkeys.executedAt);
+    const migrator = legacyCollageOrder ? this.createMigrator(true) : orderedMigrator;
 
     const { error, results = [] } = await migrator.migrateToLatest();
 
@@ -492,11 +499,11 @@ export class DatabaseRepository {
     await sql`SELECT pg_advisory_unlock(${lock})`.execute(connection);
   }
 
-  private createMigrator(): Migrator {
+  private createMigrator(legacyCollageOrder = false): Migrator {
     return new Migrator({
       db: this.db,
       migrationLockTableName: 'kysely_migrations_lock',
-      allowUnorderedMigrations: this.configRepository.isDev(),
+      allowUnorderedMigrations: legacyCollageOrder || this.configRepository.isDev(),
       migrationTableName: 'kysely_migrations',
       provider: new FileMigrationProvider({
         fs: { readdir },
