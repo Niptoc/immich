@@ -578,9 +578,6 @@ importers:
 
   server:
     dependencies:
-      '@immich/sdk':
-        specifier: workspace:*
-        version: link:../packages/sdk
       '@extism/extism':
         specifier: 2.0.0-rc13
         version: 2.0.0-rc13
@@ -596,6 +593,9 @@ importers:
       '@immich/plugin-sdk':
         specifier: workspace:*
         version: link:../packages/plugin-sdk
+      '@immich/sdk':
+        specifier: workspace:*
+        version: link:../packages/sdk
       '@immich/sql-tools':
         specifier: ^0.8.1
         version: 0.8.1
@@ -791,6 +791,9 @@ importers:
       semver:
         specifier: ^7.8.1
         version: 7.8.6
+      sharp:
+        specifier: ^0.35.3
+        version: 0.35.5(@types/node@26.6.11)
       sirv:
         specifier: ^3.0.0
         version: 3.0.2

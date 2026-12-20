@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { AssetEditAction, MirrorAxis } from 'src/dtos/editing.dto.js';
-import { Colorspace, ImageFormat } from 'src/enum.js';
+import { Colorspace, ImageEffort, ImageFormat } from 'src/enum.js';
 import { LoggingRepository } from 'src/repositories/logging.repository.js';
 import { MediaRepository } from 'src/repositories/media.repository.js';
 import { automock } from 'test/utils.js';
@@ -36,15 +36,15 @@ describe('saved photo adjustment pixels', () => {
     const edits = [{ action: AssetEditAction.Adjust, parameters: settings }] as const;
     const sut = repository();
     await sut.renderEditedCopy(input, [...edits], copy);
-    const decoded = await sut.decodeImage(input, { colorspace: Colorspace.Srgb, processInvalidImages: false });
+    using decoded = await sut.decodeImage(input, { profile: Colorspace.Srgb, strict: true });
     await sut.generateThumbnail(
       decoded,
       {
         edits: [...edits],
-        colorspace: Colorspace.Srgb,
-        processInvalidImages: false,
         decodingTier: 0,
+        effort: ImageEffort.Medium,
         format: ImageFormat.Webp,
+        progressive: false,
         quality: 100,
       },
       thumbnail,

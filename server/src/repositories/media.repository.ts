@@ -417,12 +417,6 @@ export class MediaRepository {
     });
   }
 
-  async generateThumbhash(image: Bitmap, options: GenerateThumbhashOptions): Promise<Buffer> {
-    const { rgbaToThumbHash } = await import('thumbhash');
-    const { data, width, height } = await image.pixels(this.transform({ ...options, fit: 'inside', size: 100 }));
-    return Buffer.from(rgbaToThumbHash(width, height, data));
-  }
-
   async probe(input: string, options?: ProbeOptions): Promise<VideoInfo> {
     const results = await probe(input, options?.countFrames ? ['-count_packets'] : []); // gets frame count quickly: https://stackoverflow.com/a/28376817
     return {

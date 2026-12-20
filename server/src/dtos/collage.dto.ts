@@ -1,5 +1,5 @@
 import { collageLayoutIds } from '@immich/sdk';
-import { createZodDto } from 'nestjs-zod';
+import { createZodDto } from '@immich/nestjs-standard-schema/zod';
 import z from 'zod';
 
 const finite = z.number().finite().meta({ format: 'double' });

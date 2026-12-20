@@ -338,9 +338,9 @@
         "operationId": "publishCollageTheme",
         "parameters": [
           {
+            "in": "path",
             "name": "id",
             "required": true,
-            "in": "path",
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
@@ -4817,15 +4817,15 @@
             }
           },
           {
+            "in": "query",
             "name": "supportsAdjustments",
             "required": false,
-            "in": "query",
             "schema": {
-              "type": "string",
               "enum": [
                 "true",
                 "false"
-              ]
+              ],
+              "type": "string"
             }
           }
         ],
@@ -4877,15 +4877,15 @@
             }
           },
           {
+            "in": "query",
             "name": "supportsAdjustments",
             "required": false,
-            "in": "query",
             "schema": {
-              "type": "string",
               "enum": [
                 "true",
                 "false"
-              ]
+              ],
+              "type": "string"
             }
           }
         ],
@@ -5000,9 +5000,9 @@
         "operationId": "saveEditedCopy",
         "parameters": [
           {
+            "in": "path",
             "name": "id",
             "required": true,
-            "in": "path",
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
@@ -5054,9 +5054,9 @@
         "operationId": "suggestRetouch",
         "parameters": [
           {
+            "in": "path",
             "name": "id",
             "required": true,
-            "in": "path",
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
@@ -7151,14 +7151,22 @@
         "tags": [
           "Collage"
         ],
-        "x-immich-history": [
+        "x-immich-permission": "asset.read"
+      }
+    },
+    "/collages/backgrounds/{id}": {
+      "delete": {
+        "operationId": "removeCollageBackground",
+        "parameters": [
           {
-            "state": "Added",
-            "version": "v3.2.0"
-          },
-          {
-            "state": "Alpha",
-            "version": "v3.2.0"
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -7178,17 +7186,7 @@
           }
         ],
         "tags": [
-          "Config (user)"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v3.2.0"
-          },
-          {
-            "state": "Alpha",
-            "version": "v3.2.0"
-          }
+          "Collage"
         ],
         "x-immich-permission": "asset.upload"
       },
@@ -7196,17 +7194,9 @@
         "operationId": "renameCollageBackground",
         "parameters": [
           {
-            "in": "query",
-            "name": "key",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "slug",
-            "required": false,
+            "in": "path",
+            "name": "id",
+            "required": true,
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
@@ -7251,16 +7241,30 @@
         "operationId": "previewCollageBackground",
         "parameters": [
           {
-            "state": "Added",
-            "version": "v1"
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
           },
           {
-            "state": "Beta",
-            "version": "v1"
+            "cookie": []
           },
           {
-            "state": "Stable",
-            "version": "v2"
+            "api_key": []
           }
         ],
         "tags": [
@@ -7274,17 +7278,9 @@
         "operationId": "publishCollageBackground",
         "parameters": [
           {
-            "in": "query",
-            "name": "key",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "slug",
-            "required": false,
+            "in": "path",
+            "name": "id",
+            "required": true,
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
@@ -7316,21 +7312,7 @@
           }
         ],
         "tags": [
-          "Download"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
+          "Collage"
         ],
         "x-immich-admin-only": true,
         "x-immich-permission": "admin.collage.publish"
@@ -7374,21 +7356,7 @@
           }
         ],
         "tags": [
-          "Duplicates"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
+          "Collage"
         ],
         "x-immich-permission": "asset.read"
       }
@@ -7431,21 +7399,7 @@
           }
         ],
         "tags": [
-          "Duplicates"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
+          "Collage"
         ],
         "x-immich-permission": "asset.upload"
       }
@@ -7455,9 +7409,9 @@
         "operationId": "getCollageOperation",
         "parameters": [
           {
+            "in": "path",
             "name": "id",
             "required": true,
-            "in": "path",
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
@@ -7489,17 +7443,7 @@
           }
         ],
         "tags": [
-          "Duplicates"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v3.0.0"
-          },
-          {
-            "state": "Alpha",
-            "version": "v3.0.0"
-          }
+          "Collage"
         ],
         "x-immich-permission": "asset.upload"
       }
@@ -7543,21 +7487,7 @@
           }
         ],
         "tags": [
-          "Duplicates"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
+          "Collage"
         ],
         "x-immich-permission": "asset.upload"
       }
@@ -7567,8 +7497,7 @@
         "operationId": "runCollageOperation",
         "parameters": [
           {
-            "description": "Face ID",
-            "in": "query",
+            "in": "path",
             "name": "id",
             "required": true,
             "schema": {
@@ -7612,16 +7541,30 @@
         "operationId": "getCollageOriginal",
         "parameters": [
           {
-            "state": "Added",
-            "version": "v1"
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
           },
           {
-            "state": "Beta",
-            "version": "v1"
+            "cookie": []
           },
           {
-            "state": "Stable",
-            "version": "v2"
+            "api_key": []
           }
         ],
         "tags": [
@@ -7668,21 +7611,7 @@
           }
         ],
         "tags": [
-          "Faces"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
+          "Collage"
         ],
         "x-immich-permission": "asset.upload"
       }
@@ -7719,39 +7648,7 @@
           }
         ],
         "tags": [
-          "Faces"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "face.delete",
-        "x-immich-state": "Stable"
-      },
-      "put": {
-        "description": "Re-assign the face provided in the body to the person identified by the id in the path parameter.",
-        "operationId": "reassignFacesById",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
+          "Collage"
         ],
         "x-immich-permission": "asset.read"
       }
@@ -7794,21 +7691,7 @@
           }
         ],
         "tags": [
-          "Faces"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
+          "Collage"
         ],
         "x-immich-permission": "asset.upload"
       }
@@ -7853,23 +7736,22 @@
         "tags": [
           "Collage"
         ],
-        "x-immich-admin-only": true,
-        "x-immich-history": [
+        "x-immich-permission": "asset.upload"
+      }
+    },
+    "/collages/themes/{id}": {
+      "delete": {
+        "operationId": "deleteCollageTheme",
+        "parameters": [
           {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          },
-          {
-            "state": "Deprecated",
-            "version": "v2.4.0"
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -7891,32 +7773,14 @@
         "tags": [
           "Collage"
         ],
-        "x-immich-admin-only": true,
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "job.create",
-        "x-immich-state": "Stable"
-      }
-    },
-    "/jobs/{name}": {
+        "x-immich-permission": "asset.upload"
+      },
       "put": {
         "operationId": "updateCollageTheme",
         "parameters": [
           {
             "in": "path",
-            "name": "name",
+            "name": "id",
             "required": true,
             "schema": {
               "format": "uuid",
@@ -7961,23 +7825,22 @@
         "tags": [
           "Collage"
         ],
-        "x-immich-admin-only": true,
-        "x-immich-history": [
+        "x-immich-permission": "asset.upload"
+      }
+    },
+    "/collages/themes/{id}/export": {
+      "get": {
+        "operationId": "exportCollageTheme",
+        "parameters": [
           {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          },
-          {
-            "state": "Deprecated",
-            "version": "v2.4.0"
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -7999,19 +7862,22 @@
         "tags": [
           "Collage"
         ],
-        "x-immich-admin-only": true,
-        "x-immich-history": [
+        "x-immich-permission": "asset.read"
+      }
+    },
+    "/collages/themes/{id}/preview": {
+      "get": {
+        "operationId": "previewCollageTheme",
+        "parameters": [
           {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -8031,22 +7897,7 @@
           }
         ],
         "tags": [
-          "Libraries"
-        ],
-        "x-immich-admin-only": true,
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
+          "Collage"
         ],
         "x-immich-permission": "asset.read"
       }
@@ -8117,16 +7968,13 @@
         },
         "security": [
           {
-            "state": "Added",
-            "version": "v1"
+            "bearer": []
           },
           {
-            "state": "Beta",
-            "version": "v1"
+            "cookie": []
           },
           {
-            "state": "Stable",
-            "version": "v2"
+            "api_key": []
           }
         ],
         "summary": "Get the configuration with user visibility",
@@ -8135,14 +7983,12 @@
         ],
         "x-immich-history": [
           {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
+            "state": "Added",
+            "version": "v3.2.0"
+          },
+          {
+            "state": "Alpha",
+            "version": "v3.2.0"
           }
         ],
         "x-immich-permission": "userConfig.read",
@@ -8184,28 +8030,34 @@
         "x-immich-history": [
           {
             "state": "Added",
-            "version": "v1"
+            "version": "v3.2.0"
           },
           {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
+            "state": "Alpha",
+            "version": "v3.2.0"
           }
         ],
-        "x-immich-permission": "library.read",
-        "x-immich-state": "Stable"
-      },
-      "patch": {
-        "description": "Update an existing external library.",
-        "operationId": "updateLibrary",
+        "x-immich-permission": "userConfig.read",
+        "x-immich-state": "Alpha"
+      }
+    },
+    "/download/archive": {
+      "post": {
+        "description": "Download a ZIP archive containing the specified assets. The assets must have been previously requested via the \"getDownloadInfo\" endpoint.",
+        "operationId": "downloadArchive",
         "parameters": [
           {
-            "in": "path",
-            "name": "id",
-            "required": true,
+            "in": "query",
+            "name": "key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "slug",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -8261,16 +8113,6 @@
           {
             "state": "Stable",
             "version": "v2"
-          },
-          {
-            "description": "This endpoint now also supports PATCH, in addition to PUT. PATCH will become the default in v4, and then PUT will be dropped in v5. Please migrate accordingly.",
-            "state": "Updated",
-            "version": "v3.0.0"
-          },
-          {
-            "description": "PATCH is now the default method for this endpoint. PUT is still supported but will be dropped in v5. Please migrate accordingly.",
-            "state": "Updated",
-            "version": "v4.0.0"
           }
         ],
         "x-immich-permission": "asset.download",
@@ -8283,62 +8125,17 @@
         "operationId": "getDownloadInfo",
         "parameters": [
           {
-            "in": "path",
-            "name": "id",
-            "required": true,
+            "in": "query",
+            "name": "key",
+            "required": false,
             "schema": {
               "type": "string"
             }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
           },
           {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Scan a library",
-        "tags": [
-          "Libraries"
-        ],
-        "x-immich-admin-only": true,
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "library.update",
-        "x-immich-state": "Stable"
-      }
-    },
-    "/libraries/{id}/statistics": {
-      "get": {
-        "description": "Retrieve statistics for a specific external library, including number of videos, images, and storage usage.",
-        "operationId": "getLibraryStatistics",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
+            "in": "query",
+            "name": "slug",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -8399,22 +8196,11 @@
         "x-immich-state": "Stable"
       }
     },
-    "/libraries/{id}/validate": {
-      "post": {
-        "description": "Validate the settings of an external library.",
-        "operationId": "validate",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
+    "/duplicates": {
+      "delete": {
+        "description": "Delete multiple duplicate assets specified by their IDs.",
+        "operationId": "deleteDuplicates",
+        "parameters": [],
         "requestBody": {
           "content": {
             "application/json": {
@@ -8463,70 +8249,9 @@
         "x-immich-state": "Stable"
       },
       "get": {
-        "description": "Retrieve a list of latitude and longitude coordinates for every asset with location data.",
-        "operationId": "getMapMarkers",
-        "parameters": [
-          {
-            "description": "Filter assets created after this date",
-            "in": "query",
-            "name": "fileCreatedAfter",
-            "required": false,
-            "schema": {
-              "example": "2024-01-01T00:00:00.000Z",
-              "format": "date-time",
-              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Filter assets created before this date",
-            "in": "query",
-            "name": "fileCreatedBefore",
-            "required": false,
-            "schema": {
-              "example": "2024-01-01T00:00:00.000Z",
-              "format": "date-time",
-              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Filter by archived status",
-            "in": "query",
-            "name": "isArchived",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "description": "Filter by favorite status",
-            "in": "query",
-            "name": "isFavorite",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "description": "Include partner assets",
-            "in": "query",
-            "name": "withPartners",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "description": "Include shared album assets",
-            "in": "query",
-            "name": "withSharedAlbums",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          }
-        ],
+        "description": "Retrieve a list of duplicate assets available to the authenticated user.",
+        "operationId": "getAssetDuplicates",
+        "parameters": [],
         "responses": {
           "200": {
             "content": {
@@ -8575,32 +8300,21 @@
         "x-immich-state": "Stable"
       }
     },
-    "/map/reverse-geocode": {
-      "get": {
-        "description": "Retrieve location information (e.g., city, country) for given latitude and longitude coordinates.",
-        "operationId": "reverseGeocode",
-        "parameters": [
-          {
-            "description": "Latitude (-90 to 90)",
-            "in": "query",
-            "name": "lat",
-            "required": true,
-            "schema": {
-              "format": "double",
-              "type": "number"
+    "/duplicates/resolve": {
+      "post": {
+        "description": "Resolve duplicate groups by synchronizing metadata across assets and deleting/trashing duplicates.",
+        "operationId": "resolveDuplicates",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DuplicateResolveDto"
+              }
             }
           },
-          {
-            "description": "Longitude (-180 to 180)",
-            "in": "query",
-            "name": "lon",
-            "required": true,
-            "schema": {
-              "format": "double",
-              "type": "number"
-            }
-          }
-        ],
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {
@@ -8634,15 +8348,11 @@
         "x-immich-history": [
           {
             "state": "Added",
-            "version": "v1"
+            "version": "v3.0.0"
           },
           {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
+            "state": "Alpha",
+            "version": "v3.0.0"
           }
         ],
         "x-immich-permission": "duplicate.delete",
@@ -8655,22 +8365,9 @@
         "operationId": "deleteDuplicate",
         "parameters": [
           {
-            "description": "Filter by date",
-            "in": "query",
-            "name": "for",
-            "required": false,
-            "schema": {
-              "example": "2024-01-01",
-              "format": "date",
-              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Memory ID",
-            "in": "query",
+            "in": "path",
             "name": "id",
-            "required": false,
+            "required": true,
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
@@ -8685,66 +8382,47 @@
         },
         "security": [
           {
-            "description": "Filter by saved status",
-            "in": "query",
-            "name": "isSaved",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
+            "bearer": []
           },
           {
-            "description": "Include trashed memories",
-            "in": "query",
-            "name": "isTrashed",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
+            "cookie": []
           },
           {
-            "description": "Filter by memories that have not been shown yet",
-            "in": "query",
-            "name": "isUpcoming",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
+            "api_key": []
+          }
+        ],
+        "summary": "Dismiss a duplicate group",
+        "tags": [
+          "Duplicates"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v1"
           },
           {
-            "in": "query",
-            "name": "order",
-            "required": false,
-            "schema": {
-              "$ref": "#/components/schemas/MemorySearchOrder"
-            }
+            "state": "Beta",
+            "version": "v1"
           },
           {
-            "description": "Page number",
-            "in": "query",
-            "name": "page",
-            "required": false,
-            "schema": {
-              "maximum": 9007199254740991,
-              "minimum": 1,
-              "type": "integer"
-            }
-          },
+            "state": "Stable",
+            "version": "v2"
+          }
+        ],
+        "x-immich-permission": "duplicate.delete",
+        "x-immich-state": "Stable"
+      }
+    },
+    "/faces": {
+      "get": {
+        "description": "Retrieve all faces belonging to an asset.",
+        "operationId": "getFaces",
+        "parameters": [
           {
-            "description": "Number of memories to return",
+            "description": "Face ID",
             "in": "query",
-            "name": "size",
-            "required": false,
-            "schema": {
-              "maximum": 9007199254740991,
-              "minimum": 1,
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "type",
-            "required": false,
+            "name": "id",
+            "required": true,
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
@@ -8857,91 +8535,13 @@
         "operationId": "deleteFace",
         "parameters": [
           {
-            "description": "Filter by date",
-            "in": "query",
-            "name": "for",
-            "required": false,
-            "schema": {
-              "example": "2024-01-01",
-              "format": "date",
-              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Memory ID",
-            "in": "query",
+            "in": "path",
             "name": "id",
-            "required": false,
+            "required": true,
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
               "type": "string"
-            }
-          },
-          {
-            "description": "Filter by saved status",
-            "in": "query",
-            "name": "isSaved",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "description": "Include trashed memories",
-            "in": "query",
-            "name": "isTrashed",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "description": "Filter by memories that have not been shown yet",
-            "in": "query",
-            "name": "isUpcoming",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "in": "query",
-            "name": "order",
-            "required": false,
-            "schema": {
-              "$ref": "#/components/schemas/MemorySearchOrder"
-            }
-          },
-          {
-            "description": "Page number",
-            "in": "query",
-            "name": "page",
-            "required": false,
-            "schema": {
-              "maximum": 9007199254740991,
-              "minimum": 1,
-              "type": "integer"
-            }
-          },
-          {
-            "description": "Number of memories to return",
-            "in": "query",
-            "name": "size",
-            "required": false,
-            "schema": {
-              "maximum": 9007199254740991,
-              "minimum": 1,
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "type",
-            "required": false,
-            "schema": {
-              "$ref": "#/components/schemas/MemoryType"
             }
           }
         ],
@@ -9064,20 +8664,10 @@
     },
     "/jobs": {
       "get": {
-        "description": "Retrieve a specific memory by its ID.",
-        "operationId": "getMemory",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
+        "deprecated": true,
+        "description": "Retrieve the counts of the current queue, as well as the current status.",
+        "operationId": "getQueuesLegacy",
+        "parameters": [],
         "responses": {
           "200": {
             "content": {
@@ -9119,24 +8709,10 @@
           {
             "state": "Stable",
             "version": "v2"
-          }
-        ],
-        "x-immich-permission": "memory.read",
-        "x-immich-state": "Stable"
-      },
-      "patch": {
-        "description": "Update an existing memory by its ID.",
-        "operationId": "updateMemory",
-        "parameters": [
+          },
           {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
+            "state": "Deprecated",
+            "version": "v2.4.0"
           }
         ],
         "x-immich-permission": "job.read",
@@ -9189,16 +8765,6 @@
           {
             "state": "Stable",
             "version": "v2"
-          },
-          {
-            "description": "This endpoint now also supports PATCH, in addition to PUT. PATCH will become the default in v4, and then PUT will be dropped in v5. Please migrate accordingly.",
-            "state": "Updated",
-            "version": "v3.0.0"
-          },
-          {
-            "description": "PATCH is now the default method for this endpoint. PUT is still supported but will be dropped in v5. Please migrate accordingly.",
-            "state": "Updated",
-            "version": "v4.0.0"
           }
         ],
         "x-immich-permission": "job.create",
@@ -9213,7 +8779,7 @@
         "parameters": [
           {
             "in": "path",
-            "name": "id",
+            "name": "name",
             "required": true,
             "schema": {
               "$ref": "#/components/schemas/QueueName"
@@ -9271,24 +8837,10 @@
           {
             "state": "Stable",
             "version": "v2"
-          }
-        ],
-        "x-immich-permission": "memoryAsset.delete",
-        "x-immich-state": "Stable"
-      },
-      "put": {
-        "description": "Add a list of asset IDs to a specific memory.",
-        "operationId": "addMemoryAssets",
-        "parameters": [
+          },
           {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
+            "state": "Deprecated",
+            "version": "v2.4.0"
           }
         ],
         "x-immich-permission": "job.create",
@@ -9414,10 +8966,9 @@
         "operationId": "deleteLibrary",
         "parameters": [
           {
-            "description": "Filter by notification ID",
-            "in": "query",
+            "in": "path",
             "name": "id",
-            "required": false,
+            "required": true,
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
@@ -9432,26 +8983,45 @@
         },
         "security": [
           {
-            "in": "query",
-            "name": "level",
-            "required": false,
-            "schema": {
-              "$ref": "#/components/schemas/NotificationLevel"
-            }
+            "bearer": []
           },
           {
-            "in": "query",
-            "name": "type",
-            "required": false,
-            "schema": {
-              "$ref": "#/components/schemas/NotificationType"
-            }
+            "cookie": []
           },
           {
-            "description": "Filter by unread status",
-            "in": "query",
-            "name": "unread",
-            "required": false,
+            "api_key": []
+          }
+        ],
+        "summary": "Delete a library",
+        "tags": [
+          "Libraries"
+        ],
+        "x-immich-admin-only": true,
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v1"
+          },
+          {
+            "state": "Beta",
+            "version": "v1"
+          },
+          {
+            "state": "Stable",
+            "version": "v2"
+          }
+        ],
+        "x-immich-permission": "library.delete",
+        "x-immich-state": "Stable"
+      },
+      "get": {
+        "description": "Retrieve an external library by its ID.",
+        "operationId": "getLibrary",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
@@ -9504,14 +9074,14 @@
         "x-immich-permission": "library.read",
         "x-immich-state": "Stable"
       },
-      "put": {
+      "patch": {
         "description": "Update an existing external library.",
         "operationId": "updateLibrary",
         "parameters": [
           {
+            "in": "path",
             "name": "id",
             "required": true,
-            "in": "path",
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
@@ -9569,62 +9139,26 @@
           {
             "state": "Stable",
             "version": "v2"
+          },
+          {
+            "description": "This endpoint now also supports PATCH, in addition to PUT. PATCH will become the default in v4, and then PUT will be dropped in v5. Please migrate accordingly.",
+            "state": "Updated",
+            "version": "v3.0.0"
+          },
+          {
+            "description": "PATCH is now the default method for this endpoint. PUT is still supported but will be dropped in v5. Please migrate accordingly.",
+            "state": "Updated",
+            "version": "v4.0.0"
           }
         ],
         "x-immich-permission": "library.update",
         "x-immich-state": "Stable"
       }
     },
-    "/notifications/apprise/tags": {
-      "get": {
-        "description": "Retrieve the tags in the Apprise configuration set by the administrator.",
-        "operationId": "getAppriseTags",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AppriseTagsResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Retrieve Apprise tags",
-        "tags": [
-          "Notifications"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v4.0.0"
-          },
-          {
-            "state": "Beta",
-            "version": "v4.0.0"
-          }
-        ],
-        "x-immich-permission": "notification.read",
-        "x-immich-state": "Beta"
-      }
-    },
-    "/notifications/{id}": {
-      "delete": {
-        "description": "Delete a specific notification.",
-        "operationId": "deleteNotification",
+    "/libraries/{id}/scan": {
+      "post": {
+        "description": "Queue a scan for the external library to find and import new assets.",
+        "operationId": "scanLibrary",
         "parameters": [
           {
             "in": "path",
@@ -9815,61 +9349,61 @@
         "operationId": "getMapMarkers",
         "parameters": [
           {
+            "description": "Filter assets created after this date",
+            "in": "query",
             "name": "fileCreatedAfter",
             "required": false,
-            "in": "query",
-            "description": "Filter assets created after this date",
             "schema": {
-              "format": "date-time",
-              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
               "example": "2024-01-01T00:00:00.000Z",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
               "type": "string"
             }
           },
           {
+            "description": "Filter assets created before this date",
+            "in": "query",
             "name": "fileCreatedBefore",
             "required": false,
-            "in": "query",
-            "description": "Filter assets created before this date",
             "schema": {
-              "format": "date-time",
-              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
               "example": "2024-01-01T00:00:00.000Z",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
               "type": "string"
             }
           },
           {
+            "description": "Filter by archived status",
+            "in": "query",
             "name": "isArchived",
             "required": false,
-            "in": "query",
-            "description": "Filter by archived status",
             "schema": {
               "type": "boolean"
             }
           },
           {
+            "description": "Filter by favorite status",
+            "in": "query",
             "name": "isFavorite",
             "required": false,
-            "in": "query",
-            "description": "Filter by favorite status",
             "schema": {
               "type": "boolean"
             }
           },
           {
+            "description": "Include partner assets",
+            "in": "query",
             "name": "withPartners",
             "required": false,
-            "in": "query",
-            "description": "Include partner assets",
             "schema": {
               "type": "boolean"
             }
           },
           {
+            "description": "Include shared album assets",
+            "in": "query",
             "name": "withSharedAlbums",
             "required": false,
-            "in": "query",
-            "description": "Include shared album assets",
             "schema": {
               "type": "boolean"
             }
@@ -9929,33 +9463,23 @@
         "operationId": "reverseGeocode",
         "parameters": [
           {
+            "description": "Latitude (-90 to 90)",
+            "in": "query",
             "name": "lat",
             "required": true,
-            "in": "query",
-            "description": "Latitude (-90 to 90)",
             "schema": {
               "format": "double",
               "type": "number"
             }
           },
           {
-            "state": "Added",
-            "version": "v2"
-          }
-        ]
-      }
-    },
-    "/oauth/callback": {
-      "post": {
-        "description": "Complete the OAuth authorization process by exchanging the authorization code for a session token.",
-        "operationId": "finishOAuth",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/OAuthCallbackDto"
-              }
+            "description": "Longitude (-180 to 180)",
+            "in": "query",
+            "name": "lon",
+            "required": true,
+            "schema": {
+              "format": "double",
+              "type": "number"
             }
           }
         ],
@@ -10013,22 +9537,22 @@
         "operationId": "searchMemories",
         "parameters": [
           {
+            "description": "Filter by date",
+            "in": "query",
             "name": "for",
             "required": false,
-            "in": "query",
-            "description": "Filter by date",
             "schema": {
+              "example": "2024-01-01",
               "format": "date",
               "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-              "example": "2024-01-01",
               "type": "string"
             }
           },
           {
+            "description": "Memory ID",
+            "in": "query",
             "name": "id",
             "required": false,
-            "in": "query",
-            "description": "Memory ID",
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
@@ -10036,66 +9560,66 @@
             }
           },
           {
+            "description": "Filter by saved status",
+            "in": "query",
             "name": "isSaved",
             "required": false,
-            "in": "query",
-            "description": "Filter by saved status",
             "schema": {
               "type": "boolean"
             }
           },
           {
+            "description": "Include trashed memories",
+            "in": "query",
             "name": "isTrashed",
             "required": false,
-            "in": "query",
-            "description": "Include trashed memories",
             "schema": {
               "type": "boolean"
             }
           },
           {
+            "description": "Filter by memories that have not been shown yet",
+            "in": "query",
             "name": "isUpcoming",
             "required": false,
-            "in": "query",
-            "description": "Filter by memories that have not been shown yet",
             "schema": {
               "type": "boolean"
             }
           },
           {
+            "in": "query",
             "name": "order",
             "required": false,
-            "in": "query",
             "schema": {
               "$ref": "#/components/schemas/MemorySearchOrder"
             }
           },
           {
+            "description": "Page number",
+            "in": "query",
             "name": "page",
             "required": false,
-            "in": "query",
-            "description": "Page number",
             "schema": {
-              "minimum": 1,
               "maximum": 9007199254740991,
+              "minimum": 1,
               "type": "integer"
             }
           },
           {
+            "description": "Number of memories to return",
+            "in": "query",
             "name": "size",
             "required": false,
-            "in": "query",
-            "description": "Number of memories to return",
             "schema": {
-              "minimum": 1,
               "maximum": 9007199254740991,
+              "minimum": 1,
               "type": "integer"
             }
           },
           {
+            "in": "query",
             "name": "type",
             "required": false,
-            "in": "query",
             "schema": {
               "$ref": "#/components/schemas/MemoryType"
             }
@@ -10127,38 +9651,7 @@
             "api_key": []
           }
         ],
-        "summary": "Link OAuth account",
-        "tags": [
-          "Authentication"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-state": "Stable"
-      }
-    },
-    "/oauth/mobile-redirect": {
-      "get": {
-        "description": "Requests to this URL are automatically forwarded to the mobile app, and is used in some cases for OAuth redirecting.",
-        "operationId": "redirectOAuthToMobile",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "summary": "Redirect OAuth to mobile",
+        "summary": "Retrieve memories",
         "tags": [
           "Memories"
         ],
@@ -10244,21 +9737,22 @@
         "operationId": "memoriesStatistics",
         "parameters": [
           {
+            "description": "Filter by date",
             "in": "query",
-            "name": "direction",
-            "required": true,
+            "name": "for",
+            "required": false,
             "schema": {
+              "example": "2024-01-01",
               "format": "date",
               "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-              "example": "2024-01-01",
               "type": "string"
             }
           },
           {
+            "description": "Memory ID",
+            "in": "query",
             "name": "id",
             "required": false,
-            "in": "query",
-            "description": "Memory ID",
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
@@ -10266,66 +9760,66 @@
             }
           },
           {
+            "description": "Filter by saved status",
+            "in": "query",
             "name": "isSaved",
             "required": false,
-            "in": "query",
-            "description": "Filter by saved status",
             "schema": {
               "type": "boolean"
             }
           },
           {
+            "description": "Include trashed memories",
+            "in": "query",
             "name": "isTrashed",
             "required": false,
-            "in": "query",
-            "description": "Include trashed memories",
             "schema": {
               "type": "boolean"
             }
           },
           {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "partner.read",
-        "x-immich-state": "Stable"
-      },
-      "post": {
-        "description": "Create a new partner to share assets with.",
-        "operationId": "createPartner",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PartnerCreateDto"
-              }
+            "description": "Filter by memories that have not been shown yet",
+            "in": "query",
+            "name": "isUpcoming",
+            "required": false,
+            "schema": {
+              "type": "boolean"
             }
           },
           {
-            "name": "size",
-            "required": false,
             "in": "query",
-            "description": "Number of memories to return",
+            "name": "order",
+            "required": false,
             "schema": {
-              "minimum": 1,
+              "$ref": "#/components/schemas/MemorySearchOrder"
+            }
+          },
+          {
+            "description": "Page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
               "maximum": 9007199254740991,
+              "minimum": 1,
               "type": "integer"
             }
           },
           {
+            "description": "Number of memories to return",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
             "name": "type",
             "required": false,
-            "in": "query",
             "schema": {
               "$ref": "#/components/schemas/MemoryType"
             }
@@ -10429,7 +9923,66 @@
         "x-immich-permission": "memory.delete",
         "x-immich-state": "Stable"
       },
-      "put": {
+      "get": {
+        "description": "Retrieve a specific memory by its ID.",
+        "operationId": "getMemory",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemoryResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Retrieve a memory",
+        "tags": [
+          "Memories"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v1"
+          },
+          {
+            "state": "Beta",
+            "version": "v1"
+          },
+          {
+            "state": "Stable",
+            "version": "v2"
+          }
+        ],
+        "x-immich-permission": "memory.read",
+        "x-immich-state": "Stable"
+      },
+      "patch": {
         "description": "Update an existing memory by its ID.",
         "operationId": "updateMemory",
         "parameters": [
@@ -10493,6 +10046,16 @@
           {
             "state": "Stable",
             "version": "v2"
+          },
+          {
+            "description": "This endpoint now also supports PATCH, in addition to PUT. PATCH will become the default in v4, and then PUT will be dropped in v5. Please migrate accordingly.",
+            "state": "Updated",
+            "version": "v3.0.0"
+          },
+          {
+            "description": "PATCH is now the default method for this endpoint. PUT is still supported but will be dropped in v5. Please migrate accordingly.",
+            "state": "Updated",
+            "version": "v4.0.0"
           }
         ],
         "x-immich-permission": "memory.update",
@@ -10505,10 +10068,9 @@
         "operationId": "removeMemoryAssets",
         "parameters": [
           {
-            "description": "Filter by passkey ID",
-            "in": "query",
+            "in": "path",
             "name": "id",
-            "required": false,
+            "required": true,
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
@@ -10559,11 +10121,15 @@
         "x-immich-history": [
           {
             "state": "Added",
-            "version": "v4.0.0"
+            "version": "v1"
           },
           {
-            "state": "Alpha",
-            "version": "v4.0.0"
+            "state": "Beta",
+            "version": "v1"
+          },
+          {
+            "state": "Stable",
+            "version": "v2"
           }
         ],
         "x-immich-permission": "memoryAsset.delete",
@@ -10574,9 +10140,9 @@
         "operationId": "addMemoryAssets",
         "parameters": [
           {
+            "in": "path",
             "name": "id",
             "required": true,
-            "in": "path",
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
@@ -10611,12 +10177,13 @@
         },
         "security": [
           {
-            "state": "Added",
-            "version": "v4.0.0"
+            "bearer": []
           },
           {
-            "state": "Alpha",
-            "version": "v4.0.0"
+            "cookie": []
+          },
+          {
+            "api_key": []
           }
         ],
         "summary": "Add assets to a memory",
@@ -10626,11 +10193,15 @@
         "x-immich-history": [
           {
             "state": "Added",
-            "version": "v4.0.0"
+            "version": "v1"
           },
           {
-            "state": "Alpha",
-            "version": "v4.0.0"
+            "state": "Beta",
+            "version": "v1"
+          },
+          {
+            "state": "Stable",
+            "version": "v2"
           }
         ],
         "x-immich-permission": "memoryAsset.create",
@@ -10675,11 +10246,59 @@
         "x-immich-history": [
           {
             "state": "Added",
-            "version": "v4.0.0"
+            "version": "v1"
           },
           {
-            "state": "Alpha",
-            "version": "v4.0.0"
+            "state": "Beta",
+            "version": "v1"
+          },
+          {
+            "state": "Stable",
+            "version": "v2"
+          }
+        ],
+        "x-immich-permission": "notification.delete",
+        "x-immich-state": "Stable"
+      },
+      "get": {
+        "description": "Retrieve a list of notifications.",
+        "operationId": "getNotifications",
+        "parameters": [
+          {
+            "description": "Filter by notification ID",
+            "in": "query",
+            "name": "id",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "level",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/NotificationLevel"
+            }
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/NotificationType"
+            }
+          },
+          {
+            "description": "Filter by unread status",
+            "in": "query",
+            "name": "unread",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -10715,30 +10334,15 @@
         "x-immich-history": [
           {
             "state": "Added",
-            "version": "v4.0.0"
+            "version": "v1"
           },
           {
-            "state": "Alpha",
-            "version": "v4.0.0"
-          }
-        ],
-        "x-immich-state": "Alpha"
-      }
-    },
-    "/passkeys/{id}": {
-      "delete": {
-        "description": "Delete a passkey by its ID. The current user must own this passkey.",
-        "operationId": "deletePasskey",
-        "parameters": [
+            "state": "Beta",
+            "version": "v1"
+          },
           {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
+            "state": "Stable",
+            "version": "v2"
           }
         ],
         "x-immich-permission": "notification.read",
@@ -10781,15 +10385,65 @@
         "x-immich-history": [
           {
             "state": "Added",
-            "version": "v4.0.0"
+            "version": "v1"
           },
           {
-            "state": "Alpha",
-            "version": "v4.0.0"
+            "state": "Beta",
+            "version": "v1"
+          },
+          {
+            "state": "Stable",
+            "version": "v2"
           }
         ],
         "x-immich-permission": "notification.update",
         "x-immich-state": "Stable"
+      }
+    },
+    "/notifications/apprise/tags": {
+      "get": {
+        "description": "Retrieve the tags in the Apprise configuration set by the administrator.",
+        "operationId": "getAppriseTags",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppriseTagsResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Retrieve Apprise tags",
+        "tags": [
+          "Notifications"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v4.0.0"
+          },
+          {
+            "state": "Beta",
+            "version": "v4.0.0"
+          }
+        ],
+        "x-immich-permission": "notification.read",
+        "x-immich-state": "Beta"
       }
     },
     "/notifications/{id}": {
@@ -10831,11 +10485,15 @@
         "x-immich-history": [
           {
             "state": "Added",
-            "version": "v4.0.0"
+            "version": "v1"
           },
           {
-            "state": "Alpha",
-            "version": "v4.0.0"
+            "state": "Beta",
+            "version": "v1"
+          },
+          {
+            "state": "Stable",
+            "version": "v2"
           }
         ],
         "x-immich-permission": "notification.delete",
@@ -10879,56 +10537,7 @@
             "api_key": []
           }
         ],
-        "summary": "Update a passkey",
-        "tags": [
-          "Passkeys"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v4.0.0"
-          },
-          {
-            "state": "Alpha",
-            "version": "v4.0.0"
-          }
-        ],
-        "x-immich-permission": "passkey.update",
-        "x-immich-state": "Alpha"
-      }
-    },
-    "/people": {
-      "delete": {
-        "description": "Bulk delete a list of people at once.",
-        "operationId": "deletePeople",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PeopleDeleteDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Delete people",
+        "summary": "Get a notification",
         "tags": [
           "Notifications"
         ],
@@ -10954,107 +10563,13 @@
         "operationId": "updateNotification",
         "parameters": [
           {
-            "description": "Closest asset ID for similarity search",
-            "in": "query",
-            "name": "closestAssetId",
-            "required": false,
+            "in": "path",
+            "name": "id",
+            "required": true,
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
               "type": "string"
-            }
-          },
-          {
-            "description": "Closest person ID for similarity search",
-            "in": "query",
-            "name": "closestPersonId",
-            "required": false,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Filter by favorite status",
-            "in": "query",
-            "name": "isFavorite",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "description": "Filter by hidden status",
-            "in": "query",
-            "name": "isHidden",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "description": "Filter by person name",
-            "in": "query",
-            "name": "name",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Page number for pagination",
-            "in": "query",
-            "name": "page",
-            "required": false,
-            "schema": {
-              "default": 1,
-              "maximum": 9007199254740991,
-              "minimum": 1,
-              "type": "integer"
-            }
-          },
-          {
-            "description": "Only include people to which the user gave access",
-            "in": "query",
-            "name": "sharedById",
-            "required": false,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Only include people to which the user was given access",
-            "in": "query",
-            "name": "sharedWithId",
-            "required": false,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Number of items per page",
-            "in": "query",
-            "name": "size",
-            "required": false,
-            "schema": {
-              "default": 500,
-              "maximum": 1000,
-              "minimum": 1,
-              "type": "integer"
-            }
-          },
-          {
-            "description": "Include hidden people",
-            "in": "query",
-            "name": "withHidden",
-            "required": false,
-            "schema": {
-              "type": "boolean"
             }
           }
         ],
@@ -11187,8 +10702,8 @@
         ],
         "x-immich-history": [
           {
-            "version": "v2",
-            "state": "Added"
+            "state": "Added",
+            "version": "v2"
           }
         ]
       }
@@ -11286,11 +10801,15 @@
         "x-immich-history": [
           {
             "state": "Added",
-            "version": "v3.2.1"
+            "version": "v1"
+          },
+          {
+            "state": "Beta",
+            "version": "v1"
           },
           {
             "state": "Stable",
-            "version": "v3.2.1"
+            "version": "v2"
           }
         ],
         "x-immich-state": "Stable"
@@ -11312,16 +10831,16 @@
         ],
         "x-immich-history": [
           {
-            "version": "v1",
-            "state": "Added"
+            "state": "Added",
+            "version": "v1"
           },
           {
-            "version": "v1",
-            "state": "Beta"
+            "state": "Beta",
+            "version": "v1"
           },
           {
-            "version": "v2",
-            "state": "Stable"
+            "state": "Stable",
+            "version": "v2"
           }
         ],
         "x-immich-state": "Stable"
@@ -11362,11 +10881,15 @@
         "x-immich-history": [
           {
             "state": "Added",
-            "version": "v3.3.0"
+            "version": "v1"
           },
           {
             "state": "Beta",
-            "version": "v3.3.0"
+            "version": "v1"
+          },
+          {
+            "state": "Stable",
+            "version": "v2"
           }
         ],
         "x-immich-state": "Stable"
@@ -11380,47 +10903,7 @@
           {
             "in": "query",
             "name": "direction",
-            "required": false,
-            "schema": {
-              "$ref": "#/components/schemas/SharingDirection"
-            }
-          },
-          {
-            "description": "Person ID",
-            "in": "query",
-            "name": "personId",
-            "required": false,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Role of user",
-            "in": "query",
-            "name": "role",
-            "required": false,
-            "schema": {
-              "$ref": "#/components/schemas/PersonUserRole"
-            }
-          },
-          {
-            "description": "User ID of the user that gave access",
-            "in": "query",
-            "name": "sharedById",
-            "required": false,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "type": "string"
-            }
-          },
-          {
-            "description": "User ID of the user that was given access",
-            "in": "query",
-            "name": "sharedWithId",
-            "required": false,
+            "required": true,
             "schema": {
               "$ref": "#/components/schemas/PartnerDirection"
             }
@@ -11459,11 +10942,15 @@
         "x-immich-history": [
           {
             "state": "Added",
-            "version": "v3.3.0"
+            "version": "v1"
           },
           {
             "state": "Beta",
-            "version": "v3.3.0"
+            "version": "v1"
+          },
+          {
+            "state": "Stable",
+            "version": "v2"
           }
         ],
         "x-immich-permission": "partner.read",
@@ -11513,11 +11000,15 @@
         "x-immich-history": [
           {
             "state": "Added",
-            "version": "v3.3.0"
+            "version": "v1"
           },
           {
             "state": "Beta",
-            "version": "v3.3.0"
+            "version": "v1"
+          },
+          {
+            "state": "Stable",
+            "version": "v2"
           }
         ],
         "x-immich-permission": "partner.create",
@@ -11577,70 +11068,9 @@
         "x-immich-permission": "partner.delete",
         "x-immich-state": "Stable"
       },
-      "post": {
-        "deprecated": true,
-        "description": "Create a new partner to share assets with.",
-        "operationId": "createPartnerDeprecated",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PartnerResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Create a partner",
-        "tags": [
-          "Partners",
-          "Deprecated"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "partner.create",
-        "x-immich-state": "Deprecated"
-      },
-      "patch": {
-        "description": "Update an individual person.",
-        "operationId": "updatePerson",
+      "put": {
+        "description": "Specify whether a partner's assets should appear in the user's timeline.",
+        "operationId": "updatePartner",
         "parameters": [
           {
             "in": "path",
@@ -11702,16 +11132,6 @@
           {
             "state": "Stable",
             "version": "v2"
-          },
-          {
-            "description": "This endpoint now also supports PATCH, in addition to PUT. PATCH will become the default in v4, and then PUT will be dropped in v5. Please migrate accordingly.",
-            "state": "Updated",
-            "version": "v3.0.0"
-          },
-          {
-            "description": "PATCH is now the default method for this endpoint. PUT is still supported but will be dropped in v5. Please migrate accordingly.",
-            "state": "Updated",
-            "version": "v4.0.0"
           }
         ],
         "x-immich-permission": "partner.update",
@@ -11724,9 +11144,10 @@
         "operationId": "searchPasskeys",
         "parameters": [
           {
-            "in": "path",
+            "description": "Filter by passkey ID",
+            "in": "query",
             "name": "id",
-            "required": true,
+            "required": false,
             "schema": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
@@ -11767,11 +11188,29 @@
         "x-immich-history": [
           {
             "state": "Added",
-            "version": "v1"
+            "version": "v4.0.0"
           },
           {
-            "state": "Beta",
-            "version": "v1"
+            "state": "Alpha",
+            "version": "v4.0.0"
+          }
+        ],
+        "x-immich-permission": "passkey.read",
+        "x-immich-state": "Alpha"
+      }
+    },
+    "/passkeys/authentication/finish": {
+      "post": {
+        "description": "Verify the response from the authenticator and receive a session token.",
+        "operationId": "finishAuthentication",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyAuthenticationFinishDto"
+              }
+            }
           },
           "required": true
         },
@@ -11793,13 +11232,12 @@
         ],
         "x-immich-history": [
           {
-            "state": "Stable",
-            "version": "v2"
+            "state": "Added",
+            "version": "v4.0.0"
           },
           {
-            "replacementId": "mergePeople",
-            "state": "Deprecated",
-            "version": "v3.2.1"
+            "state": "Alpha",
+            "version": "v4.0.0"
           }
         ],
         "x-immich-state": "Alpha"
@@ -11828,14 +11266,12 @@
         ],
         "x-immich-history": [
           {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
+            "state": "Added",
+            "version": "v4.0.0"
+          },
+          {
+            "state": "Alpha",
+            "version": "v4.0.0"
           }
         ],
         "x-immich-state": "Alpha"
@@ -11886,36 +11322,21 @@
         "x-immich-history": [
           {
             "state": "Added",
-            "version": "v1"
+            "version": "v4.0.0"
           },
           {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
+            "state": "Alpha",
+            "version": "v4.0.0"
           }
         ],
         "x-immich-state": "Alpha"
       }
     },
-    "/people/{id}/statistics": {
-      "get": {
-        "description": "Retrieve statistics about a specific person.",
-        "operationId": "getPersonStatistics",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
+    "/passkeys/registration/start": {
+      "post": {
+        "description": "Generate the options used by the browser to create a new passkey for the current user.",
+        "operationId": "startRegistration",
+        "parameters": [],
         "responses": {
           "200": {
             "content": {
@@ -11946,15 +11367,11 @@
         "x-immich-history": [
           {
             "state": "Added",
-            "version": "v1"
+            "version": "v4.0.0"
           },
           {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
+            "state": "Alpha",
+            "version": "v4.0.0"
           }
         ],
         "x-immich-state": "Alpha"
@@ -11999,6 +11416,175 @@
         "x-immich-history": [
           {
             "state": "Added",
+            "version": "v4.0.0"
+          },
+          {
+            "state": "Alpha",
+            "version": "v4.0.0"
+          }
+        ],
+        "x-immich-permission": "passkey.delete",
+        "x-immich-state": "Alpha"
+      },
+      "get": {
+        "description": "Retrieve a passkey by its ID. The current user must own this passkey.",
+        "operationId": "getPasskey",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Retrieve a passkey",
+        "tags": [
+          "Passkeys"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v4.0.0"
+          },
+          {
+            "state": "Alpha",
+            "version": "v4.0.0"
+          }
+        ],
+        "x-immich-permission": "passkey.read",
+        "x-immich-state": "Alpha"
+      },
+      "patch": {
+        "description": "Update the name of a passkey by its ID. The current user must own this passkey.",
+        "operationId": "updatePasskey",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyUpdateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Update a passkey",
+        "tags": [
+          "Passkeys"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v4.0.0"
+          },
+          {
+            "state": "Alpha",
+            "version": "v4.0.0"
+          }
+        ],
+        "x-immich-permission": "passkey.update",
+        "x-immich-state": "Alpha"
+      }
+    },
+    "/people": {
+      "delete": {
+        "description": "Bulk delete a list of people at once.",
+        "operationId": "deletePeople",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PeopleDeleteDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Delete people",
+        "tags": [
+          "People"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
             "version": "v1"
           },
           {
@@ -12010,12 +11596,1016 @@
             "version": "v2"
           }
         ],
-        "x-immich-permission": "passkey.delete",
-        "x-immich-state": "Alpha"
+        "x-immich-permission": "person.delete",
+        "x-immich-state": "Stable"
       },
       "get": {
-        "description": "Retrieve a passkey by its ID. The current user must own this passkey.",
-        "operationId": "getPasskey",
+        "description": "Retrieve a list of all people.",
+        "operationId": "getAllPeople",
+        "parameters": [
+          {
+            "description": "Closest asset ID for similarity search",
+            "in": "query",
+            "name": "closestAssetId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Closest person ID for similarity search",
+            "in": "query",
+            "name": "closestPersonId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by favorite status",
+            "in": "query",
+            "name": "isFavorite",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Filter by hidden status",
+            "in": "query",
+            "name": "isHidden",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Filter by person name",
+            "in": "query",
+            "name": "name",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Page number for pagination",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Only include people to which the user gave access",
+            "in": "query",
+            "name": "sharedById",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only include people to which the user was given access",
+            "in": "query",
+            "name": "sharedWithId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Number of items per page",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Include hidden people",
+            "in": "query",
+            "name": "withHidden",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeopleResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Get all people",
+        "tags": [
+          "People"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v1"
+          },
+          {
+            "state": "Beta",
+            "version": "v1"
+          },
+          {
+            "state": "Stable",
+            "version": "v2"
+          }
+        ],
+        "x-immich-permission": "person.read",
+        "x-immich-state": "Stable"
+      },
+      "post": {
+        "description": "Create a new person that can have multiple faces assigned to them.",
+        "operationId": "createPerson",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonCreateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Create a person",
+        "tags": [
+          "People"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v1"
+          },
+          {
+            "state": "Beta",
+            "version": "v1"
+          },
+          {
+            "state": "Stable",
+            "version": "v2"
+          }
+        ],
+        "x-immich-permission": "person.create",
+        "x-immich-state": "Stable"
+      },
+      "put": {
+        "description": "Bulk update multiple people at once.",
+        "operationId": "updatePeople",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PeopleUpdateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BulkIdResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Update people",
+        "tags": [
+          "People"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v1"
+          },
+          {
+            "state": "Beta",
+            "version": "v1"
+          },
+          {
+            "state": "Stable",
+            "version": "v2"
+          }
+        ],
+        "x-immich-permission": "person.update",
+        "x-immich-state": "Stable"
+      }
+    },
+    "/people/merge": {
+      "post": {
+        "description": "Merge an ordered list of people together into a single person. The final name and birth date are always the first defined value, following the order. Also automatically merges people for other users in the cluster group, skipping people that would result in overriding a previously set name or birth date.",
+        "operationId": "mergePeople",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergePersonDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BulkIdResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Merge people",
+        "tags": [
+          "People"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v3.2.1"
+          },
+          {
+            "state": "Stable",
+            "version": "v3.2.1"
+          }
+        ],
+        "x-immich-permission": "person.merge",
+        "x-immich-state": "Stable"
+      }
+    },
+    "/people/users": {
+      "delete": {
+        "description": "Remove user access to people",
+        "operationId": "removeUsersFromPeople",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonUsersDeleteDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Remove users from people",
+        "tags": [
+          "People"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v3.3.0"
+          },
+          {
+            "state": "Beta",
+            "version": "v3.3.0"
+          }
+        ],
+        "x-immich-permission": "person.update",
+        "x-immich-state": "Beta"
+      },
+      "get": {
+        "description": "Retrieve a list of users and the people to which they have been given access",
+        "operationId": "getUsersForPeople",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "direction",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SharingDirection"
+            }
+          },
+          {
+            "description": "Person ID",
+            "in": "query",
+            "name": "personId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Role of user",
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/PersonUserRole"
+            }
+          },
+          {
+            "description": "User ID of the user that gave access",
+            "in": "query",
+            "name": "sharedById",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "User ID of the user that was given access",
+            "in": "query",
+            "name": "sharedWithId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonUsersResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Get people access",
+        "tags": [
+          "People"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v3.3.0"
+          },
+          {
+            "state": "Beta",
+            "version": "v3.3.0"
+          }
+        ],
+        "x-immich-permission": "person.read",
+        "x-immich-state": "Beta"
+      },
+      "put": {
+        "description": "Give users access to people",
+        "operationId": "upsertPeopleUsers",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PeopleUsersUpsertDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Upsert user access",
+        "tags": [
+          "People"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v3.3.0"
+          },
+          {
+            "state": "Beta",
+            "version": "v3.3.0"
+          }
+        ],
+        "x-immich-permission": "person.update",
+        "x-immich-state": "Beta"
+      }
+    },
+    "/people/{id}": {
+      "delete": {
+        "description": "Delete an individual person.",
+        "operationId": "deletePerson",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonDeleteDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Delete person",
+        "tags": [
+          "People"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v1"
+          },
+          {
+            "state": "Beta",
+            "version": "v1"
+          },
+          {
+            "state": "Stable",
+            "version": "v2"
+          }
+        ],
+        "x-immich-permission": "person.delete",
+        "x-immich-state": "Stable"
+      },
+      "get": {
+        "description": "Retrieve a person by id.",
+        "operationId": "getPerson",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Get a person",
+        "tags": [
+          "People"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v1"
+          },
+          {
+            "state": "Beta",
+            "version": "v1"
+          },
+          {
+            "state": "Stable",
+            "version": "v2"
+          }
+        ],
+        "x-immich-permission": "person.read",
+        "x-immich-state": "Stable"
+      },
+      "patch": {
+        "description": "Update an individual person.",
+        "operationId": "updatePerson",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonUpdateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Update person",
+        "tags": [
+          "People"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v1"
+          },
+          {
+            "state": "Beta",
+            "version": "v1"
+          },
+          {
+            "state": "Stable",
+            "version": "v2"
+          },
+          {
+            "description": "This endpoint now also supports PATCH, in addition to PUT. PATCH will become the default in v4, and then PUT will be dropped in v5. Please migrate accordingly.",
+            "state": "Updated",
+            "version": "v3.0.0"
+          },
+          {
+            "description": "PATCH is now the default method for this endpoint. PUT is still supported but will be dropped in v5. Please migrate accordingly.",
+            "state": "Updated",
+            "version": "v4.0.0"
+          }
+        ],
+        "x-immich-permission": "person.update",
+        "x-immich-state": "Stable"
+      }
+    },
+    "/people/{id}/merge": {
+      "post": {
+        "deprecated": true,
+        "description": "Merge a list of people into the person specified in the path parameter.",
+        "operationId": "mergePersonLegacy",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergePersonDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BulkIdResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Merge people",
+        "tags": [
+          "People",
+          "Deprecated"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v1"
+          },
+          {
+            "state": "Beta",
+            "version": "v1"
+          },
+          {
+            "state": "Stable",
+            "version": "v2"
+          },
+          {
+            "replacementId": "mergePeople",
+            "state": "Deprecated",
+            "version": "v3.2.1"
+          }
+        ],
+        "x-immich-permission": "person.merge",
+        "x-immich-state": "Deprecated"
+      }
+    },
+    "/people/{id}/reassign": {
+      "put": {
+        "description": "Bulk reassign a list of faces to a different person.",
+        "operationId": "reassignFaces",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetFaceUpdateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PersonResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Reassign faces",
+        "tags": [
+          "People"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v1"
+          },
+          {
+            "state": "Beta",
+            "version": "v1"
+          },
+          {
+            "state": "Stable",
+            "version": "v2"
+          }
+        ],
+        "x-immich-permission": "person.reassign",
+        "x-immich-state": "Stable"
+      }
+    },
+    "/people/{id}/statistics": {
+      "get": {
+        "description": "Retrieve statistics about a specific person.",
+        "operationId": "getPersonStatistics",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonStatisticsResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Get person statistics",
+        "tags": [
+          "People"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v1"
+          },
+          {
+            "state": "Beta",
+            "version": "v1"
+          },
+          {
+            "state": "Stable",
+            "version": "v2"
+          }
+        ],
+        "x-immich-permission": "person.statistics",
+        "x-immich-state": "Stable"
+      }
+    },
+    "/people/{id}/thumbnail": {
+      "get": {
+        "description": "Retrieve the thumbnail file for a person.",
+        "operationId": "getPersonThumbnail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Get person thumbnail",
+        "tags": [
+          "People"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v1"
+          },
+          {
+            "state": "Beta",
+            "version": "v1"
+          },
+          {
+            "state": "Stable",
+            "version": "v2"
+          }
+        ],
+        "x-immich-permission": "person.read",
+        "x-immich-state": "Stable"
+      }
+    },
+    "/plugins": {
+      "get": {
+        "description": "Retrieve a list of plugins available to the authenticated user.",
+        "operationId": "searchPlugins",
         "parameters": [
           {
             "in": "query",
@@ -12075,7 +12665,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PasskeyResponseDto"
+                  "items": {
+                    "$ref": "#/components/schemas/PluginResponseDto"
+                  },
+                  "type": "array"
                 }
               }
             },
@@ -12093,9 +12686,9 @@
             "api_key": []
           }
         ],
-        "summary": "Retrieve a passkey",
+        "summary": "List all plugins",
         "tags": [
-          "Passkeys"
+          "Plugins"
         ],
         "x-immich-history": [
           {
@@ -12103,12 +12696,13 @@
             "version": "v3.0.0"
           }
         ],
-        "x-immich-permission": "passkey.read",
-        "x-immich-state": "Alpha"
-      },
-      "patch": {
-        "description": "Update the name of a passkey by its ID. The current user must own this passkey.",
-        "operationId": "updatePasskey",
+        "x-immich-permission": "plugin.read"
+      }
+    },
+    "/plugins/methods": {
+      "get": {
+        "description": "Retrieve a list of plugin methods",
+        "operationId": "searchPluginMethods",
         "parameters": [
           {
             "in": "query",
@@ -12191,304 +12785,13 @@
             }
           }
         ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PasskeyUpdateDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PasskeyResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Update a passkey",
-        "tags": [
-          "Passkeys"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v3.0.0"
-          }
-        ],
-        "x-immich-permission": "passkey.update",
-        "x-immich-state": "Alpha"
-      }
-    },
-    "/people": {
-      "delete": {
-        "description": "Bulk delete a list of people at once.",
-        "operationId": "deletePeople",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PeopleDeleteDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Delete people",
-        "tags": [
-          "People"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v3.0.0"
-          }
-        ],
-        "x-immich-permission": "person.delete",
-        "x-immich-state": "Stable"
-      },
-      "get": {
-        "description": "Retrieve a list of all people.",
-        "operationId": "getAllPeople",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          },
-          {
-            "name": "isFavorite",
-            "required": false,
-            "in": "query",
-            "description": "Filter by favorite status",
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "name": "isHidden",
-            "required": false,
-            "in": "query",
-            "description": "Filter by hidden status",
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "name": "name",
-            "required": false,
-            "in": "query",
-            "description": "Filter by person name",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "page",
-            "required": false,
-            "in": "query",
-            "description": "Page number for pagination",
-            "schema": {
-              "minimum": 1,
-              "maximum": 9007199254740991,
-              "default": 1,
-              "type": "integer"
-            }
-          },
-          {
-            "name": "sharedById",
-            "required": false,
-            "in": "query",
-            "description": "Only include people to which the user gave access",
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "type": "string"
-            }
-          },
-          {
-            "name": "sharedWithId",
-            "required": false,
-            "in": "query",
-            "description": "Only include people to which the user was given access",
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "type": "string"
-            }
-          },
-          {
-            "name": "size",
-            "required": false,
-            "in": "query",
-            "description": "Number of items per page",
-            "schema": {
-              "minimum": 1,
-              "maximum": 1000,
-              "default": 500,
-              "type": "integer"
-            }
-          },
-          {
-            "name": "withHidden",
-            "required": false,
-            "in": "query",
-            "description": "Include hidden people",
-            "schema": {
-              "type": "boolean"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PeopleResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Get all people",
-        "tags": [
-          "People"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v3.0.0"
-          }
-        ],
-        "x-immich-permission": "person.read",
-        "x-immich-state": "Stable"
-      },
-      "post": {
-        "description": "Create a new person that can have multiple faces assigned to them.",
-        "operationId": "createPerson",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PersonCreateDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PersonResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "state": "Added",
-            "version": "v3.2.0"
-          },
-          {
-            "state": "Alpha",
-            "version": "v3.2.0"
-          }
-        ],
-        "summary": "Create a person",
-        "tags": [
-          "People"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v3.2.0"
-          },
-          {
-            "state": "Alpha",
-            "version": "v3.2.0"
-          }
-        ],
-        "x-immich-permission": "person.create",
-        "x-immich-state": "Stable"
-      },
-      "put": {
-        "description": "Bulk update multiple people at once.",
-        "operationId": "updatePeople",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PeopleUpdateDto"
-              }
-            }
-          },
-          "required": true
-        },
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/BulkIdResponseDto"
+                    "$ref": "#/components/schemas/PluginMethodResponseDto"
                   },
                   "type": "array"
                 }
@@ -12508,10 +12811,219 @@
             "api_key": []
           }
         ],
-        "summary": "Update people",
+        "summary": "Retrieve plugin methods",
         "tags": [
-          "People"
+          "Plugins"
         ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v3.0.0"
+          }
+        ],
+        "x-immich-permission": "plugin.read"
+      }
+    },
+    "/plugins/templates": {
+      "get": {
+        "description": "Retrieve workflow templates provided by installed plugins",
+        "operationId": "searchPluginTemplates",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PluginTemplateResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Retrieve workflow templates",
+        "tags": [
+          "Plugins"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v3.0.0"
+          }
+        ],
+        "x-immich-permission": "plugin.read"
+      }
+    },
+    "/plugins/{id}": {
+      "get": {
+        "description": "Retrieve information about a specific plugin by its ID.",
+        "operationId": "getPlugin",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PluginResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Retrieve a plugin",
+        "tags": [
+          "Plugins"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v3.0.0"
+          }
+        ],
+        "x-immich-permission": "plugin.read"
+      }
+    },
+    "/public/config": {
+      "get": {
+        "description": "Retrieve the system configuration properties that are visible to everyone.",
+        "operationId": "getPublicConfig",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicConfigDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Get the public configuration",
+        "tags": [
+          "Config (public)"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v3.2.0"
+          },
+          {
+            "state": "Alpha",
+            "version": "v3.2.0"
+          }
+        ],
+        "x-immich-state": "Alpha"
+      }
+    },
+    "/public/config/defaults": {
+      "get": {
+        "description": "Retrieve the default value of the configuration properties that are visible to everyone.",
+        "operationId": "getPublicConfigDefaults",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicConfigDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Get the public configuration defaults",
+        "tags": [
+          "Config (public)"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v3.2.0"
+          },
+          {
+            "state": "Alpha",
+            "version": "v3.2.0"
+          }
+        ],
+        "x-immich-state": "Alpha"
+      }
+    },
+    "/queues": {
+      "get": {
+        "description": "Retrieves a list of queues.",
+        "operationId": "getQueues",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/QueueResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "List all queues",
+        "tags": [
+          "Queues"
+        ],
+        "x-immich-admin-only": true,
         "x-immich-history": [
           {
             "state": "Added",
@@ -12594,20 +13106,11 @@
             }
           }
         ],
-        "x-immich-permission": "person.update",
-        "x-immich-state": "Stable"
-      }
-    },
-    "/people/merge": {
-      "post": {
-        "description": "Merge an ordered list of people together into a single person. The final name and birth date are always the first defined value, following the order. Also automatically merges people for other users in the cluster group, skipping people that would result in overriding a previously set name or birth date.",
-        "operationId": "mergePeople",
-        "parameters": [],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/MergePersonDto"
+                "$ref": "#/components/schemas/QueueUpdateDto"
               }
             }
           },
@@ -12618,10 +13121,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/BulkIdResponseDto"
-                  },
-                  "type": "array"
+                  "$ref": "#/components/schemas/QueueResponseDto"
                 }
               }
             },
@@ -12639,10 +13139,11 @@
             "api_key": []
           }
         ],
-        "summary": "Merge people",
+        "summary": "Update a queue",
         "tags": [
-          "People"
+          "Queues"
         ],
+        "x-immich-admin-only": true,
         "x-immich-history": [
           {
             "state": "Added",
@@ -12653,11 +13154,11 @@
             "version": "v2.4.0"
           }
         ],
-        "x-immich-permission": "person.merge",
-        "x-immich-state": "Stable"
+        "x-immich-permission": "queue.update",
+        "x-immich-state": "Alpha"
       }
     },
-    "/people/users": {
+    "/queues/{name}/jobs": {
       "delete": {
         "description": "Removes all jobs from the specified queue.",
         "operationId": "emptyQueue",
@@ -12675,14 +13176,14 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PersonUsersDeleteDto"
+                "$ref": "#/components/schemas/QueueDeleteDto"
               }
             }
           },
           "required": true
         },
         "responses": {
-          "200": {
+          "204": {
             "description": ""
           }
         },
@@ -12697,10 +13198,11 @@
             "api_key": []
           }
         ],
-        "summary": "Remove users from people",
+        "summary": "Empty a queue",
         "tags": [
-          "People"
+          "Queues"
         ],
+        "x-immich-admin-only": true,
         "x-immich-history": [
           {
             "state": "Added",
@@ -12711,19 +13213,19 @@
             "version": "v2.4.0"
           }
         ],
-        "x-immich-permission": "person.update",
-        "x-immich-state": "Beta"
+        "x-immich-permission": "queueJob.delete",
+        "x-immich-state": "Alpha"
       },
       "get": {
-        "description": "Retrieve a list of users and the people to which they have been given access",
-        "operationId": "getUsersForPeople",
+        "description": "Retrieves a list of queue jobs from the specified queue.",
+        "operationId": "getQueueJobs",
         "parameters": [
           {
             "in": "path",
             "name": "name",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/SharingDirection"
+              "$ref": "#/components/schemas/QueueName"
             }
           },
           {
@@ -12744,7 +13246,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PersonUsersResponseDto"
+                  "items": {
+                    "$ref": "#/components/schemas/QueueJobResponseDto"
+                  },
+                  "type": "array"
                 }
               }
             },
@@ -12762,10 +13267,11 @@
             "api_key": []
           }
         ],
-        "summary": "Get people access",
+        "summary": "Retrieve queue jobs",
         "tags": [
-          "People"
+          "Queues"
         ],
+        "x-immich-admin-only": true,
         "x-immich-history": [
           {
             "state": "Added",
@@ -12776,81 +13282,24 @@
             "version": "v2.4.0"
           }
         ],
-        "x-immich-permission": "person.read",
-        "x-immich-state": "Beta"
-      },
-      "put": {
-        "description": "Give users access to people",
-        "operationId": "upsertPeopleUsers",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PeopleUsersUpsertDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          },
-          {
-            "api_key": []
-          }
-        ],
-        "summary": "Upsert user access",
-        "tags": [
-          "People"
-        ],
-        "x-immich-history": [
-          {
-            "state": "Added",
-            "version": "v1"
-          },
-          {
-            "state": "Beta",
-            "version": "v1"
-          },
-          {
-            "state": "Stable",
-            "version": "v2"
-          }
-        ],
-        "x-immich-permission": "person.delete",
-        "x-immich-state": "Stable"
-      },
+        "x-immich-permission": "queueJob.read",
+        "x-immich-state": "Alpha"
+      }
+    },
+    "/search/cities": {
       "get": {
-        "description": "Retrieve a person by id.",
-        "operationId": "getPerson",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            }
-          }
-        ],
+        "description": "Retrieve a list of assets with each asset belonging to a different city. This endpoint is used on the places pages to show a single thumbnail for each city the user has assets in.",
+        "operationId": "getAssetsByCity",
+        "parameters": [],
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PersonResponseDto"
+                  "items": {
+                    "$ref": "#/components/schemas/AssetResponseDto"
+                  },
+                  "type": "array"
                 }
               }
             },
@@ -12868,9 +13317,9 @@
             "api_key": []
           }
         ],
-        "summary": "Get a person",
+        "summary": "Retrieve assets by city",
         "tags": [
-          "People"
+          "Search"
         ],
         "x-immich-history": [
           {
@@ -12886,12 +13335,68 @@
             "version": "v2"
           }
         ],
-        "x-immich-permission": "person.read",
+        "x-immich-permission": "asset.read",
         "x-immich-state": "Stable"
-      },
-      "put": {
-        "description": "Update an individual person.",
-        "operationId": "updatePerson",
+      }
+    },
+    "/search/explore": {
+      "get": {
+        "description": "Retrieve data for the explore section, such as popular people and places.",
+        "operationId": "getExploreData",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SearchExploreResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Retrieve explore data",
+        "tags": [
+          "Search"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v1"
+          },
+          {
+            "state": "Beta",
+            "version": "v1"
+          },
+          {
+            "state": "Stable",
+            "version": "v2"
+          }
+        ],
+        "x-immich-permission": "asset.read",
+        "x-immich-state": "Stable"
+      }
+    },
+    "/search/large-assets": {
+      "post": {
+        "deprecated": true,
+        "description": "Search for assets that are considered large based on specified criteria.",
+        "operationId": "searchLargeAssets",
         "parameters": [
           {
             "deprecated": true,
@@ -22475,12 +22980,12 @@
             "$ref": "#/components/schemas/ApiKeyResponseDto",
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v3.2.0",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v3.2.0"
               }
             ],
             "x-immich-state": "Deprecated"
@@ -22489,7 +22994,7 @@
             "description": "Creation date",
             "example": "2024-01-01T00:00:00.000Z",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
             "type": "string"
           },
           "id": {
@@ -22517,7 +23022,7 @@
             "description": "Last update date",
             "example": "2024-01-01T00:00:00.000Z",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
             "type": "string"
           }
         },
@@ -22538,7 +23043,7 @@
             "description": "Creation date",
             "example": "2024-01-01T00:00:00.000Z",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
             "type": "string"
           },
           "id": {
@@ -22562,7 +23067,7 @@
             "description": "Last update date",
             "example": "2024-01-01T00:00:00.000Z",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
             "type": "string"
           }
         },
@@ -22590,6 +23095,100 @@
             "type": "array"
           }
         },
+        "type": "object"
+      },
+      "AppriseNotificationsResponse": {
+        "properties": {
+          "albumInvite": {
+            "description": "Whether to receive Apprise notifications for album invites",
+            "type": "boolean"
+          },
+          "albumUpdate": {
+            "description": "Whether to receive Apprise notifications for album updates",
+            "type": "boolean"
+          },
+          "enabled": {
+            "description": "Whether Apprise notifications are enabled",
+            "type": "boolean"
+          },
+          "tag": {
+            "description": "Tag to notify in that configuration",
+            "type": "string"
+          },
+          "urls": {
+            "description": "Apprise URLs to notify",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "useServerConfig": {
+            "description": "Whether to notify through the Apprise configuration set by the administrator instead of the URLs",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "albumInvite",
+          "albumUpdate",
+          "enabled",
+          "tag",
+          "urls",
+          "useServerConfig"
+        ],
+        "type": "object"
+      },
+      "AppriseNotificationsUpdate": {
+        "properties": {
+          "albumInvite": {
+            "description": "Whether to receive Apprise notifications for album invites",
+            "type": "boolean"
+          },
+          "albumUpdate": {
+            "description": "Whether to receive Apprise notifications for album updates",
+            "type": "boolean"
+          },
+          "enabled": {
+            "description": "Whether Apprise notifications are enabled",
+            "type": "boolean"
+          },
+          "tag": {
+            "description": "Tag to notify in that configuration",
+            "pattern": "^([\\dA-Za-z][\\w-]*)?$",
+            "type": "string"
+          },
+          "urls": {
+            "description": "Apprise URLs to notify",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "useServerConfig": {
+            "description": "Whether to notify through the Apprise configuration set by the administrator instead of the URLs",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "AppriseTagsResponseDto": {
+        "properties": {
+          "enabled": {
+            "description": "Whether the Apprise configuration set by the administrator can be used",
+            "type": "boolean"
+          },
+          "tags": {
+            "description": "Tags in that configuration",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "enabled",
+          "tags"
+        ],
         "type": "object"
       },
       "AssetBulkDeleteDto": {
@@ -22627,12 +23226,24 @@
           },
           "description": {
             "description": "Asset description",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-immich-history": [
+              {
+                "description": "Empty strings are deprecated; use null instead. In v5, null will be returned instead of an empty string, and empty strings will be rejected.",
+                "state": "Updated",
+                "version": "v4.0.0"
+              }
+            ]
           },
           "duplicateId": {
             "description": "Duplicate ID",
-            "nullable": true,
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "ids": {
             "description": "Asset IDs to update",
@@ -22665,21 +23276,23 @@
             "description": "Rating in range [1-5] (starred), -1 (rejected), or null (unrated)",
             "maximum": 5,
             "minimum": -1,
-            "nullable": true,
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v2",
-                "state": "Stable"
+                "state": "Stable",
+                "version": "v2"
               },
               {
-                "version": "v3",
+                "description": "Using 0 as a rating is no longer valid.",
                 "state": "Updated",
-                "description": "Using 0 as a rating is no longer valid."
+                "version": "v3"
               }
             ],
             "x-immich-state": "Stable"
@@ -22838,22 +23451,34 @@
           "parameters": {
             "anyOf": [
               {
-                "state": "Added",
-                "version": "v1"
+                "$ref": "#/components/schemas/CropParameters"
               },
               {
-                "state": "Deprecated",
-                "version": "v3.2.0"
+                "$ref": "#/components/schemas/RotateParameters"
+              },
+              {
+                "$ref": "#/components/schemas/MirrorParameters"
+              },
+              {
+                "$ref": "#/components/schemas/StraightenParameters"
+              },
+              {
+                "$ref": "#/components/schemas/AdjustParameters"
               }
             ],
-            "x-immich-state": "Deprecated"
-          },
-          "createdAt": {
-            "description": "Creation date",
-            "example": "2024-01-01T00:00:00.000Z",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "type": "string"
+            "description": "List of edit actions to apply (crop, rotate, mirror, or straighten)"
+          }
+        },
+        "required": [
+          "action",
+          "parameters"
+        ],
+        "type": "object"
+      },
+      "AssetEditActionItemResponseDto": {
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/AssetEditAction"
           },
           "id": {
             "description": "Asset edit ID",
@@ -22861,27 +23486,25 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
             "type": "string"
           },
-          "name": {
-            "description": "API key name",
-            "type": "string"
-          },
-          "permissions": {
-            "description": "List of permissions",
-            "items": {
-              "$ref": "#/components/schemas/Permission"
-            },
-            "type": "array"
-          },
-          "secret": {
-            "description": "API key secret (only shown once)",
-            "type": "string"
-          },
-          "updatedAt": {
-            "description": "Last update date",
-            "example": "2024-01-01T00:00:00.000Z",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "type": "string"
+          "parameters": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CropParameters"
+              },
+              {
+                "$ref": "#/components/schemas/RotateParameters"
+              },
+              {
+                "$ref": "#/components/schemas/MirrorParameters"
+              },
+              {
+                "$ref": "#/components/schemas/StraightenParameters"
+              },
+              {
+                "$ref": "#/components/schemas/AdjustParameters"
+              }
+            ],
+            "description": "List of edit actions to apply (crop, rotate, mirror, or straighten)"
           }
         },
         "required": [
@@ -22893,148 +23516,9 @@
       },
       "AssetEditsCopyDto": {
         "properties": {
-          "createdAt": {
-            "description": "Creation date",
-            "example": "2024-01-01T00:00:00.000Z",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "type": "string"
-          },
-          "id": {
-            "description": "API key ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-            "type": "string"
-          },
-          "name": {
-            "description": "API key name",
-            "type": "string"
-          },
-          "permissions": {
-            "description": "List of permissions",
+          "edits": {
             "items": {
               "$ref": "#/components/schemas/AssetEditActionItemDto"
-            },
-            "type": "array"
-          },
-          "updatedAt": {
-            "description": "Last update date",
-            "example": "2024-01-01T00:00:00.000Z",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "type": "string"
-          }
-        },
-        "required": [
-          "createdAt",
-          "id",
-          "name",
-          "permissions",
-          "updatedAt"
-        ],
-        "type": "object"
-      },
-      "ApiKeyUpdateDto": {
-        "properties": {
-          "name": {
-            "description": "API key name",
-            "type": "string"
-          },
-          "permissions": {
-            "description": "List of permissions",
-            "items": {
-              "$ref": "#/components/schemas/Permission"
-            },
-            "minItems": 1,
-            "type": "array"
-          }
-        },
-        "type": "object"
-      },
-      "AppriseNotificationsResponse": {
-        "properties": {
-          "albumInvite": {
-            "description": "Whether to receive Apprise notifications for album invites",
-            "type": "boolean"
-          },
-          "albumUpdate": {
-            "description": "Whether to receive Apprise notifications for album updates",
-            "type": "boolean"
-          },
-          "enabled": {
-            "description": "Whether Apprise notifications are enabled",
-            "type": "boolean"
-          },
-          "tag": {
-            "description": "Tag to notify in that configuration",
-            "type": "string"
-          },
-          "urls": {
-            "description": "Apprise URLs to notify",
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "useServerConfig": {
-            "description": "Whether to notify through the Apprise configuration set by the administrator instead of the URLs",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "albumInvite",
-          "albumUpdate",
-          "enabled",
-          "tag",
-          "urls",
-          "useServerConfig"
-        ],
-        "type": "object"
-      },
-      "AppriseNotificationsUpdate": {
-        "properties": {
-          "albumInvite": {
-            "description": "Whether to receive Apprise notifications for album invites",
-            "type": "boolean"
-          },
-          "albumUpdate": {
-            "description": "Whether to receive Apprise notifications for album updates",
-            "type": "boolean"
-          },
-          "enabled": {
-            "description": "Whether Apprise notifications are enabled",
-            "type": "boolean"
-          },
-          "tag": {
-            "description": "Tag to notify in that configuration",
-            "pattern": "^([\\dA-Za-z][\\w-]*)?$",
-            "type": "string"
-          },
-          "urls": {
-            "description": "Apprise URLs to notify",
-            "items": {
-              "minLength": 1,
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "useServerConfig": {
-            "description": "Whether to notify through the Apprise configuration set by the administrator instead of the URLs",
-            "type": "boolean"
-          }
-        },
-        "type": "object"
-      },
-      "AppriseTagsResponseDto": {
-        "properties": {
-          "enabled": {
-            "description": "Whether the Apprise configuration set by the administrator can be used",
-            "type": "boolean"
-          },
-          "tags": {
-            "description": "Tags in that configuration",
-            "items": {
-              "type": "string"
             },
             "type": "array"
           },
@@ -23048,8 +23532,31 @@
           }
         },
         "required": [
-          "enabled",
-          "tags"
+          "edits"
+        ],
+        "type": "object"
+      },
+      "AssetEditsCreateDto": {
+        "properties": {
+          "edits": {
+            "description": "List of edit actions to apply (crop, rotate, mirror, or straighten)",
+            "items": {
+              "$ref": "#/components/schemas/AssetEditActionItemDto"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "supportsAdjustments": {
+            "description": "Client supports versioned photo adjustments",
+            "type": "boolean"
+          },
+          "supportsStraighten": {
+            "description": "Client can preserve and edit fine straightening",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "edits"
         ],
         "type": "object"
       },
@@ -23089,46 +23596,11 @@
             "minimum": -9007199254740991,
             "type": "integer"
           },
-          "description": {
-            "description": "Asset description",
-            "type": [
-              "string",
-              "null"
-            ],
-            "x-immich-history": [
-              {
-                "description": "Empty strings are deprecated; use null instead. In v5, null will be returned instead of an empty string, and empty strings will be rejected.",
-                "state": "Updated",
-                "version": "v4.0.0"
-              }
-            ]
-          },
-          "duplicateId": {
-            "description": "Duplicate ID",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "ids": {
-            "description": "Asset IDs to update",
-            "items": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "isFavorite": {
-            "description": "Mark as favorite",
-            "type": "boolean"
-          },
-          "latitude": {
-            "description": "Latitude coordinate",
-            "format": "double",
-            "maximum": 90,
-            "minimum": -90,
-            "type": "number"
+          "imageHeight": {
+            "description": "Image height in pixels",
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
           },
           "imageWidth": {
             "description": "Image width in pixels",
@@ -23136,30 +23608,11 @@
             "minimum": -9007199254740991,
             "type": "integer"
           },
-          "rating": {
-            "description": "Rating in range [1-5] (starred), -1 (rejected), or null (unrated)",
-            "maximum": 5,
-            "minimum": -1,
-            "type": [
-              "integer",
-              "null"
-            ],
-            "x-immich-history": [
-              {
-                "state": "Added",
-                "version": "v1"
-              },
-              {
-                "state": "Stable",
-                "version": "v2"
-              },
-              {
-                "description": "Using 0 as a rating is no longer valid.",
-                "state": "Updated",
-                "version": "v3"
-              }
-            ],
-            "x-immich-state": "Stable"
+          "personId": {
+            "description": "Person ID",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+            "type": "string"
           },
           "userId": {
             "description": "User ID",
@@ -23256,12 +23709,14 @@
             "type": "integer"
           },
           "person": {
-            "allOf": [
+            "anyOf": [
               {
                 "$ref": "#/components/schemas/PersonResponseDto"
+              },
+              {
+                "type": "null"
               }
-            ],
-            "nullable": true
+            ]
           },
           "sourceType": {
             "$ref": "#/components/schemas/SourceType"
@@ -23327,7 +23782,7 @@
             "description": "Creation date",
             "example": "2024-01-01T00:00:00.000Z",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
             "type": "string"
           },
           "id": {
@@ -23359,7 +23814,7 @@
             "description": "Update date",
             "example": "2024-01-01T00:00:00.000Z",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
             "type": "string"
           }
         },
@@ -23482,14 +23937,14 @@
             "description": "File creation date",
             "example": "2024-01-01T00:00:00.000Z",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
             "type": "string"
           },
           "fileModifiedAt": {
             "description": "File modification date",
             "example": "2024-01-01T00:00:00.000Z",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
             "type": "string"
           },
           "filename": {
@@ -23550,7 +24005,6 @@
       "AssetMediaSize": {
         "description": "Asset media size",
         "enum": [
-          "original",
           "fullsize",
           "preview",
           "thumbnail"
@@ -23611,19 +24065,19 @@
             "description": "Metadata key",
             "type": "string"
           },
-          "person": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PersonResponseDto"
-              },
-              {
-                "type": "null"
-              }
-            ]
+          "updatedAt": {
+            "description": "Last update date",
+            "example": "2024-01-01T00:00:00.000Z",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "type": "string"
           },
           "value": {
             "additionalProperties": {},
             "description": "Metadata value (object)",
+            "propertyNames": {
+              "type": "string"
+            },
             "type": "object"
           }
         },
@@ -23665,6 +24119,9 @@
           "value": {
             "additionalProperties": {},
             "description": "Metadata value (object)",
+            "propertyNames": {
+              "type": "string"
+            },
             "type": "object"
           }
         },
@@ -23691,6 +24148,9 @@
           "value": {
             "additionalProperties": {},
             "description": "Metadata value (object)",
+            "propertyNames": {
+              "type": "string"
+            },
             "type": "object"
           }
         },
@@ -23725,6 +24185,9 @@
           "value": {
             "additionalProperties": {},
             "description": "Metadata value (object)",
+            "propertyNames": {
+              "type": "string"
+            },
             "type": "object"
           }
         },
@@ -23775,12 +24238,30 @@
             "format": "double",
             "type": "number"
           },
-          "updatedAt": {
-            "description": "Update date",
-            "example": "2024-01-01T00:00:00.000Z",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "type": "string"
+          "x4": {
+            "description": "Normalized x coordinate of box corner 4 (0-1)",
+            "format": "double",
+            "type": "number"
+          },
+          "y1": {
+            "description": "Normalized y coordinate of box corner 1 (0-1)",
+            "format": "double",
+            "type": "number"
+          },
+          "y2": {
+            "description": "Normalized y coordinate of box corner 2 (0-1)",
+            "format": "double",
+            "type": "number"
+          },
+          "y3": {
+            "description": "Normalized y coordinate of box corner 3 (0-1)",
+            "format": "double",
+            "type": "number"
+          },
+          "y4": {
+            "description": "Normalized y coordinate of box corner 4 (0-1)",
+            "format": "double",
+            "type": "number"
           }
         },
         "required": [
@@ -23838,16 +24319,20 @@
           "duplicateId": {
             "description": "Duplicate group ID",
             "format": "uuid",
-            "nullable": true,
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "duration": {
             "description": "Video/gif duration in milliseconds (null for static images)",
             "maximum": 2147483647,
             "minimum": 0,
-            "nullable": true,
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "exifInfo": {
             "$ref": "#/components/schemas/ExifResponseDto"
@@ -23855,13 +24340,11 @@
           "fileCreatedAt": {
             "description": "The actual UTC timestamp when the file was created/captured, preserving timezone information. This is the authoritative timestamp for chronological sorting within timeline groups. Combined with timezone data, this can be used to determine the exact moment the photo was taken.",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
             "type": "string"
           },
           "fileModifiedAt": {
             "description": "The UTC timestamp when the file was last modified on the filesystem. This reflects the last time the physical file was changed, which may be different from when the photo was originally taken.",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
             "type": "string"
           },
           "hasMetadata": {
@@ -23872,8 +24355,10 @@
             "description": "Asset height",
             "maximum": 9007199254740991,
             "minimum": 0,
-            "nullable": true,
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "id": {
             "description": "Asset ID",
@@ -23890,12 +24375,12 @@
             "type": "boolean",
             "x-immich-history": [
               {
-                "version": "v2.5.0",
-                "state": "Added"
+                "state": "Added",
+                "version": "v2.5.0"
               },
               {
-                "version": "v2.5.0",
-                "state": "Beta"
+                "state": "Beta",
+                "version": "v2.5.0"
               }
             ],
             "x-immich-state": "Beta"
@@ -23915,25 +24400,29 @@
           "libraryId": {
             "description": "Library ID",
             "format": "uuid",
-            "nullable": true,
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "x-immich-history": [
               {
-                "version": "v1",
-                "state": "Added"
+                "state": "Added",
+                "version": "v1"
               },
               {
-                "version": "v1",
-                "state": "Deprecated"
+                "state": "Deprecated",
+                "version": "v1"
               }
             ],
             "x-immich-state": "Deprecated"
           },
           "livePhotoVideoId": {
             "description": "Live photo video ID",
-            "nullable": true,
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "localDateTime": {
             "description": "The local date and time when the photo/video was taken, derived from EXIF metadata. This represents the photographer's local time regardless of timezone, stored as a timezone-agnostic timestamp. Used for timeline grouping by \"local\" days and months.",
@@ -23967,28 +24456,15 @@
             },
             "type": "array"
           },
-          "resized": {
-            "description": "Is resized",
-            "type": "boolean",
-            "x-immich-history": [
-              {
-                "version": "v1",
-                "state": "Added"
-              },
-              {
-                "version": "v1.113.0",
-                "state": "Deprecated"
-              }
-            ],
-            "x-immich-state": "Deprecated"
-          },
           "stack": {
-            "allOf": [
+            "anyOf": [
               {
                 "$ref": "#/components/schemas/AssetStackResponseDto"
+              },
+              {
+                "type": "null"
               }
-            ],
-            "nullable": true
+            ]
           },
           "tags": {
             "items": {
@@ -23998,8 +24474,10 @@
           },
           "thumbhash": {
             "description": "Thumbhash for thumbnail generation (base64) also used as the c query param for thumbnail cache busting.",
-            "nullable": true,
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "type": {
             "$ref": "#/components/schemas/AssetTypeEnum"
@@ -24016,8 +24494,10 @@
             "description": "Asset width",
             "maximum": 9007199254740991,
             "minimum": 0,
-            "nullable": true,
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [
@@ -24105,9 +24585,10 @@
       "AssetTypeEnum": {
         "description": "Asset type",
         "enum": [
-          "fullsize",
-          "preview",
-          "thumbnail"
+          "IMAGE",
+          "VIDEO",
+          "AUDIO",
+          "OTHER"
         ],
         "type": "string"
       },
@@ -24139,6 +24620,55 @@
         ],
         "type": "string"
       },
+      "AuthCodeCreateDto": {
+        "properties": {
+          "codeChallenge": {
+            "description": "PKCE code challenge (S256, base64url)",
+            "format": "sha256_base64url",
+            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "codeChallenge"
+        ],
+        "type": "object"
+      },
+      "AuthCodeExchangeDto": {
+        "properties": {
+          "code": {
+            "description": "One-time code",
+            "minLength": 1,
+            "type": "string"
+          },
+          "codeVerifier": {
+            "contentEncoding": "base64url",
+            "description": "PKCE code verifier (base64url)",
+            "format": "base64url",
+            "maxLength": 128,
+            "minLength": 43,
+            "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "codeVerifier"
+        ],
+        "type": "object"
+      },
+      "AuthCodeResponseDto": {
+        "properties": {
+          "code": {
+            "description": "One-time code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      },
       "AuthStatusResponseDto": {
         "properties": {
           "expiresAt": {
@@ -24149,20 +24679,17 @@
             "description": "Is elevated session",
             "type": "boolean"
           },
-          "updatedAt": {
-            "description": "Last update date",
-            "example": "2024-01-01T00:00:00.000Z",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "type": "string"
+          "password": {
+            "description": "Has password set",
+            "type": "boolean"
           },
-          "value": {
-            "additionalProperties": {},
-            "description": "Metadata value (object)",
-            "propertyNames": {
-              "type": "string"
-            },
-            "type": "object"
+          "pinCode": {
+            "description": "Has PIN code set",
+            "type": "boolean"
+          },
+          "pinExpiresAt": {
+            "description": "PIN expiration date",
+            "type": "string"
           }
         },
         "required": [
@@ -24182,23 +24709,8 @@
       },
       "BoolFilter": {
         "properties": {
-          "assetId": {
-            "description": "Asset ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-            "type": "string"
-          },
-          "key": {
-            "description": "Metadata key",
-            "type": "string"
-          },
-          "value": {
-            "additionalProperties": {},
-            "description": "Metadata value (object)",
-            "propertyNames": {
-              "type": "string"
-            },
-            "type": "object"
+          "eq": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -24225,20 +24737,15 @@
           "errorMessage": {
             "type": "string"
           },
-          "updatedAt": {
-            "description": "Last update date",
-            "example": "2024-01-01T00:00:00.000Z",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+          "id": {
+            "description": "ID",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
             "type": "string"
           },
-          "value": {
-            "additionalProperties": {},
-            "description": "Metadata value (object)",
-            "propertyNames": {
-              "type": "string"
-            },
-            "type": "object"
+          "success": {
+            "description": "Whether operation succeeded",
+            "type": "boolean"
           }
         },
         "required": [
@@ -24264,24 +24771,12 @@
         ],
         "type": "object"
       },
-      "AssetMetadataUpsertItemDto": {
-        "properties": {
-          "key": {
-            "description": "Metadata key",
-            "type": "string"
-          },
-          "value": {
-            "additionalProperties": {},
-            "description": "Metadata value (object)",
-            "propertyNames": {
-              "type": "string"
-            },
-            "type": "object"
-          }
-        },
-        "required": [
-          "key",
-          "value"
+      "CQMode": {
+        "description": "CQ mode",
+        "enum": [
+          "auto",
+          "cqp",
+          "icq"
         ],
         "type": "string"
       },
@@ -24308,8 +24803,8 @@
                 }
               },
               "required": [
-                "date",
-                "count"
+                "count",
+                "date"
               ],
               "type": "object"
             },
@@ -24380,6 +24875,7 @@
           "password": {
             "description": "Current password",
             "example": "password",
+            "minLength": 1,
             "type": "string"
           }
         },
@@ -24395,47 +24891,28 @@
             "description": "User to invite into the cluster group",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "duration": {
-            "description": "Video/gif duration in milliseconds (null for static images)",
-            "maximum": 2147483647,
-            "minimum": 0,
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "exifInfo": {
-            "$ref": "#/components/schemas/ExifResponseDto"
-          },
-          "fileCreatedAt": {
-            "description": "The actual UTC timestamp when the file was created/captured, preserving timezone information. This is the authoritative timestamp for chronological sorting within timeline groups. Combined with timezone data, this can be used to determine the exact moment the photo was taken.",
-            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId"
+        ],
+        "type": "object"
+      },
+      "ClusterGroupRequestResponseDto": {
+        "properties": {
+          "clusterGroupId": {
+            "description": "Cluster group the user is invited to join",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
             "type": "string"
           },
           "createdAt": {
             "description": "Creation date",
             "example": "2024-01-01T00:00:00.000Z",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
             "type": "string"
-          },
-          "hasMetadata": {
-            "description": "Whether asset has metadata",
-            "type": "boolean"
-          },
-          "height": {
-            "description": "Asset height",
-            "maximum": 9007199254740991,
-            "minimum": 0,
-            "type": [
-              "integer",
-              "null"
-            ]
           },
           "id": {
             "description": "Request ID",
@@ -24443,67 +24920,10 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
             "type": "string"
           },
-          "isArchived": {
-            "description": "Is archived",
-            "type": "boolean"
-          },
-          "isEdited": {
-            "description": "Is edited",
-            "type": "boolean",
-            "x-immich-history": [
-              {
-                "state": "Added",
-                "version": "v2.5.0"
-              },
-              {
-                "state": "Beta",
-                "version": "v2.5.0"
-              }
-            ],
-            "x-immich-state": "Beta"
-          },
-          "isFavorite": {
-            "description": "Is favorite",
-            "type": "boolean"
-          },
-          "isOffline": {
-            "description": "Is offline",
-            "type": "boolean"
-          },
-          "isTrashed": {
-            "description": "Is trashed",
-            "type": "boolean"
-          },
-          "libraryId": {
-            "description": "Library ID",
+          "userId": {
+            "description": "User the request was created for",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-            "type": [
-              "string",
-              "null"
-            ],
-            "x-immich-history": [
-              {
-                "state": "Added",
-                "version": "v1"
-              },
-              {
-                "state": "Deprecated",
-                "version": "v1"
-              }
-            ],
-            "x-immich-state": "Deprecated"
-          },
-          "livePhotoVideoId": {
-            "description": "Live photo video ID",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "localDateTime": {
-            "description": "The local date and time when the photo/video was taken, derived from EXIF metadata. This represents the photographer's local time regardless of timezone, stored as a timezone-agnostic timestamp. Used for timeline grouping by \"local\" days and months.",
-            "format": "date-time",
             "type": "string"
           }
         },
@@ -24532,8 +24952,10 @@
       "CollageBackgroundResponseDto": {
         "properties": {
           "builtin": {
-            "nullable": true,
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "category": {
             "type": "string"
@@ -24543,34 +24965,11 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "type": "string"
           },
-          "people": {
-            "items": {
-              "$ref": "#/components/schemas/PersonResponseDto"
-            },
-            "type": "array"
+          "inUse": {
+            "type": "boolean"
           },
-          "stack": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/AssetStackResponseDto"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "tags": {
-            "items": {
-              "$ref": "#/components/schemas/TagResponseDto"
-            },
-            "type": "array"
-          },
-          "thumbhash": {
-            "description": "Thumbhash for thumbnail generation (base64) also used as the c query param for thumbnail cache busting.",
-            "type": [
-              "string",
-              "null"
-            ]
+          "name": {
+            "type": "string"
           },
           "scope": {
             "enum": [
@@ -24578,18 +24977,6 @@
               "private"
             ],
             "type": "string"
-          },
-          "visibility": {
-            "$ref": "#/components/schemas/AssetVisibility"
-          },
-          "width": {
-            "description": "Asset width",
-            "maximum": 9007199254740991,
-            "minimum": 0,
-            "type": [
-              "integer",
-              "null"
-            ]
           }
         },
         "required": [
@@ -24641,10 +25028,10 @@
                     }
                   },
                   "required": [
-                    "x",
-                    "y",
+                    "height",
                     "width",
-                    "height"
+                    "x",
+                    "y"
                   ],
                   "type": "object"
                 },
@@ -24668,10 +25055,10 @@
                 }
               },
               "required": [
+                "height",
                 "id",
                 "name",
-                "width",
-                "height"
+                "width"
               ],
               "type": "object"
             },
@@ -24726,15 +25113,15 @@
                 }
               },
               "required": [
+                "definition",
+                "group",
                 "id",
                 "ownerId",
-                "revisionId",
                 "published",
-                "definition",
                 "rating",
+                "revisionId",
                 "uses",
-                "weeklyUses",
-                "group"
+                "weeklyUses"
               ],
               "type": "object"
             },
@@ -24771,8 +25158,8 @@
                 }
               },
               "required": [
-                "id",
-                "data"
+                "data",
+                "id"
               ],
               "type": "object"
             },
@@ -24812,66 +25199,21 @@
         ],
         "type": "object"
       },
-      "AuthCodeCreateDto": {
-        "properties": {
-          "codeChallenge": {
-            "description": "PKCE code challenge (S256, base64url)",
-            "format": "sha256_base64url",
-            "pattern": "^[A-Za-z0-9_-]{43}$",
-            "type": "string"
-          }
-        },
-        "required": [
-          "codeChallenge"
-        ],
-        "type": "object"
-      },
-      "AuthCodeExchangeDto": {
-        "properties": {
-          "code": {
-            "description": "One-time code",
-            "minLength": 1,
-            "type": "string"
-          },
-          "codeVerifier": {
-            "contentEncoding": "base64url",
-            "description": "PKCE code verifier (base64url)",
-            "format": "base64url",
-            "maxLength": 128,
-            "minLength": 43,
-            "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$",
-            "type": "string"
-          }
-        },
-        "required": [
-          "code",
-          "codeVerifier"
-        ],
-        "type": "object"
-      },
-      "AuthCodeResponseDto": {
-        "properties": {
-          "code": {
-            "description": "One-time code",
-            "type": "string"
-          }
-        },
-        "required": [
-          "code"
-        ],
-        "type": "object"
-      },
-      "AuthStatusResponseDto": {
+      "CollageOperationResponseDto": {
         "properties": {
           "assetId": {
             "format": "uuid",
-            "nullable": true,
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "error": {
-            "nullable": true,
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "id": {
             "format": "uuid",
@@ -25020,12 +25362,12 @@
                     }
                   },
                   "required": [
-                    "frameId",
                     "assetId",
-                    "zoom",
-                    "rotation",
+                    "frameId",
                     "positionX",
-                    "positionY"
+                    "positionY",
+                    "rotation",
+                    "zoom"
                   ],
                   "type": "object"
                 },
@@ -25048,10 +25390,10 @@
               }
             },
             "required": [
-              "themeId",
+              "photos",
               "revisionId",
               "theme",
-              "photos"
+              "themeId"
             ],
             "type": "object"
           },
@@ -25202,12 +25544,12 @@
                 }
               },
               "required": [
+                "height",
                 "id",
+                "rotation",
+                "width",
                 "x",
                 "y",
-                "width",
-                "height",
-                "rotation",
                 "z"
               ],
               "type": "object"
@@ -25321,8 +25663,22 @@
                 }
               },
               "required": [
-                "count",
-                "date"
+                "align",
+                "bold",
+                "color",
+                "font",
+                "height",
+                "id",
+                "italic",
+                "rotation",
+                "size",
+                "text",
+                "type",
+                "underline",
+                "width",
+                "x",
+                "y",
+                "z"
               ],
               "type": "object"
             },
@@ -25420,10 +25776,9 @@
             ],
             "type": "string"
           },
-          "password": {
-            "description": "Current password",
-            "example": "password",
-            "minLength": 1,
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "type": "string"
           },
           "ownerId": {
@@ -25471,24 +25826,8 @@
       "CollageThemeSaveDto": {
         "additionalProperties": false,
         "properties": {
-          "clusterGroupId": {
-            "description": "Cluster group the user is invited to join",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-            "type": "string"
-          },
-          "createdAt": {
-            "description": "Creation date",
-            "example": "2024-01-01T00:00:00.000Z",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-            "type": "string"
-          },
-          "id": {
-            "description": "Request ID",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
-            "type": "string"
+          "definition": {
+            "$ref": "#/components/schemas/CollageThemeDefinition"
           },
           "expectedRevision": {
             "format": "uuid",
@@ -29851,6 +30190,7 @@
         "additionalProperties": false,
         "properties": {
           "preview": {
+            "contentEncoding": "base64",
             "description": "Base64 PNG of the visible crop",
             "format": "base64",
             "maxLength": 380000,
@@ -34455,6 +34795,21 @@
         },
         "required": [
           "preview"
+        ],
+        "type": "object"
+      },
+      "StraightenParameters": {
+        "properties": {
+          "angle": {
+            "description": "Fine rotation in degrees, applied before crop",
+            "format": "double",
+            "maximum": 45,
+            "minimum": -45,
+            "type": "number"
+          }
+        },
+        "required": [
+          "angle"
         ],
         "type": "object"
       },

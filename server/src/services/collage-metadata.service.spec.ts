@@ -139,7 +139,7 @@ describe('creation metadata of new collage photos', () => {
     const bytes = files.get(uploaded.originalPath)!;
     const outputPath = join(folder, `result.${format === 'jpeg' ? 'jpg' : 'png'}`);
     await writeFile(outputPath, bytes);
-    const tags = (await exiftool.read(outputPath)) as ImmichTags;
+    const tags = (await exiftool.read(outputPath)) as ImmichTags & { OffsetTimeOriginal?: string; Software?: string };
     return { tags, metadata: await sharp(bytes).metadata(), dto, id };
   }
 

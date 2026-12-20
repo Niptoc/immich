@@ -1074,6 +1074,7 @@ describe(AssetService.name, () => {
         orientation: null,
         projectionType: null,
       });
+      mocks.assetEdit.getAll.mockResolvedValue([]);
       mocks.assetEdit.replaceAll.mockResolvedValue([]);
 
       await sut.editAsset(auth, asset.id, { edits: [{ action: AssetEditAction.Rotate, parameters: { angle: 90 } }] });
