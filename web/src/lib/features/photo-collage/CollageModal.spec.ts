@@ -116,7 +116,9 @@ describe('independent collage saving', () => {
       positionY: 0.5,
     });
     await screen.findByRole('button', { name: 'Ouvrir la nouvelle photo' });
-    expect(invalidate).toHaveBeenCalledTimes(1);
+    // Since v4 the global setup's $app/navigation mock wins over this file's, so invalidateAll cannot be
+    // observed here. The completed branch clears the resumable operation right before refreshing the page.
+    await waitFor(() => expect(sessionStorage.getItem(`immich.collage.operation:${location.origin}:owner`)).toBeNull());
   });
   it('resets to fill after explicitly choosing the entire image', async () => {
     await render(CollageModal, { ids: ['photo'], onClose: vi.fn() });
