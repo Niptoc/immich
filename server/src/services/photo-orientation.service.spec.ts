@@ -7,7 +7,7 @@ import { AssetEditAction } from 'src/dtos/editing.dto.js';
 import { AssetType, JobName } from 'src/enum.js';
 import { LoggingRepository } from 'src/repositories/logging.repository.js';
 import { MediaRepository } from 'src/repositories/media.repository.js';
-import { PhotoOrientationService } from 'src/services/photo-orientation.service.js';
+import { ORIENTATION_RECORD_KEY, PhotoOrientationService } from 'src/services/photo-orientation.service.js';
 import { AssetFactory } from 'test/factories/asset.factory.js';
 import { AuthFactory } from 'test/factories/auth.factory.js';
 import { getForAsset } from 'test/mappers.js';
@@ -53,6 +53,8 @@ describe(PhotoOrientationService.name, () => {
     mocks.assetEdit.createIfUnedited.mockResolvedValue(true);
     mocks.machineLearning.detectOrientation.mockResolvedValue({ angle: 90, confidence: 0.999, margin: 0.998 });
     mocks.job.queue.mockResolvedValue();
+    mocks.asset.getMetadataByKey.mockResolvedValue(undefined);
+    mocks.asset.upsertMetadata.mockResolvedValue([]);
     vi.spyOn(sut, 'getConfig').mockResolvedValue({
       ...defaults,
       machineLearning: { ...defaults.machineLearning, enabled: true },
@@ -79,10 +81,78 @@ describe(PhotoOrientationService.name, () => {
     },
   );
 
+  const record = (value: Record<string, unknown>) => ({
+    version: 1,
+    model: 'EfficientNetV2-Orientation-v2',
+    checksum: asset.checksum.toString('hex'),
+    ...value,
+  });
+  const stored = () => mocks.asset.upsertMetadata.mock.calls.map(([, items]) => items[0].value);
+  it('records the applied rotation for this file', async () => {
+    await sut.autoOrient(auth, asset.id);
+    expect(mocks.asset.upsertMetadata).toHaveBeenLastCalledWith(asset.id, [
+      {
+        key: ORIENTATION_RECORD_KEY,
+        value: record({ outcome: 'rotated', prediction: { angle: 90, confidence: 0.999, margin: 0.998 } }),
+      },
+    ]);
+  });
+  it.each(['rotated', 'edited', 'unreadable'])(
+    'never acts again on a file already handled (%s), even after its edits were removed',
+    async (outcome) => {
+      mocks.asset.getMetadataByKey.mockResolvedValue({
+        key: ORIENTATION_RECORD_KEY,
+        value: record({ outcome }),
+        updatedAt: new Date(),
+      });
+      expect(await sut.autoOrient(auth, asset.id)).toMatchObject({ status: 'already-processed' });
+      expect(mocks.assetEdit.getAll).not.toHaveBeenCalled();
+      expect(mocks.machineLearning.detectOrientation).not.toHaveBeenCalled();
+      expect(mocks.assetEdit.createIfUnedited).not.toHaveBeenCalled();
+      expect(mocks.asset.upsertMetadata).not.toHaveBeenCalled();
+    },
+  );
+  it('reuses a previous analysis of the same file with the current thresholds', async () => {
+    mocks.asset.getMetadataByKey.mockResolvedValue({
+      key: ORIENTATION_RECORD_KEY,
+      value: record({ outcome: 'predicted', prediction: { angle: 180, confidence: 0.95, margin: 0.9 } }),
+      updatedAt: new Date(),
+    });
+    expect(await sut.autoOrient(auth, asset.id, { minConfidence: 0.99 })).toMatchObject({ status: 'uncertain' });
+    expect(await sut.autoOrient(auth, asset.id)).toMatchObject({ status: 'rotated', angle: 180 });
+    expect(mocks.machineLearning.detectOrientation).not.toHaveBeenCalled();
+    expect(stored().at(-1)).toMatchObject({ outcome: 'rotated' });
+  });
+  it.each([{ checksum: 'a replaced file' }, { model: 'another model' }, { version: 2 }])(
+    'analyses again when the record does not match: %o',
+    async (change) => {
+      mocks.asset.getMetadataByKey.mockResolvedValue({
+        key: ORIENTATION_RECORD_KEY,
+        value: { ...record({ outcome: 'rotated' }), ...change },
+        updatedAt: new Date(),
+      });
+      expect(await sut.autoOrient(auth, asset.id)).toMatchObject({ status: 'rotated' });
+      expect(mocks.machineLearning.detectOrientation).toHaveBeenCalledTimes(1);
+    },
+  );
+  it('records edited photos so removing their edits later does not rotate them', async () => {
+    asset.isEdited = true;
+    await sut.autoOrient(auth, asset.id);
+    expect(stored()).toEqual([record({ outcome: 'edited' })]);
+  });
+  it('treats an unreadable original as unsupported and remembers it', async () => {
+    asset.originalPath = join(directory, 'missing.cr3');
+    expect(await sut.autoOrient(auth, asset.id)).toEqual({ status: 'unsupported' });
+    expect(mocks.machineLearning.detectOrientation).not.toHaveBeenCalled();
+    expect(stored()).toEqual([record({ outcome: 'unreadable' })]);
+  });
   it('does not alter upright photos', async () => {
     mocks.machineLearning.detectOrientation.mockResolvedValue({ angle: 0, confidence: 0.999, margin: 0.998 });
     expect(await sut.autoOrient(auth, asset.id)).toMatchObject({ status: 'already-upright' });
     expect(mocks.assetEdit.createIfUnedited).not.toHaveBeenCalled();
+    expect(stored()).toEqual([
+      record({ outcome: 'predicted', prediction: { angle: 0, confidence: 0.999, margin: 0.998 } }),
+    ]);
   });
   it.each([
     { confidence: 0.8, margin: 0.7 },
@@ -95,6 +165,7 @@ describe(PhotoOrientationService.name, () => {
   it('simulates without writing or queueing thumbnails', async () => {
     expect(await sut.autoOrient(auth, asset.id, { dryRun: true })).toMatchObject({ status: 'simulated', angle: 90 });
     expect(mocks.assetEdit.createIfUnedited).not.toHaveBeenCalled();
+    expect(mocks.asset.upsertMetadata).not.toHaveBeenCalled();
     expect(mocks.job.queue).not.toHaveBeenCalled();
   });
   it('skips previous manual or automatic edits before inference', async () => {
@@ -106,6 +177,7 @@ describe(PhotoOrientationService.name, () => {
     mocks.assetEdit.createIfUnedited.mockResolvedValue(false);
     expect(await sut.autoOrient(auth, asset.id)).toMatchObject({ status: 'changed' });
     expect(mocks.job.queue).not.toHaveBeenCalled();
+    expect(stored().at(-1)).toMatchObject({ outcome: 'edited' });
   });
   it.each([
     { type: AssetType.Video },
@@ -131,6 +203,8 @@ describe(PhotoOrientationService.name, () => {
     mocks.machineLearning.detectOrientation.mockRejectedValue(new Error('ML unavailable'));
     await expect(sut.autoOrient(auth, asset.id)).rejects.toThrow('ML unavailable');
     expect(mocks.assetEdit.createIfUnedited).not.toHaveBeenCalled();
+    // Nothing is remembered, so the photo is analysed again once machine learning is back.
+    expect(mocks.asset.upsertMetadata).not.toHaveBeenCalled();
   });
   it.each([{ minConfidence: 1.1 }, { minConfidence: NaN }, { minMargin: -0.1 }, { dryRun: 'yes' }])(
     'rejects malformed workflow configuration: %o',

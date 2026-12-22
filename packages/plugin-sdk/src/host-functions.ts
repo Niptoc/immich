@@ -40,6 +40,7 @@ export type AutoOrientResult = {
     | 'already-upright'
     | 'uncertain'
     | 'already-edited'
+    | 'already-processed'
     | 'unsupported'
     | 'simulated'
     | 'changed';

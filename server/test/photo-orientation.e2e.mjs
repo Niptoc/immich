@@ -52,8 +52,12 @@ try {
   config.machineLearning.facialRecognition.enabled = false;
   config.machineLearning.ocr.enabled = false;
   await api(token, '/system-config', 'PUT', config);
-  const methods = await api(token, '/plugins/methods');
-  assert(methods.some((method) => method.key === 'immich-plugin-core#assetAutoOrient'));
+  // Plugins finish loading shortly after the server answers its first request.
+  await waitFor(
+    async () =>
+      (await api(token, '/plugins/methods')).some((method) => method.key === 'immich-plugin-core#assetAutoOrient'),
+    'plugin methods',
+  );
   const templates = await api(token, '/plugins/templates');
   assert(templates.some((template) => template.key === 'immich-plugin-core#auto-orient-photos'));
   report.workflowCatalog = true;
@@ -119,6 +123,18 @@ try {
   await completed(again, previousLogs);
   assert.deepEqual(await api(token, `/assets/${again}/edits`), before);
   report.idempotentRetry = true;
+  // The user undoes the automatic rotation: a later metadata refresh must not bring it back.
+  await api(token, `/assets/${again}/edits`, 'DELETE');
+  const undoneLogs = (await api(token, `/workflows/${workflow.id}/logs?limit=100`)).filter(
+    (log) => log.triggerDataId === again && log.result === 'completed',
+  ).length;
+  await api(token, '/assets/jobs', 'POST', { assetIds: [again], name: 'refresh-metadata' });
+  await completed(again, undoneLogs);
+  assert.equal((await api(token, `/assets/${again}/edits`)).edits.length, 0);
+  const [record] =
+    await sql`SELECT value FROM asset_metadata WHERE "assetId"=${again} AND key='immich-photo-orientation'`;
+  assert.equal(record?.value.outcome, 'rotated');
+  report.undoneRotationKept = true;
 
   await updateStep(true);
   const simulation = await upload(await sharp(sample).resize(500, 500).rotate(90).png().toBuffer());
