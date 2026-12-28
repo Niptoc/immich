@@ -882,6 +882,7 @@ export enum BootstrapEventPriority {
   PluginSync = 190,
   // Load plugins into memory after sync
   PluginLoad = 200,
+  WorkflowQueue = 210,
 }
 
 export enum QueueName {

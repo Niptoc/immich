@@ -84,10 +84,19 @@ export class QueueService extends BaseService {
   onBootstrap() {
     this.jobRepository.setup(this.services);
     if (this.worker === ImmichWorker.Microservices) {
-      this.jobRepository.startWorkers();
+      this.jobRepository.startWorkers({ deferred: [QueueName.Workflow] });
     } else if (this.worker === ImmichWorker.Api) {
       this.jobRepository.watchWorkers();
     }
+  }
+
+  @OnEvent({
+    name: 'AppBootstrap',
+    priority: BootstrapEventPriority.WorkflowQueue,
+    workers: [ImmichWorker.Microservices],
+  })
+  onPluginsLoaded() {
+    this.jobRepository.startDeferredWorker(QueueName.Workflow);
   }
 
   @OnEvent({ name: 'AppShutdown' })

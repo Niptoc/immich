@@ -88,16 +88,26 @@ export class JobRepository {
     }
   }
 
-  startWorkers() {
+  startWorkers({ deferred = [] }: { deferred?: QueueName[] } = {}) {
     const { bull } = this.configRepository.getEnv();
     for (const queueName of Object.values(QueueName)) {
       this.logger.debug(`Starting worker for queue: ${queueName}`);
       this.workers[queueName] = new Worker(
         queueName,
         (job) => this.eventRepository.emit('JobRun', queueName, job as JobItem),
-        { ...bull.config, concurrency: 1, name: ImmichWorker.Microservices },
+        { ...bull.config, concurrency: 1, name: ImmichWorker.Microservices, autorun: !deferred.includes(queueName) },
       );
     }
+  }
+
+  startDeferredWorker(queueName: QueueName) {
+    const worker = this.workers[queueName];
+    if (!worker) {
+      throw new ImmichStartupError(`Unable to start worker, worker not found: '${queueName}'`);
+    }
+
+    this.logger.debug(`Starting deferred worker for queue: ${queueName}`);
+    worker.run().catch((error) => this.logger.error(`Worker for queue ${queueName} stopped unexpectedly`, error));
   }
 
   watchWorkers() {

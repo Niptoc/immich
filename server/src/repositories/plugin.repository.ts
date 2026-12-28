@@ -206,34 +206,36 @@ export class PluginRepository {
   async load({ key, label, wasmBytes }: PluginLoad, { runInWorker, functions }: PluginLoadOptions) {
     const data = new Uint8Array(wasmBytes.buffer, wasmBytes.byteOffset, wasmBytes.byteLength);
     const logger = LoggingRepository.create(`Plugin:${label}`);
-    const pool = createPool<ExtismPlugin>(
-      {
-        create: () =>
-          newPlugin(
-            { wasm: [{ data }] },
-            {
-              useWasi: true,
-              runInWorker,
-              functions: {
-                'extism:host/user': functions ?? {},
-              },
-              logger: {
-                trace: (message) => logger.verbose(message),
-                info: (message) => logger.log(message),
-                debug: (message) => logger.debug(message),
-                warn: (message) => logger.warn(message),
-                error: (message) => logger.error(message),
-              } as Console,
-              logLevel: asExtismLogLevel(logger.getLogLevel()),
-              enableWasiOutput: true,
-            },
-          ),
-        destroy: (plugin) => plugin.close(),
-      },
-      { min: 1, max: 5 },
-    );
+    const createPlugin = () =>
+      newPlugin(
+        { wasm: [{ data }] },
+        {
+          useWasi: true,
+          runInWorker,
+          functions: {
+            'extism:host/user': functions ?? {},
+          },
+          logger: {
+            trace: (message) => logger.verbose(message),
+            info: (message) => logger.log(message),
+            debug: (message) => logger.debug(message),
+            warn: (message) => logger.warn(message),
+            error: (message) => logger.error(message),
+          } as Console,
+          logLevel: asExtismLogLevel(logger.getLogLevel()),
+          enableWasiOutput: true,
+        },
+      );
 
     try {
+      const initialPlugins = [await createPlugin()];
+      const pool = createPool<ExtismPlugin>(
+        {
+          create: async () => initialPlugins.pop() ?? (await createPlugin()),
+          destroy: (plugin) => plugin.close(),
+        },
+        { min: 1, max: 5 },
+      );
       await pool.ready();
       this.pluginMap.set(key, { pool, label });
     } catch (error: Error | any) {
